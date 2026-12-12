@@ -221,6 +221,14 @@ class PlayerActivity : AppCompatActivity() {
             return
         }
         session = parsed
+        if (BuildConfig.DEBUG) {
+            // Test: oturumun başlangıç konumunu zorla (ör. sahte bitiş için filmin süresinden uzun). Yayın derlemesinde okunmaz.
+            val forcedStartMs = incomingIntent.getLongExtra("play_test_start_ms", -1L)
+            if (forcedStartMs >= 0L) {
+                session = session.copy(startPositionMs = forcedStartMs)
+                android.util.Log.i("PlayerActivity", "play_test_start_ms: $forcedStartMs")
+            }
+        }
         activeTarget = parsed.target
         closePreviousPlayer()
         orientationManuallyChosen = savedInstanceState?.getBoolean("play_orientation_manual",
