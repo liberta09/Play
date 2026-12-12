@@ -177,7 +177,7 @@
     <string name="notify_new_episode_body">Season %1$d, Episode %2$d aired</string>
     <string name="whats_new_title">What is new in Play?</string>
     <string name="whats_new_dismiss">Got it</string>
-    <string name="whats_new_message">• Night mode: lowers loud sounds and makes speech clearer (Tracks &gt; Audio)\n• Sleep timer: playback pauses gently after the time you choose (Tracks)\n• Fixed the age rating label staying on screen</string>
+    <string name="whats_new_message">• Picture-in-picture: go to the home screen and the video keeps playing in a small window (Settings &gt; Player)\n• Fixed the player closing and the title being marked as watched when a shorter source was chosen while resuming</string>
     <!-- Dil adları her zaman kendi dillerinde yazılır. -->
     <string name="language_english" translatable="false">English</string>
     <string name="language_turkish" translatable="false">Türkçe</string>
