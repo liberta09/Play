@@ -1,0 +1,57 @@
+'== Satirlar (2026, profil default)'
+== Satirlar (2026, profil default)
+id | type | tmdbId | season | episode | positionMs | durationMs | izlemeMs | zaman | title
+15 | Tv | 213375 | 1 | 1 | 135740 | 3343500 | 135740 | 2026-11-13 01:12:35 | VisionQuest
+17 | Tv | 213375 | 1 | 4 | 654979 | 3003333 | 654979 | 2026-11-13 04:34:29 | VisionQuest
+18 | Tv | 213375 | 1 | 7 | 77704 | 3851250 | 77704 | 2026-11-13 04:35:48 | VisionQuest
+19 | Tv | 4057 | 1 | 1 | 417704 | 2501052 | 417704 | 2026-11-13 04:44:59 | Criminal Minds
+20 | Tv | 4057 | 1 | 2 | 44364 | 2662417 | 44364 | 2026-11-13 04:45:44 | Criminal Minds
+22 | Tv | 4057 | 1 | 4 | 2502762 | 2502762 | 2502762 | 2026-11-13 04:54:25 | Criminal Minds
+25 | Tv | 4057 | 1 | 5 | 2626636 | 2626636 | 2626636 | 2026-11-13 04:55:21 | Criminal Minds
+27 | Tv | 220102 | 1 | 1 | 425907 | 2815917 | 425907 | 2026-11-13 05:10:41 | Spider-Noir
+28 | Tv | 4057 | 1 | 6 | 763997 | 2524988 | 763997 | 2026-11-13 06:23:00 | Criminal Minds
+16 | Tv | 213375 | 1 | 6 | 2039472 | 3390208 | 2039472 | 2026-11-13 11:47:39 | VisionQuest
+31 | Movie | 1022789 | 0 | 0 | 429322 | 5780480 | 429322 | 2026-11-28 12:02:23 | Ters Yüz 2
+29 | Tv | 4057 | 1 | 7 | 2621339 | 2621339 | 2621339 | 2026-11-28 12:39:06 | Criminal Minds
+32 | Tv | 4057 | 1 | 8 | 2598899 | 2598899 | 2598899 | 2026-11-28 12:42:08 | Criminal Minds
+33 | Tv | 4057 | 1 | 9 | 2538501 | 2538501 | 2538501 | 2026-11-28 12:42:56 | Criminal Minds
+34 | Tv | 4057 | 1 | 10 | 2549684 | 2549684 | 2549684 | 2026-11-28 12:44:33 | Criminal Minds
+35 | Tv | 4057 | 1 | 11 | 36309 | 2675309 | 36309 | 2026-11-28 12:45:10 | Criminal Minds
+36 | Tv | 4057 | 1 | 13 | 2535741 | 2535741 | 2535741 | 2026-12-12 12:11:51 | Criminal Minds
+37 | Tv | 4057 | 1 | 14 | 2692523 | 2692523 | 2692523 | 2026-12-12 12:15:18 | Criminal Minds
+30 | Movie | 1368337 | 0 | 0 | 10355752 | 10355752 | 10355752 | 2026-12-12 12:22:47 | Odyssey
+39 | Tv | 4057 | 1 | 15 | 2558737 | 2566784 | 2566784 | 2026-12-12 19:08:02 | Criminal Minds
+26 | Movie | 969681 | 0 | 0 | 1885676 | 8700475 | 1885676 | 2026-12-12 21:53:03 | Örümcek-Adam: Yepyeni Bir Gün
+40 | Tv | 4057 | 1 | 16 | 106354 | 2674850 | 106354 | 2026-12-12 21:54:20 | Criminal Minds
+24 | Movie | 475557 | 0 | 0 | 62694 | 7309093 | 62694 | 2026-12-12 21:57:00 | Joker
+'== 1. Toplam'
+== 1. Toplam
+satir | toplamMs | saat | gosterilenSaat
+23 | 40668843 | 11.3 | 11
+'== 2. Bitirilen film'
+== 2. Bitirilen film
+bitirilenFilm
+1
+'== 3. Dizi ve bolum'
+== 3. Dizi ve bolum
+dizi | bolum
+3 | 19
+'== 4. En cok bolumu izlenen dizi'
+== 4. En cok bolumu izlenen dizi
+k | ad | bolum | ms
+Tv:4057 | Criminal Minds | 14 | 24601597
+Tv:213375 | VisionQuest | 4 | 2907895
+Tv:220102 | Spider-Noir | 1 | 425907
+'== 5. En cok vakit (ilk 3)'
+== 5. En cok vakit (ilk 3)
+k | ad | ms | saat
+Tv:4057 | Criminal Minds | 24601597 | 6.83
+Movie:1368337 | Odyssey | 10355752 | 2.88
+Tv:213375 | VisionQuest | 2907895 | 0.81
+Movie:969681 | Örümcek-Adam: Yepyeni Bir Gün | 1885676 | 0.52
+Movie:1022789 | Ters Yüz 2 | 429322 | 0.12
+'== 6. Aylara gore'
+== 6. Aylara gore
+ay | ms | saat
+11 | 20463319 | 5.68
+12 | 20205524 | 5.61

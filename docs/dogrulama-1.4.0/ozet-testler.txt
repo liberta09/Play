@@ -1,0 +1,1 @@
+./gradlew testDebugUnitTest -> BUILD SUCCESSFUL; 219 test sınıfı, 1627 test, 0 hata, 0 çökme, 2 atlanan (PlaySummaryRulesTest: 10/10)

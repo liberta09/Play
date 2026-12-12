@@ -1,0 +1,6 @@
+ilk kare: 
+60 sn sonra:     mResumedActivity: ActivityRecord{abb824 u0 com.kaan.play/.ui.player.PlayerActivity t13}
+FATAL: 0  VerifyError: 0  ANR: 0
+---
+12-12 23:00:35.928  9820  9820 D PlayMatch: takılma kaynak=Anthology — Canlı TV sayı=0 toplam=0.0 sn oynama=2 dk
+12-12 23:00:35.928  9820  9820 D PlayMatch: takılma-ayrıntı kaynak=Anthology — Canlı TV bitHızı=1.84 Mbps bantTahmini=92.44 Mbps tampon=15.7 sn

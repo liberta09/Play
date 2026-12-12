@@ -1,0 +1,7 @@
+adb install -r app/build/outputs/apk/release/Play-1.4.0.apk -> Performing Streamed Install / Success
+SHA-256: dc386c5268c70756b3adddad84d68cf405757d3d6ad1b22c9eb32428771b26e4
+    versionCode=52 minSdk=24 targetSdk=37
+    versionName=1.4.0
+    lastUpdateTime=2026-12-12 22:45:16
+    pkgFlags=[ HAS_CODE ALLOW_CLEAR_USER_DATA LARGE_HEAP ]
+(pkgFlags'ta DEBUGGABLE yok: release paket)

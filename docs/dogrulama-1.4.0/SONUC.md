@@ -123,3 +123,67 @@ Komut: `am start -n com.kaan.play/.MainActivity --ei play_tmdb_id 969681 --es pl
 - `PlayMatch: oynatirken kurtarma karari: …` satırı (1.4.0 öncesinden) `PlayableStream` nesnesini olduğu gibi yazdığı için **tam akış
   adresini** loga düşürüyor; CLAUDE.md'deki "adres loglanmaz" kuralına aykırı. Bu işin kapsamında değildi, değiştirilmedi; kanıt loglarında maskelendi.
 - Örümcek-Adam'ın bugünkü MoviesDrive kayıtlarının çoğu "application/x-zip" türünde ve oynatılamıyor (3003); otomatik akış bunları atlıyor.
+
+## Play Özeti (1.4.0, 3. adım; 2026-12-12)
+Release APK `Play-1.4.0.apk` (imzalı, R8), SHA-256 `dc386c5268c70756b3adddad84d68cf405757d3d6ad1b22c9eb32428771b26e4`, `adb install -r` → "Success" (kaldırma yok);
+`dumpsys package`: versionName 1.4.0, versionCode 52, pkgFlags'ta DEBUGGABLE yok (`ozet-00_kurulum_paket.txt`). Tüm cihaz testleri bu APK ile
+(LDPlayer, Android 9, 1600×900). Birim testleri: 1627 test, 0 hata, 2 atlanan; `PlaySummaryRulesTest` 10/10 (`ozet-testler.txt`).
+
+| # | Madde | Sonuç | Kanıt |
+|---|---|---|---|
+| 1 | `./gradlew testDebugUnitTest` | Geçti | `ozet-testler.txt` |
+| 2 | R8 release APK + `adb install -r` "Success", paket release | Geçti | `ozet-00_kurulum_paket.txt` |
+| 3a | Profil → Play Özeti (Türkçe) | Geçti | `ozet-01`, `ozet-03`, `ozet-05`, `ozet-06` |
+| 3b | İngilizce | Geçti | `ozet-15`, `ozet-16`, `ozet-17` |
+| 3c | Büyük yazı (font_scale 2.0) Türkçe, taşma yok | Geçti | `ozet-11` … `ozet-14` |
+| 3d | D-pad: giriş satırı → Tamam → bölüm bölüm Aşağı → Paylaş → Yukarı → Geri profil ekranına döner | Geçti | `ozet-02`, `ozet-03`, `ozet-04`, `ozet-05`, `ozet-06`, `ozet-09`, `ozet-10` |
+| 3e | Paylaş → sistem paylaşım ekranı; 1080×1920 PNG `cacheDir/summary` altında; `adb pull` | Geçti | `ozet-07`, `ozet-18`, `ozet-08_kart_tr.png`, `ozet-19_kart_en.png`, `ozet-08_kart_dosyasi_cache.txt` |
+| 3f | Ekrandaki sayılar = SQLite'tan elle hesaplanan | Geçti | `ozet-sql_sorgu.sql`, `ozet-sql_sonuc.txt` |
+| 3g | Afiş yüklenemezse kart afişsiz üretilir, çökmez | Geçti (FATAL 0) | `ozet-21`, `ozet-21b`, `ozet-22`, `ozet-23_kart_afissiz.png` |
+| 4 | Geçmişi olmayan profil → "Bu yıl için özet henüz yok" | Geçti | `ozet-20_bos_profil_henuz_yok.png` |
+| 5 | Regresyon (release, 60 sn + Geri) | Geçti: FATAL / VerifyError / ANR = 0 | `ozet-reg_*` |
+
+### Sayı karşılaştırması (Varsayılan profil, 2026; ekran ↔ SQLite)
+Sorgu cihazda `sqlite3 play.db` ile (`ozet-sql_sorgu.sql`): `watch_history`, `userId='legacy-user'`, `profileId='default'`,
+`strftime('%Y', lastWatchedAt/1000, 'unixepoch', 'localtime')='2026'` (cihaz saat dilimi Europe/Istanbul), canlı satır yok sayılır;
+izleme = izlendiyse (%90 üstü) `durationMs`, değilse `positionMs`.
+
+| Kalem | SQLite | Ekran / kart |
+|---|---|---|
+| Toplam izleme | 40 668 843 ms = 11,3 saat → 11 | 11 saat |
+| Bitirilen film | 1 (Odyssey) | 1 |
+| Dizi / bölüm | 3 / 19 | 3 / 19 |
+| En çok bölümü izlenen dizi | Criminal Minds, 14 | Criminal Minds · 14 bölüm |
+| En çok vakit (ilk 3) | Criminal Minds 6,83 sa · Odyssey 2,88 sa · VisionQuest 0,81 sa | aynı sıra |
+| En çok ay | Kasım 5,68 sa (Aralık 5,61 sa) | Kasım |
+
+### Boş durum ve afişsiz kart
+Geçici profil ("O"; adb ile ad alanına yalnızca ilk harf girilebildi) açıldı: `watch_history`'de satırı yok → "Bu yıl için özet henüz yok"
+(`ozet-20`). Ardından afişsiz kart yolu için bu profile, var olmayan TMDB afiş yollu iki deneme satırı (`tmdbId` 990000001/2) SQL ile eklendi;
+ekranda yer tutucular, kart afiş kutuları boş çizildi, FATAL 0 (`ozet-21`…`ozet-23`). Sonra deneme satırları silindi (kalan 0), profil
+Profilleri Yönet → Profili Sil ile kaldırıldı, Varsayılan profil yeniden seçildi (DataStore `sync_local_profile_id` = default).
+
+### Regresyon (release; "İzlemeye devam et" kartından, kaldığı yerden; ilk kareden 60 sn, Geri)
+Geçmişi bozmamak için `play_tmdb_id` (0'dan başlatır) yerine devam et kartları kullanıldı.
+
+| İçerik | Kaynak | Sonuç | Kanıt |
+|---|---|---|---|
+| Örümcek-Adam (31,4 dk'dan) | 4KHDHub (ilki 3003 ile elendi) | 0 FATAL/VerifyError/ANR; "takılma sayı=0 oynama=1 dk" | `ozet-reg_orumcek_60s.png`, `ozet-reg_logcat_orumcek.txt` |
+| Joker (1,0 dk'dan) | Castle | 0 | `ozet-reg_joker_60s.png`, `ozet-reg_logcat_joker.txt` |
+| Criminal Minds S1 B16 (1,8 dk'dan) | DiziBOX TV | 0 | `ozet-reg_criminal_minds_60s.png`, `ozet-reg_logcat_criminal_minds.txt` |
+| BBC News HD (canlı) | Anthology — Canlı TV | 0; "takılma sayı=0 oynama=2 dk" | `ozet-reg_canli_BBC_News_60s.png`, `ozet-reg_logcat_canli_BBC_News.txt` |
+
+Notlar: Örümcek-Adam'ın görüntüsü siyah çıktı: bu kaynak donanım HEVC çözücüsüyle oynuyor ve LDPlayer'da `screencap` o yüzeyi yakalamıyor;
+oynatmanın sürdüğü logdan (`ilk kare`, 60 sn sonra `mResumedActivity` PlayerActivity, takılma 0) görülüyor. Sonraki denemelerde 60. sn'de
+ekrana dokunulup kontroller de görüntüye alındı. BBC'de logcat dokunuştan sonra temizlendiği için "ilk kare" satırı kayıtta yok. Loglarda adresler
+`<adres>` olarak maskelendi.
+
+### Doğrulama sırasında bulunan ve düzeltilenler
+- Planlanan giriş `ProfileScreen` ("Profil Yönetimi") hiçbir yerden açılmıyor (ölü ekran); kullanıcının "Profil" dediği ekran üst menüdeki avatarla
+  açılan profil seçici (`ProfileChooserScreen`). Giriş satırı oraya kondu; Geri özetten profil ekranına döner.
+- D-pad ile Paylaş odaklanınca (1,1 büyüme) alt kenarda kırpılıyordu; odaklanan bölüm artık üstünde/altında pay bırakılarak görünür yapılıyor (`ozet-06`).
+
+### Bilinen sınırlar
+- İzleme süresi yaklaşıktır: `watch_history` içerik (film/bölüm) başına tek satır tutar; tekrar izleme ve tür bilgisi yoktur, özet bunları göstermez.
+- "En çok izlediğin ay" her satırın son izlenme tarihine göre hesaplanır (bir dizinin eski bölümleri o bölümün son izlendiği aya yazılır).
+- Paylaş düğmesi TV'de (leanback ya da dokunmatiksiz) ve paylaşım hedefi yoksa gizlidir; TV'de cihazda denenmedi.
