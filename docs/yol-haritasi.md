@@ -1,7 +1,7 @@
 # Play — Yol haritası ve çalışma sistemi
 
 > Bu dosya Play'in **uzun vadeli planının tek doğru kaynağıdır.** Her görev (Claude, Antigravity, masaüstü Claude) başlamadan önce bunu okur. Bir karar değişirse aynı işte bu dosya güncellenir.
-> Son güncelleme: 2026-11-11. Durum: **1.3.0 tamam, yayın onayı bekliyor.** Kod yazılmadan önce ilgili aşamanın şartnamesi yazılır ve kullanıcı onaylar.
+> Son güncelleme: 2026-12-12. Durum: **1.3.4 (dal `ozellik/1.3.4`) yapıldı, yayın onayı bekliyor.** Kod yazılmadan önce ilgili aşamanın şartnamesi yazılır ve kullanıcı onaylar.
 
 ## 1. Hedef
 - Play'in pürüzsüz, kusursuza yakın çalışması. Hiçbir uygulama tamamen hatasız olmaz (eklentiler üçüncü taraf sitelere bağlı); hedef **hatalar kullanıcıya ulaşmadan yakalansın, ulaşırsa hemen görülüp çabuk düzeltilsin.**
@@ -82,4 +82,5 @@ Değişmez kurallar: main'e birleştirme ve release yalnızca kullanıcı onayı
 - 2026-11-13: Kullanıcı kararı 2026-11-13 (dal `feature/bolumler-paneli`, yayınlanmadı): oynatıcıda dizi için sağdan açılan **Bölümler paneli** (kumanda: Yukarı/Aşağı gezer, Tamam açar, Sol/Sağ sezon, Geri kapatır; dokunmatikte satır, sezon okları ve videoya dokunarak kapatma); panelden bölüm geçişinde eski bölüm izlendi sayılmaz; liste kaynağı eklentinin kendi listesi, TMDB, çevrimdışında indirilenler. Emülatörde doğrulandı; tek hata (panel kapanınca odak kaybı) düzeltildi. Kurallar CLAUDE.md "Oynatıcı: Bölümler paneli"; kanıt `docs/dogrulama-bolumler/SONUC.md`.
 - 2026-11-13: Kullanıcı kararı 2026-11-13: **Canlı TV kompakt kanal ızgarası + kategori alt menüsü** (1.3.2). Kanal seçenekleri kartta ⋯ düğmesinde/uzun basışta; sütun sayısı yazı ölçüsüne göre azalır. Yayın APK'siyle emülatörde doğrulandı; iki hata (kesilen etiket, 2.0 yazıda kesilme) düzeltildi. Kural CLAUDE.md "Canlı TV"; kanıt `docs/dogrulama-canli-grid/SONUC.md`.
 
+- 2026-12-12: Kullanıcı kararı 2026-12-12 (1.3.4, dal `ozellik/1.3.4`, yayınlanmadı): **Gece modu** (Parçalar > Ses; diyalog netleştirme, kalıcı, varsayılan kapalı) ve **Uyku zamanlayıcısı** (Parçalar; 15/30/60 dk, Bölüm/Film sonunda; oturumluk) kural 5 istisnası olarak onaylandı; yaş sınıfı etiketinin kaynak değişiminde ekranda kalması düzeltildi. Kurallar CLAUDE.md "Oynatıcı: Gece modu ve uyku zamanlayıcısı"; kanıt `docs/dogrulama-1.3.4/SONUC.md`.
 - 2026-11-07: Katkı önerisi (Arcana Drama geliştiricisi banadabi): dokunmatik oynatıcıda dikey/yatay tam ekran seçimi, oturum/sonraki bölüm boyunca yön koruma ve yatay ayardan ayrı dikey sığdırma. Varsayılan/TV yatay davranışı ve kaynak motorları korunur; birleştirme/yayın bakımcı incelemesine aittir.
