@@ -120,6 +120,12 @@ class LibraryRepository(
         }
     }
 
+    /** Play Özeti: etkin kullanıcı + profilin tüm izleme kayıtları (yalnızca yerel okuma). */
+    suspend fun summaryRows(): List<WatchHistoryEntity> {
+        val (u, p) = scope()
+        return history.all(u, p)
+    }
+
     suspend fun clearHistory() {
         val (u, p) = scope()
         val entries = history.all(u, p)
