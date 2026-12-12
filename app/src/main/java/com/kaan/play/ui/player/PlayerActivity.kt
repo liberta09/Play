@@ -309,7 +309,10 @@ class PlayerActivity : AppCompatActivity() {
             startPositionMs = session.startPositionMs,
         )
         skips.attach(controller.player)
-        controller.onExplicitSeek = { target -> loadTracker.onSeek(target, controller.durationMs()) }
+        controller.onExplicitSeek = { target ->
+            loadTracker.onSeek(target, controller.durationMs())
+            if (BuildConfig.DEBUG) android.util.Log.d("PlayMatch", "sarma: hedef=%.1f dk".format(java.util.Locale.ROOT, target / 60_000.0))
+        }
         controller.player.addListener(object : Player.Listener {
             override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) {
                 followVideoOrientation(videoSize)
@@ -1949,8 +1952,19 @@ class PlayerActivity : AppCompatActivity() {
     }
 
     /** Kaynak koordinatörüne verilen "kaldığı yer": oynamadan sona varan yüklemede başlangıç konumu ([PlaybackEndRules.resumePosition]). */
-    private fun resumePositionMs(): Long =
-        loadTracker.resumePosition(controller.durationMs(), controller.positionMs(), controller.ui.ended)
+    private fun resumePositionMs(): Long {
+        val result = loadTracker.resumePosition(controller.durationMs(), controller.positionMs(), controller.ui.ended)
+        if (BuildConfig.DEBUG) {
+            android.util.Log.d(
+                "PlayMatch",
+                "kaldığı yer: başlangıç=%.1f konum=%.1f süre=%.1f dk oynanan=%d ms sarıldı=%b -> %.1f dk".format(
+                    java.util.Locale.ROOT, loadTracker.startPositionMs / 60_000.0, controller.positionMs() / 60_000.0,
+                    controller.durationMs() / 60_000.0, loadTracker.playedMs(), loadTracker.userSought, result / 60_000.0,
+                ),
+            )
+        }
+        return result
+    }
 
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)

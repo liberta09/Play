@@ -594,7 +594,7 @@ class SourceCoordinator(
         firstFrameMs = 0L
         attempted += stream.url
         phase = SourcePhase.Starting
-        Log.d(TAG, "kaynak başlatılıyor: ${stream.source.addonName} (${StreamLog.hostOf(stream.url)})")
+        Log.d(TAG, "kaynak başlatılıyor: ${stream.source.addonName} (${StreamLog.hostOf(stream.url)}) başlangıç=%.1f dk".format(java.util.Locale.ROOT, startMs / 60_000.0))
 
         val probe = sourceProbe
         val isManifest = SourceMediaRules.isStreamingManifest(stream.url, stream.mimeType) ||
