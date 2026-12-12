@@ -1933,6 +1933,11 @@ class PlayerActivity : AppCompatActivity() {
      * konumundan önceki/sıradaki kaynağa geçer. İndirilmiş kopyada başka kaynak olmadığından eskisi gibi kapanır (kayıtsız).
      */
     private fun onPrematureEnd() {
+        android.util.Log.d(
+            "PlayMatch",
+            "STATE_ENDED sahte: başlangıç=%.1f dk süre=%.1f dk oynanan=${loadTracker.playedMs()} ms -> kayıt yok, kapanış yok"
+                .format(java.util.Locale.ROOT, loadTracker.startPositionMs / 60_000.0, controller.durationMs() / 60_000.0),
+        )
         val coord = coordinator
         val url = currentStream?.url
         if (coord == null || url == null) {

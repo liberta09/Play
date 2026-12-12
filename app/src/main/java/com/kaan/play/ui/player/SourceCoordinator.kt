@@ -1028,7 +1028,7 @@ class SourceCoordinator(
         if (phase != SourcePhase.Starting && phase != SourcePhase.Playing) return
         // Eşzamanlı ikinci savunma: başlangıç konumu sona yakın/ötesindeyse kaynak oynamadan bitecek; süre kontrolünü beklemeden reddedilir.
         if (!isLive && PlaybackEndRules.startsAtEnd(lastStartMs, durationMs)) {
-            onPrematureEnd(stream.url, lastStartMs, durationMs)
+            onPrematureEnd(stream.url, lastStartMs, durationMs, via = "onDuration")
             return
         }
         if (!durationChecked.add(stream.url)) return
@@ -1102,7 +1102,7 @@ class SourceCoordinator(
      * Elle seçildiyse önceki çalışan kaynağa aynı saniyeden dönülür, otomatikse sıradakine geçilir; aday yoksa her zamanki
      * "kaynak bulunamadı" akışı. İzleme kaydı oynatıcı tarafında yazılmaz. [url] şu anki kaynak değilse (eski olay) yok sayılır.
      */
-    fun onPrematureEnd(url: String, resumeMs: Long, durationMs: Long = 0L) {
+    fun onPrematureEnd(url: String, resumeMs: Long, durationMs: Long = 0L, via: String = "STATE_ENDED") {
         val stream = current ?: return
         if (stream.url != url) return
         if (isLive) return
@@ -1112,7 +1112,7 @@ class SourceCoordinator(
         pickedPrevious = null
         Log.d(
             "PlayMatch",
-            "sahte bitiş: kaynak=${stream.source.addonName} (${StreamLog.hostOf(stream.url)}) başlangıç=%.1f dk süre=%.1f dk elle=${manualPrevious != null} -> reddedildi, kayıt yok"
+            "sahte bitiş: kaynak=${stream.source.addonName} (${StreamLog.hostOf(stream.url)}) başlangıç=%.1f dk süre=%.1f dk elle=${manualPrevious != null} yol=$via -> reddedildi, kayıt yok"
                 .format(java.util.Locale.ROOT, resumeMs / 60_000.0, durationMs / 60_000.0),
         )
         verdicts.reject(requestKey, stream.url)
