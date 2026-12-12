@@ -148,6 +148,9 @@ class PlayerActivity : AppCompatActivity() {
     private var leaving = false
     private var finishedForAdvance = false
 
+    /** Bu yüklemenin sayaçları (başlangıç konumu, gerçekten oynanan süre, sona sarma): sahte bitiş kuralı [PlaybackEndRules]. */
+    private val loadTracker = PlaybackLoadTracker(SystemClock::elapsedRealtime)
+
     /** Bölümler paneli: tek aktif kaynak araması; yeni seçim öncekini iptal eder. */
     private var episodeJob: Job? = null
 
@@ -285,12 +288,14 @@ class PlayerActivity : AppCompatActivity() {
             startPositionMs = session.startPositionMs,
         )
         skips.attach(controller.player)
+        controller.onExplicitSeek = { target -> loadTracker.onSeek(target, controller.durationMs()) }
         controller.player.addListener(object : Player.Listener {
             override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) {
                 followVideoOrientation(videoSize)
             }
 
             override fun onIsPlayingChanged(isPlaying: Boolean) {
+                loadTracker.onIsPlayingChanged(isPlaying)
                 if (!isPlaying) saveProgress() // duraklatma
                 broadcastPartyControlIfHost()
             }
@@ -307,6 +312,11 @@ class PlayerActivity : AppCompatActivity() {
 
             override fun onPlaybackStateChanged(state: Int) {
                 if (state == Player.STATE_ENDED) {
+                    // Oynamadan biten yükleme (kaldığı yer kaynağın süresini aşıyor): kayıt, kapanış, sonraki bölüm, uyku yok.
+                    if (isPrematureEnd()) {
+                        onPrematureEnd()
+                        return
+                    }
                     saveProgress() // konum süreye eşitlenir: izlendi
                     // Uyku zamanlayıcısı "Bölüm/Film sonunda": sonraki bölüme geçilmez, oynatıcı bittiği yerde durur.
                     if (SleepTimerRules.blocksAutoNext(controller.sleepTimer.state)) {
@@ -570,7 +580,12 @@ class PlayerActivity : AppCompatActivity() {
             }
             lifecycleScope.launch {
                 val item = container.downloads.mediaItem(offline.downloadId)
-                if (item == null) controller.markUnavailable() else controller.loadDownloaded(item, session.startPositionMs)
+                if (item == null) {
+                    controller.markUnavailable()
+                } else {
+                    loadTracker.reset(session.startPositionMs)
+                    controller.loadDownloaded(item, session.startPositionMs)
+                }
             }
         }
 
@@ -677,6 +692,8 @@ class PlayerActivity : AppCompatActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 while (true) {
                     delay(AUTO_NEXT_TICK_MS)
+                    // Sahte bitişte (kaynak değişimi bekleniyor) konum yanlış kaynağın sonudur: kart, geçiş ve uyku sayacı işlemez.
+                    if (controller.ui.ended && isPrematureEnd()) continue
                     tickSleepTimer()
                     if (!SleepTimerRules.blocksAutoNext(controller.sleepTimer.state)) autoNext.tick(
                         nowMs = SystemClock.elapsedRealtime(),
@@ -885,7 +902,7 @@ class PlayerActivity : AppCompatActivity() {
             onSourceFailure = { stream, detail -> container.sourceHealth.recordFailure(stream.source, stream.url, detail) },
             load = ::loadStream,
             pausePlayback = controller::pause,
-            position = { controller.positionMs() },
+            position = ::resumePositionMs,
             clock = SystemClock::elapsedRealtime,
             sourceProbe = { stream ->
                 container.sourceProbe.probe(stream.url, stream.headers, timeoutMs = 1_500L)
@@ -1192,6 +1209,7 @@ class PlayerActivity : AppCompatActivity() {
         if (stream.dubbed) subtitles.suppressAuto() else subtitles.resumeAuto()
         subtitles.setStream(stream)
         if (previous != null) saveProgress()
+        loadTracker.reset(startMs, controller.player.isPlaying)
         controller.load(stream, startMs)
     }
 
@@ -1733,11 +1751,38 @@ class PlayerActivity : AppCompatActivity() {
         if (session.target.request.addonType in listOf("tv", "channel")) return
         val duration = controller.durationMs()
         if (duration <= 0 || controller.ui.error != null) return
+        // Tek koruma (tüm kayıt yolları): sahte bitiş, süreyi aşan konum ya da süreyi aşan başlangıç konumu yazılmaz.
+        if (!loadTracker.mayRecord(duration, controller.positionMs(), controller.ui.ended)) return
         val position = if (controller.ui.ended || finishedForAdvance) duration else controller.positionMs()
         val container = (application as PlayApp).container
         // Etkinlik kapanırken de tamamlansın diye uygulama kapsamında.
         container.appScope.launch { container.library.saveProgress(session.target, position, duration) }
     }
+
+    /** Bu yüklemenin bitişi sahte mi (canlı yayında kural uygulanmaz; eskisi gibi). */
+    private fun isPrematureEnd(): Boolean {
+        if (LiveCatalogRules.isLiveRequest(session.target.request)) return false
+        return !loadTracker.isRealEnd(controller.durationMs())
+    }
+
+    /**
+     * Sahte bitiş: izleme kaydı yazılmaz, oynatıcı kapanmaz. Çevrimiçide kaynak koordinatörü kaynağı reddeder ve yüklemenin başlangıç
+     * konumundan önceki/sıradaki kaynağa geçer. İndirilmiş kopyada başka kaynak olmadığından eskisi gibi kapanır (kayıtsız).
+     */
+    private fun onPrematureEnd() {
+        val coord = coordinator
+        val url = currentStream?.url
+        if (coord == null || url == null) {
+            android.util.Log.d("PlayMatch", "sahte bitiş (çevrimdışı): kayıt yok, oynatıcı kapanıyor")
+            finish()
+            return
+        }
+        coord.onPrematureEnd(url, loadTracker.startPositionMs, controller.durationMs())
+    }
+
+    /** Kaynak koordinatörüne verilen "kaldığı yer": oynamadan sona varan yüklemede başlangıç konumu ([PlaybackEndRules.resumePosition]). */
+    private fun resumePositionMs(): Long =
+        loadTracker.resumePosition(controller.durationMs(), controller.positionMs(), controller.ui.ended)
 
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)

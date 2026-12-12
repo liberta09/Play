@@ -356,6 +356,9 @@ class PlaybackController(
     /** Videonun süresi öğrenildi (ms; canlı yayında çağrılmaz): içerik doğrulaması süreyi TMDB süresiyle karşılaştırır. */
     var onDurationKnown: ((Long) -> Unit)? = null
 
+    /** Elle ya da atlama düğmesiyle yapılan sarmanın hedefi (ms); sahte bitiş kuralı "sona sarıldı mı"yı buradan öğrenir. */
+    var onExplicitSeek: ((Long) -> Unit)? = null
+
     init {
         player.addListener(object : Player.Listener {
             override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) {
@@ -659,7 +662,9 @@ class PlaybackController(
         watchdogReprepareCount = 0
         startSeekWatchdog()
         val duration = player.duration.takeIf { it != C.TIME_UNSET } ?: Long.MAX_VALUE
-        player.seekTo((player.currentPosition + deltaMs).coerceIn(0L, duration))
+        val target = (player.currentPosition + deltaMs).coerceIn(0L, duration)
+        onExplicitSeek?.invoke(target)
+        player.seekTo(target)
     }
 
     fun seekTo(positionMs: Long) {
@@ -668,6 +673,7 @@ class PlaybackController(
         cancelSeekWatchdog()
         watchdogReprepareCount = 0
         startSeekWatchdog()
+        onExplicitSeek?.invoke(positionMs.coerceAtLeast(0L))
         player.seekTo(positionMs.coerceAtLeast(0L))
     }
 

@@ -287,6 +287,13 @@ class SourceCoordinator(
     private var revertTo: PlayableStream? = null
     private var revertPositionMs = 0L
     private var lastStartMs = 0L
+
+    /**
+     * Son elle seçimin adresi ve seçimden önce çalışan kaynak. [revertTo]'dan farkı: ilk karede silinmez; seçilen kaynak oynamadan sona
+     * varırsa ([onPrematureEnd]) yine önceki kaynağa dönülebilsin.
+     */
+    private var pickedUrl: String? = null
+    private var pickedPrevious: PlayableStream? = null
     private var activeDubWaitMs: Long = StartPolicy.DUB_WAIT_MS
     private var fallbackDubWaitJob: Job? = null
     private var playbackPriorityCancelledDiscovery = false
@@ -1019,6 +1026,11 @@ class SourceCoordinator(
     fun onDuration(durationMs: Long) {
         val stream = current ?: return
         if (phase != SourcePhase.Starting && phase != SourcePhase.Playing) return
+        // Eşzamanlı ikinci savunma: başlangıç konumu sona yakın/ötesindeyse kaynak oynamadan bitecek; süre kontrolünü beklemeden reddedilir.
+        if (!isLive && PlaybackEndRules.startsAtEnd(lastStartMs, durationMs)) {
+            onPrematureEnd(stream.url, lastStartMs, durationMs)
+            return
+        }
         if (!durationChecked.add(stream.url)) return
         if (isLive) {
             if (ContentDurationCheck.isFakeLiveStream(durationMs, isLive)) {
@@ -1083,6 +1095,41 @@ class SourceCoordinator(
         startFailed("audio-unsupported", recordFailure = false)
     }
 
+    /**
+     * Kaynak oynamadan sona vardı (sahte bitiş, [PlaybackEndRules]): kaldığı yer süresini aşıyordu (ör. 50. dk'dan devam, 23 dk'lık
+     * kaynak) ya da kesim biraz kısaydı. Kaynak bu içerik için hatalı sayılır ([verdicts], listeden çıkar; sunucu kara listesine
+     * yazılmaz). [resumeMs] yüklemenin başlangıç konumudur (oynatıcının konumu bu anda yeni kaynağın süresidir, kullanılmaz).
+     * Elle seçildiyse önceki çalışan kaynağa aynı saniyeden dönülür, otomatikse sıradakine geçilir; aday yoksa her zamanki
+     * "kaynak bulunamadı" akışı. İzleme kaydı oynatıcı tarafında yazılmaz. [url] şu anki kaynak değilse (eski olay) yok sayılır.
+     */
+    fun onPrematureEnd(url: String, resumeMs: Long, durationMs: Long = 0L) {
+        val stream = current ?: return
+        if (stream.url != url) return
+        if (isLive) return
+        if (phase != SourcePhase.Starting && phase != SourcePhase.Playing) return
+        val manualPrevious = pickedPrevious?.takeIf { pickedUrl == stream.url && it.url != stream.url }
+        pickedUrl = null
+        pickedPrevious = null
+        Log.d(
+            "PlayMatch",
+            "sahte bitiş: kaynak=${stream.source.addonName} (${StreamLog.hostOf(stream.url)}) başlangıç=%.1f dk süre=%.1f dk elle=${manualPrevious != null} -> reddedildi, kayıt yok"
+                .format(java.util.Locale.ROOT, resumeMs / 60_000.0, durationMs / 60_000.0),
+        )
+        verdicts.reject(requestKey, stream.url)
+        durationChecked += stream.url
+        streams = streams.filterNot { it.url == stream.url }
+        queue.removeAll { it.url == stream.url }
+        if (lastWorkingStream?.url == stream.url) lastWorkingStream = manualPrevious
+        firstFrameJob?.cancel()
+        probeJob?.cancel()
+        lastStartMs = resumeMs
+        revertTo = manualPrevious
+        revertPositionMs = resumeMs
+        phase = SourcePhase.Starting // başarısızlık yolu (önceki kaynağa dön / sıradaki / hepsi bitti) ortak
+        firstFrameNotBefore = clock() + STALE_FRAME_GUARD_MS
+        startFailed("premature-end", mismatch = true)
+    }
+
     private fun nextQueuedCandidate(): PlayableStream? {
         while (true) {
             val queued = queue.removeFirstOrNull() ?: break
@@ -1113,6 +1160,8 @@ class SourceCoordinator(
         preference = SourcePref(stream.source.addonId, stream.source.addonName, null, TorrentLinks.isMagnet(stream.url))
         val previous = current?.takeIf { phase == SourcePhase.Playing || phase == SourcePhase.Starting }
         revertTo = if (revertOnSelectedFailure) previous else null
+        pickedUrl = stream.url
+        pickedPrevious = previous?.takeIf { phase == SourcePhase.Playing }
         revertPositionMs = position().takeIf { it > 0 } ?: lastStartMs
         lastStartMs = revertPositionMs
         switching = previous != null
