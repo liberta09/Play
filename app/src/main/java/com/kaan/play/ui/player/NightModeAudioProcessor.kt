@@ -32,11 +32,12 @@ class NightModeAudioProcessor : BaseAudioProcessor() {
     private var shorts = ShortArray(0)
     private val stats = DebugStats()
 
-    override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
-        val supported = inputAudioFormat.encoding == C.ENCODING_PCM_16BIT || inputAudioFormat.encoding == C.ENCODING_PCM_FLOAT
-        if (!supported || inputAudioFormat.channelCount <= 0 || inputAudioFormat.sampleRate <= 0) return AudioProcessor.AudioFormat.NOT_SET
-        return inputAudioFormat
-    }
+    /**
+     * Desteklenmeyen biçimde (16 bit / float PCM dışı, sıkıştırılmış geçiş, 8'den fazla kanal, bilinmeyen kanal/örnekleme)
+     * istisna fırlatılmaz: [AudioProcessor.AudioFormat.NOT_SET] döner, işlemci devre dışı kalır ve ses hattı onu atlar.
+     */
+    override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat =
+        if (isSupported(inputAudioFormat)) inputAudioFormat else AudioProcessor.AudioFormat.NOT_SET
 
     override fun onFlush() {
         val format = inputAudioFormat
@@ -63,6 +64,20 @@ class NightModeAudioProcessor : BaseAudioProcessor() {
             out.flip()
             return
         }
+        val start = input.position()
+        try {
+            processInto(core, input, out, size)
+        } catch (e: RuntimeException) {
+            // Hiçbir koşulda oynatmayı bozma: bu blok olduğu gibi geçer, işlemci bu biçim için kapanır (geçirgen kalır).
+            dsp = null
+            input.position(start)
+            out.clear()
+            out.put(input)
+            out.flip()
+        }
+    }
+
+    private fun processInto(core: NightModeDsp, input: ByteBuffer, out: ByteBuffer, size: Int) {
         val channels = core.channelCount
         if (inputAudioFormat.encoding == C.ENCODING_PCM_FLOAT) {
             val count = size / 4
@@ -88,6 +103,17 @@ class NightModeAudioProcessor : BaseAudioProcessor() {
         }
         out.flip()
         if (BuildConfig.DEBUG) stats.measure(out.duplicate().order(ByteOrder.nativeOrder()), inputAudioFormat.encoding, isInput = false, sameOutput = false)
+    }
+
+    companion object {
+        /** En çok 7.1 (8 kanal); daha fazlası işlenmez. */
+        const val MAX_CHANNELS = 8
+
+        /** Yalnızca 16 bit / float PCM, 1–8 kanal ve geçerli örnekleme hızı işlenir; gerisinde işlemci devre dışıdır. */
+        fun isSupported(format: AudioProcessor.AudioFormat): Boolean =
+            (format.encoding == C.ENCODING_PCM_16BIT || format.encoding == C.ENCODING_PCM_FLOAT) &&
+                format.channelCount in 1..MAX_CHANNELS &&
+                format.sampleRate > 0
     }
 
     /** Yalnızca debug: 5 sn'de bir giriş/çıkış tepe ve RMS değerleri (`PlayAudio`). Adres/kişisel veri yok. */
