@@ -1,0 +1,6 @@
+adb install -r app/build/outputs/apk/release/Play-1.4.0.apk -> Performing Streamed Install Success 
+SHA-256: 14392cca69a349f3d8b6c182307947dd463a5906ed90c06b36714b1a33cbbf6a
+    versionCode=52 minSdk=24 targetSdk=37
+    versionName=1.4.0
+    lastUpdateTime=2026-12-12 23:15:22
+    pkgFlags=[ HAS_CODE ALLOW_CLEAR_USER_DATA LARGE_HEAP ]

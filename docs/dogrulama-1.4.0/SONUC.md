@@ -187,3 +187,51 @@ ekrana dokunulup kontroller de görüntüye alındı. BBC'de logcat dokunuştan 
 - İzleme süresi yaklaşıktır: `watch_history` içerik (film/bölüm) başına tek satır tutar; tekrar izleme ve tür bilgisi yoktur, özet bunları göstermez.
 - "En çok izlediğin ay" her satırın son izlenme tarihine göre hesaplanır (bir dizinin eski bölümleri o bölümün son izlendiği aya yazılır).
 - Paylaş düğmesi TV'de (leanback ya da dokunmatiksiz) ve paylaşım hedefi yoksa gizlidir; TV'de cihazda denenmedi.
+
+## Düzeltmeler (1.4.0; 2026-12-12)
+Release APK `Play-1.4.0.apk` (imzalı, R8), SHA-256 `14392cca69a349f3d8b6c182307947dd463a5906ed90c06b36714b1a33cbbf6a`, `adb install -r` → "Success"
+(kaldırma yok); `dumpsys package`: versionName 1.4.0, versionCode 52, pkgFlags'ta DEBUGGABLE yok (`duzeltme-00_kurulum_paket.txt`).
+Cihaz: LDPlayer (Android 9, 1600×900). Birim testleri: 1633 test, 0 hata, 2 atlanan (`duzeltme-testler.txt`).
+
+- **A — Play Özeti gizlilik açığı:** satır açılıştaki profil kapısında da görünüyordu (profil seçilmeden son etkin profilin geçmişi, PIN atlanarak).
+  Artık yalnızca uygulama içinden açılan profil ekranında ve etkin profil varken görünür (`showSummaryEntry`, `ProfileGateOrigin`); satır ve
+  özet ekranı başlığı "Varsayılan · 2026 Play Özeti" biçiminde profil adını içerir; paylaşım kartı değişmedi (profil adı yok).
+- **B — Adres sızdıran log:** `PlayMatch: oynatirken kurtarma karari` satırı karar nesnesini (tam akış adresiyle) yazıyordu; artık
+  `MidPlaybackRecoveryRules.logSummary`: karar türü + eklenti adı + `StreamLog.hostOf` (birim testli).
+
+| # | Madde | Sonuç | Kanıt |
+|---|---|---|---|
+| 1 | `./gradlew testDebugUnitTest` | Geçti (1633/0 hata) | `duzeltme-testler.txt` |
+| 2 | R8 release APK + `adb install -r` "Success", paket release | Geçti | `duzeltme-00_kurulum_paket.txt` |
+| 3a | "Son profili hatırla" kapalı → açılış kapısında Özet satırı YOK | Geçti | `duzeltme-01`, `duzeltme-02_acilis_kapisi_ozet_yok.png` |
+| 3b | Profil seç → avatar → satır VAR, profil adıyla | Geçti | `duzeltme-03_avatar_profil_ekrani_ozet_var.png` |
+| 3c | Özet ekranı başlığı profil adıyla | Geçti | `duzeltme-04_ozet_ekrani_profil_adiyla.png` |
+| 3d | Büyük yazı (font_scale 2.0), Türkçe: açılış kapısında satır yok; avatar ekranı ve özet başlığı taşmıyor | Geçti | `duzeltme-05`, `duzeltme-06`, `duzeltme-07` |
+| 3e | Ayar eski hâline döndü ("Uygulama açılışında son profil otomatik seçilir"), yazı ölçeği 1.0 | Geçti | `duzeltme-08_ayar_eski_haline_dondu.png` |
+| 4 | Oynarken kurtarma kararı: yeni satırda adres yok, yalnızca ana makine | Geçti | `duzeltme-10_logcat_orumcek_kurtarma.txt` |
+| 5 | Regresyon (release, "Devam et"ten, 60 sn + Geri): FATAL / VerifyError / ANR = 0 | Geçti | `duzeltme-reg_*`, `duzeltme-10_*`, `duzeltme-09`/`duzeltme-12` |
+
+### B'nin cihazda tetiklenmesi
+Ağı tümden kesmek oynatıcıyı "internet bekleniyor" moduna sokar (kurtarma kararı verilmez). Bu yüzden Örümcek-Adam (4KHDHub, 32,5 dk'dan)
+oynarken cihaz çevrimiçi kalarak yalnızca Play'in uid'sinin TCP trafiği `iptables … --uid-owner 10211 -j REJECT --reject-with tcp-reset` ile
+49 sn reddedildi (cihazda 120 sn'lik kendini kaldıran yedekle; satır düşünce kural hemen silindi). Tampon bitince 2001 hatası →
+`oynatirken kurtarma karari: RetrySame eklenti=4KHDHub host=dlhubcloud.….workers.dev (gecis=0)`; ham logda tam adresli kurtarma satırı 0.
+Aynı kaynağın yeniden denemesi 10 sn'de ilk kare vermedi, otomatik akış Movix VF'ye aynı saniyeden (33,2 dk) geçti; oynatma sürdü.
+(Örümcek-Adam'ın bundan sonraki açılışında kaynak hafızası Movix VF'yi öne alabilir; testin yan etkisi.)
+
+### Regresyon
+| İçerik | Kaynak | Sonuç | Kanıt |
+|---|---|---|---|
+| Örümcek-Adam (32,5 dk'dan) | 4KHDHub → (test) Movix VF | 0 FATAL/VerifyError/ANR | `duzeltme-10_logcat_orumcek_kurtarma.txt`, `duzeltme-11` |
+| Joker (2,1 dk'dan) | Castle (öncekiler açılmadı, otomatik geçildi) | 0; takılma 0 | `duzeltme-reg_joker_60s.png`, `duzeltme-reg_logcat_joker.txt` |
+| Criminal Minds S1 B16 (2,8 dk'dan) | DiziBOX TV | 0; takılma 0 | `duzeltme-reg_criminal_minds_60s.png`, `duzeltme-reg_logcat_criminal_minds.txt` |
+| BBC News HD (canlı) | Anthology — Canlı TV | 0; takılma 0 | `duzeltme-reg_canli_BBC_News_60s.png`, `duzeltme-reg_logcat_canli_BBC_News.txt` |
+
+"Devam et" kalan süreleri önce/sonra: Criminal Minds 42→41, Joker 120→119, Örümcek-Adam 113→112 dk (yalnızca izlenen kadar; `duzeltme-09`, `duzeltme-12`).
+
+### Görülen, düzeltilmeyen (aynı türde olası adres sızıntıları; yalnızca rapor)
+- `data/cloudstream/CsStreamProvider.kt:61` — `request.dataUrl` (canlı kanal adresi) `Log.w` ile yazılıyor.
+- `data/cloudstream/cloudflare/CloudflareSolver.kt:241` — `url=$finishedUrl` tam sayfa adresi.
+- `com/lagradost/cloudstream3/network/CloudflareKiller.kt:66` — `request.url` tam adres.
+- `data/cloudstream/extractors/JapierdoleExtractor.kt:46` — `embedUrl` tam adres.
+- `data/diag/PlayDiagRunner.kt:156,160` — depo adresi (teşhis aracı).

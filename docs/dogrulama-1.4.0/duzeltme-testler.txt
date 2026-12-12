@@ -1,0 +1,11 @@
+./gradlew testDebugUnitTest -> BUILD SUCCESSFUL
+Toplam: 219 sınıf, 1633 test, 0 hata, 0 error, 2 atlanan
+com.kaan.play.data.library.PlaySummaryRulesTest: 12 test, 0 hata, 0 error
+  + displayName_bosVeKisaAdlar
+  + displayName_uzunAdKisaltilir_emojiBolunmez
+com.kaan.play.ui.nav.ProfileGateRulesTest: 6 test, 0 hata, 0 error
+  + ozetSatiriYalnizcaUygulamaIcindeVeEtkinProfilleGorunur
+  + ozetSatiriAcilisKapisindaGorunmez
+com.kaan.play.ui.player.MidPlaybackRecoveryRulesTest: 15 test, 0 hata, 0 error
+  + logSummary_nonHttpUrl_showsQuestionMark
+  + logSummary_neverContainsFullUrl
