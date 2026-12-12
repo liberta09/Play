@@ -1,0 +1,13 @@
+12-12 17:39:10.767  1601  2806 I ActivityManager: START u0 {cmp=com.kaan.play/.ui.player.PlayerActivity (has extras)} from uid 10211
+12-12 17:39:14.336   915   915 D PlayMatch: kaynak başlatılıyor: 4KHDHub (sunucu)
+12-12 17:39:14.665   915   915 D PlayMatch: kaynak yoklama uyarısı (Http), oynatıcıya devrediliyor: 4KHDHub
+12-12 17:39:25.780   915   915 W PlayMatch: Ağ veya HLS canlı pencere hatası yakalandı (ERROR_CODE_IO_BAD_HTTP_STATUS): akış tazeleniyor pos=212565 deneme=1
+12-12 17:39:28.171   915   915 D PlayMatch: kaynak başlatılıyor: Movix VF (sunucu)
+12-12 17:39:28.609   915   915 I PlayMatch: ses parçaları: audio/mp4a-latm 0k dil=fr destek=evet seçili=hayır; audio/mp4a-latm 0k dil=en destek=evet seçili=evet
+12-12 17:39:28.905   915   915 I PlayMatch: Video çözücü: decoder=OMX.google.h264.decoder tür=yazılım süre=23ms
+12-12 17:39:29.018   915   915 I PlayMatch: Ses çözücü: decoder=OMX.google.aac.decoder süre=6ms
+12-12 17:39:29.101   915   915 D PlayMatch: ilk kare: Movix VF (faz=Starting)
+12-12 17:39:29.124   915   915 D PlayMatch: süre kontrolü kaynak=Movix VF (sunucu) süre=43.1 dk beklenen=41 dk tür=Tv -> Ok
+12-12 17:39:39.102   915   915 D PlayMatch: kaynak araması oynatmaya öncelik için durduruluyor (ilk kareden 10000ms sonra)
+12-12 17:40:31.134   915   915 D PlayMatch: takılma kaynak=Movix VF sayı=0 toplam=0.0 sn oynama=1 dk
+12-12 17:40:31.134   915   915 D PlayMatch: takılma-ayrıntı kaynak=Movix VF bitHızı=3.00 Mbps bantTahmini=304.41 Mbps tampon=15.5 sn

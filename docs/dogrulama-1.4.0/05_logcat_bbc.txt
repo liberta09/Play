@@ -1,0 +1,8 @@
+12-12 17:40:53.344  1601  2753 I ActivityManager: START u0 {cmp=com.kaan.play/.ui.player.PlayerActivity (has extras)} from uid 10211
+12-12 17:40:53.920   915   915 D PlayMatch: kaynak başlatılıyor: Anthology — Canlı TV (sunucu)
+12-12 17:40:54.645   915   915 I PlayMatch: ses parçaları: audio/mp4a-latm 0k dil=und destek=evet seçili=evet
+12-12 17:40:55.122   915   915 I PlayMatch: Video çözücü: decoder=OMX.google.h264.decoder tür=yazılım süre=21ms
+12-12 17:40:55.142   915   915 I PlayMatch: Ses çözücü: decoder=OMX.google.aac.decoder süre=17ms
+12-12 17:40:55.188   915   915 D PlayMatch: ilk kare: Anthology — Canlı TV (faz=Starting)
+12-12 17:42:12.336   915   915 D PlayMatch: takılma kaynak=Anthology — Canlı TV sayı=0 toplam=0.0 sn oynama=1 dk
+12-12 17:42:12.336   915   915 D PlayMatch: takılma-ayrıntı kaynak=Anthology — Canlı TV bitHızı=1.84 Mbps bantTahmini=88.70 Mbps tampon=11.2 sn

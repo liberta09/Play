@@ -1,0 +1,36 @@
+12-12 17:28:29.865  1601  2347 W ActivityManager: Activity ActivityRecord{515c258 u0 com.kaan.play/.ui.player.PlayerActivity t28 f} being finished, but not in LRU list
+12-12 17:28:29.868  1601  1613 I ActivityManager: Activity reported stop, but no longer stopping: ActivityRecord{515c258 u0 com.kaan.play/.ui.player.PlayerActivity t28 f}
+12-12 17:28:50.121  1601  2753 I ActivityManager: START u0 {cmp=com.kaan.play/.ui.player.PlayerActivity (has extras)} from uid 10211
+12-12 17:30:17.670  1601  2806 I ActivityManager: START u0 {cmp=com.kaan.play/.ui.player.PlayerActivity (has extras)} from uid 10211
+12-12 17:31:06.183  1601  2753 I ActivityManager: START u0 {cmp=com.kaan.play/.ui.player.PlayerActivity (has extras)} from uid 10211
+12-12 17:34:29.700  1601  1616 W ActivityManager: Force removing ActivityRecord{7c7f3c3 u0 com.kaan.play/.ui.player.PlayerActivity t27}: app died, no saved state
+12-12 17:35:36.784  1601  1882 I ActivityManager: START u0 {cmp=com.kaan.play/.ui.player.PlayerActivity (has extras)} from uid 10211
+12-12 17:35:40.518   915   915 D PlayMatch: kaynak başlatılıyor: 4KHDHub (sunucu)
+12-12 17:35:41.516   915   915 I PlayMatch: ses parçaları: audio/eac3 6k dil=hi destek=evet seçili=hayır; audio/eac3 6k dil=ta destek=evet seçili=hayır; audio/eac3 6k dil=te destek=evet seçili=hayır; audio/eac3 8k dil=en destek=evet seçili=evet
+12-12 17:35:41.538   915   915 I PlayMatch: Video çözücü: decoder=OMX.qcom.video.decoder.hevc tür=donanım süre=38ms
+12-12 17:35:41.540   915   915 I PlayMatch: Ses çözücü: decoder=ffmpegLavc63.1.101-eac3 süre=11ms
+12-12 17:35:43.315   915   915 D PlayMatch: ilk kare: 4KHDHub (faz=Starting)
+12-12 17:35:43.350   915   915 D PlayMatch: süre kontrolü kaynak=4KHDHub (sunucu) süre=145.0 dk beklenen=145 dk tür=Movie -> Ok
+12-12 17:35:53.318   915   915 D PlayMatch: kaynak araması oynatmaya öncelik için durduruluyor (ilk kareden 10000ms sonra)
+12-12 17:35:55.178   915   915 D PlayMatch: ilk kare: 4KHDHub (faz=Playing)
+12-12 17:36:04.926  1601  2806 I ActivityManager: START u0 {cmp=com.kaan.play/.ui.player.PlayerActivity (has extras)} from uid 10211
+12-12 17:36:04.997  1463  2018 D SurfaceFlinger: duplicate layer name: changing com.kaan.play/com.kaan.play.ui.player.PlayerActivity to com.kaan.play/com.kaan.play.ui.player.PlayerActivity#1
+12-12 17:36:05.000  1463  1681 D SurfaceFlinger: duplicate layer name: changing SurfaceView - com.kaan.play/com.kaan.play.ui.player.PlayerActivity to SurfaceView - com.kaan.play/com.kaan.play.ui.player.PlayerActivity#1
+12-12 17:36:05.001  1463  1681 D SurfaceFlinger: duplicate layer name: changing Background for -SurfaceView - com.kaan.play/com.kaan.play.ui.player.PlayerActivity to Background for -SurfaceView - com.kaan.play/com.kaan.play.ui.player.PlayerActivity#1
+12-12 17:36:05.343  1601  2946 W ActivityManager: Activity ActivityRecord{e7098f3 u0 com.kaan.play/.ui.player.PlayerActivity t31 f} being finished, but not in LRU list
+12-12 17:36:05.350   915   915 D PlayMatch: takılma kaynak=4KHDHub sayı=0 toplam=0.0 sn oynama=0 dk
+12-12 17:36:05.350   915   915 D PlayMatch: takılma-ayrıntı kaynak=4KHDHub bitHızı=bilinmiyor bantTahmini=1.00 Mbps tampon=13.4 sn
+12-12 17:36:05.379  1463  1540 W SurfaceFlinger: Attempting to destroy on removed layer: AppWindowToken{bd30029 token=Token{37d59b0 ActivityRecord{e7098f3 u0 com.kaan.play/.ui.player.PlayerActivity t30}}}#0
+12-12 17:36:08.462   915   915 D PlayMatch: kaynak başlatılıyor: 4KHDHub (sunucu)
+12-12 17:36:09.817   915   915 D PlayMatch: kaynak yoklama uyarısı (Http), oynatıcıya devrediliyor: 4KHDHub
+12-12 17:36:20.584   915   915 D PlayMatch: kaynak boyutu çok küçük (sahte kaynak): macdn.aoneroom.com (824720B)
+12-12 17:36:23.324   915   915 D PlayMatch: kaynak başlatılıyor: 4KHDHub (sunucu)
+12-12 17:36:24.568   915   915 D PlayMatch: kaynak yoklama uyarısı (Http), oynatıcıya devrediliyor: 4KHDHub
+12-12 17:36:38.073   915   915 D PlayMatch: kaynak başlatılıyor: 🏰 Castle (sunucu)
+12-12 17:36:38.902   915   915 I PlayMatch: ses parçaları: audio/mp4a-latm 2k dil=und destek=evet seçili=evet
+12-12 17:36:38.925   915   915 I PlayMatch: Video çözücü: decoder=OMX.google.h264.decoder tür=yazılım süre=19ms
+12-12 17:36:38.936   915   915 I PlayMatch: Ses çözücü: decoder=OMX.google.aac.decoder süre=7ms
+12-12 17:36:39.245   915   915 D PlayMatch: ilk kare: 🏰 Castle (faz=Starting)
+12-12 17:36:39.264   915   915 D PlayMatch: süre kontrolü kaynak=🏰 Castle (sunucu) süre=121.8 dk beklenen=122 dk tür=Movie -> Ok
+12-12 17:37:32.852   915   915 D PlayMatch: takılma kaynak=🏰 Castle sayı=0 toplam=0.0 sn oynama=0 dk
+12-12 17:37:32.853   915   915 D PlayMatch: takılma-ayrıntı kaynak=🏰 Castle bitHızı=bilinmiyor bantTahmini=102.66 Mbps tampon=27.2 sn

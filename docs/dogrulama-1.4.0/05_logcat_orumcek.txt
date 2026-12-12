@@ -1,0 +1,10 @@
+12-12 17:37:58.724  1601  1882 I ActivityManager: START u0 {cmp=com.kaan.play/.ui.player.PlayerActivity (has extras)} from uid 10211
+12-12 17:38:02.293   915   915 D PlayMatch: kaynak başlatılıyor: 4KHDHub (sunucu)
+12-12 17:38:03.285   915   915 I PlayMatch: ses parçaları: audio/eac3 6k dil=hi destek=evet seçili=hayır; audio/eac3 6k dil=ta destek=evet seçili=hayır; audio/eac3 6k dil=te destek=evet seçili=hayır; audio/eac3 8k dil=en destek=evet seçili=evet
+12-12 17:38:03.291   915   915 I PlayMatch: Video çözücü: decoder=OMX.qcom.video.decoder.hevc tür=donanım süre=19ms
+12-12 17:38:03.291   915   915 I PlayMatch: Ses çözücü: decoder=ffmpegLavc63.1.101-eac3 süre=1ms
+12-12 17:38:04.091   915   915 D PlayMatch: ilk kare: 4KHDHub (faz=Starting)
+12-12 17:38:04.122   915   915 D PlayMatch: süre kontrolü kaynak=4KHDHub (sunucu) süre=145.0 dk beklenen=145 dk tür=Movie -> Ok
+12-12 17:38:14.092   915   915 D PlayMatch: kaynak araması oynatmaya öncelik için durduruluyor (ilk kareden 10000ms sonra)
+12-12 17:39:06.265   915   915 D PlayMatch: takılma kaynak=4KHDHub sayı=0 toplam=0.0 sn oynama=1 dk
+12-12 17:39:06.266   915   915 D PlayMatch: takılma-ayrıntı kaynak=4KHDHub bitHızı=bilinmiyor bantTahmini=88.95 Mbps tampon=9.6 sn

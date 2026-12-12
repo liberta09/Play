@@ -1,0 +1,40 @@
+# Örümcek-Adam, release 1.4.0, LDPlayer. Sunucu adları "(sunucu)" olarak maskelendi.
+
+## Devam et ile açılış (~50. dk)
+12-12 17:12:05.871 D PlayMatch: kaynak başlatılıyor: 4KHDHub (sunucu)
+12-12 17:12:09.345 D PlayMatch: ilk kare: 4KHDHub (faz=Starting)
+12-12 17:12:09.372 D PlayMatch: süre kontrolü kaynak=4KHDHub (sunucu) süre=145.0 dk beklenen=145 dk tür=Movie -> Ok
+
+## Kaynak panelinden Reanime elle seçildi (1. deneme, 50:5x)
+12-12 17:12:46.688 D PlayMatch: kaynak başlatılıyor: Reanime (sunucu)
+12-12 17:12:47.510 D PlayMatch: kaynak yoklama uyarısı (Http), oynatıcıya devrediliyor: Reanime
+12-12 17:12:57.514 D PlayMatch: kaynak başlatılıyor: 4KHDHub (sunucu)      <- 10 sn ilk kare yok: önceki kaynağa aynı saniyeden dönüş
+12-12 17:12:59.714 D PlayMatch: ilk kare: 4KHDHub (faz=Starting)
+
+## 2. ve 3. deneme (aynı sonuç)
+12-12 17:13:26.357 D PlayMatch: kaynak başlatılıyor: Reanime (sunucu)
+12-12 17:13:26.833 D PlayMatch: kaynak yoklama uyarısı (Http), oynatıcıya devrediliyor: Reanime
+12-12 17:13:36.844 D PlayMatch: kaynak başlatılıyor: 4KHDHub (sunucu)
+12-12 17:13:38.736 D PlayMatch: ilk kare: 4KHDHub (faz=Starting)
+12-12 17:14:12.504 D PlayMatch: kaynak başlatılıyor: Reanime (sunucu)
+12-12 17:14:12.929 D PlayMatch: kaynak yoklama uyarısı (Http), oynatıcıya devrediliyor: Reanime
+12-12 17:14:22.935 D PlayMatch: kaynak başlatılıyor: 4KHDHub (sunucu)
+12-12 17:14:24.775 D PlayMatch: ilk kare: 4KHDHub (faz=Starting)
+
+## Uygulama yeniden başlatıldıktan sonra (temiz oturum, ~50. dk)
+12-12 17:21:56.032 D PlayMatch: kaynak başlatılıyor: Reanime (sunucu)
+12-12 17:21:57.071 D PlayMatch: kaynak yoklama uyarısı (Http), oynatıcıya devrediliyor: Reanime
+12-12 17:22:07.076 D PlayMatch: kaynak başlatılıyor: 4KHDHub (sunucu)
+12-12 17:22:08.970 D PlayMatch: ilk kare: 4KHDHub (faz=Starting)
+
+## Süresi kısa olabilecek başka kaynak: DesiFlix "4K · 560 MB"
+12-12 17:22:53.313 D PlayMatch: kaynak başlatılıyor: DesiFlix (sunucu)
+12-12 17:23:04.819 D PlayMatch: kaynak başlatılıyor: 4KHDHub (sunucu)      <- yine açılmadı, önceki kaynağa dönüş
+12-12 17:23:06.151 D PlayMatch: ilk kare: 4KHDHub (faz=Starting)
+
+## Kesim süreleri (biraz kısa kesim senaryosu için ölçüldü)
+4KHDHub 10,8 GB  2:25:02 | MoviesDrive 2,2 GB 2:25:00 | 4KHDHub 21,2 GB 145.0 dk
+12-12 17:23:42.055 D PlayMatch: süre kontrolü kaynak=MoviesDrive (sunucu) süre=145.0 dk beklenen=145 dk tür=Movie -> Ok
+12-12 17:24:39.920 D PlayMatch: süre kontrolü kaynak=4KHDHub (sunucu) süre=145.0 dk beklenen=145 dk tür=Movie -> Ok
+
+Bu oturumda "sahte bitiş" satırı yok: hiçbir kısa kaynak oynatıcıya süresini bildirecek kadar açılamadı.
