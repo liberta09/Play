@@ -229,6 +229,13 @@ class SettingsRepository(val store: DataStore<Preferences>) {
         store.edit { it[NIGHT_MODE] = enabled }
     }
 
+    /** Ayarlar > Oynatıcı: "Resim içinde resim" (yalnızca dokunmatik cihazda; Ana ekrana geçince küçük pencere). Varsayılan açık. */
+    val pipEnabled: Flow<Boolean> = store.data.map { it[PIP_ENABLED] ?: DEFAULT_PIP_ENABLED }.distinctUntilChanged()
+
+    suspend fun setPipEnabled(enabled: Boolean) {
+        store.edit { it[PIP_ENABLED] = enabled }
+    }
+
     /** Oynatıcıdaki "Yeniden boyutlandır" seçimi; bilinmeyen değer "sığdır"a düşer. */
     val resizeMode: Flow<ResizeMode> = store.data.map { prefs ->
         ResizeMode.entries.firstOrNull { it.name == prefs[RESIZE_MODE] } ?: ResizeMode.Fit
@@ -555,6 +562,7 @@ class SettingsRepository(val store: DataStore<Preferences>) {
         const val DEFAULT_SLOW_CONNECTION_MODE = false
         const val DEFAULT_SUGGEST_SLOW_CONNECTION = true
         const val DEFAULT_AUTO_NEXT = true
+        const val DEFAULT_PIP_ENABLED = true
         const val DEFAULT_AUTO_TRANSLATE_SUBS = true
         const val DEFAULT_AUTO_SOURCE = true
         const val DEFAULT_PREFER_DUB = true
@@ -588,6 +596,7 @@ class SettingsRepository(val store: DataStore<Preferences>) {
         private val AUTO_NEXT = booleanPreferencesKey("auto_next")
         private val AUTO_PORTRAIT_VIDEOS = booleanPreferencesKey("auto_portrait_videos")
         private val NIGHT_MODE = booleanPreferencesKey("night_mode")
+        private val PIP_ENABLED = booleanPreferencesKey("pip_enabled")
         private val AUTO_TRANSLATE_SUBS = booleanPreferencesKey("auto_translate_subs")
         private val AUTO_SOURCE = booleanPreferencesKey("auto_source")
         private val PREFER_DUB = booleanPreferencesKey("prefer_dub")

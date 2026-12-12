@@ -1117,4 +1117,6 @@
     <string name="player_portrait_fullscreen">Portrait fullscreen</string>
     <string name="player_landscape_fullscreen">Landscape fullscreen</string>
     <string name="settings_auto_portrait_videos">Automatically play vertical videos in portrait</string>
+    <string name="settings_pip">Picture-in-picture</string>
+    <string name="settings_pip_desc">When you go to the home screen, the video keeps playing in a small window</string>
 </resources>

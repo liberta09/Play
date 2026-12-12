@@ -90,6 +90,7 @@
             android:name=".ui.player.PlayerActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|navigation|uiMode"
             android:exported="false"
+            android:supportsPictureInPicture="true"
             android:screenOrientation="sensorLandscape" />
 
         <!-- Reklamsız web görünümü; Ayarlar > Eklentiler > Web siteleri'nden adres verilerek açılır. -->

@@ -1098,4 +1098,6 @@
     <string name="player_portrait_fullscreen">Dikey tam ekran</string>
     <string name="player_landscape_fullscreen">Yatay tam ekran</string>
     <string name="settings_auto_portrait_videos">Dikey videoları otomatik dikey oynat</string>
+    <string name="settings_pip">Resim içinde resim</string>
+    <string name="settings_pip_desc">Ana ekrana geçince video küçük bir pencerede oynamaya devam eder</string>
 </resources>
