@@ -56,3 +56,70 @@ Not: LDPlayer 4K HEVC görüntüyü siyah çiziyor (1.3.4'te de aynı); ses, alt
 - Sahte bitiş kuralı başlangıcı sonun son 3 sn'inde olan yüklemeyi sahte sayar: film bitmeden 3 sn içinde kaynak değiştirilirse çalışan
   kaynak da bu kurala takılabilir (kayıt yazılmaz, oynatıcı kapanmaz; sıradaki kaynağa geçilir ya da "kaynak bulunamadı").
 - İndirilmiş kopyada sahte bitişte başka kaynak olmadığından oynatıcı eskisi gibi kapanır, ama kayıt yazılmaz.
+
+## Ek doğrulama (2. tur, 2026-12-12)
+Release APK `Play-1.4.0.apk`, SHA-256 `6637aecd3b8d9e482ea5cc9db3c7d6c93ac13d9e7ca07445ac3eff59d90b686a`, `adb install -r` (kaldırma yok).
+İŞ 4 debug APK ile yapıldı, sonra release geri kuruldu. Birim testleri: 1617 test, 0 hata (2 atlanan).
+Not: bir kurulum denemesi `adb install` zaman aşımında "Success" vermeden bitti (cihazda eski debug APK kaldı); her kurulumdan sonra
+`dumpsys package` ile DEBUGGABLE bayrağı kontrol edildi, release testleri bayraksız (release) pakette yapıldı.
+
+| İş | Sonuç | Kanıt |
+|---|---|---|
+| 1. "Neler yeni" metni (4 madde) | Geçti: Türkçe pencerede taşma yok | `ek-1_neler_yeni_tr.png` |
+| 2. PiP'te ekran kapanınca duraklat | Geçti | `ek-2*.png`, `ek-2_logcat_ekran_kapandi.txt` |
+| 3. PiP → büyüt → Geri | Geçti: uygulamanın ana sayfasına dönüldü, son uygulamalarda tek "Play" | `ek-3a/3b/3c` |
+| 4. Sahte bitiş (debug, başlangıç 200 dk) | Geçti (3. turda): "kaynak bulunamadı", oynatıcı açık, kayıt değişmedi | `ek-4*.png`, `ek-4_logcat_sahte_bitis.txt`, `ek-4_db_once/sonra.txt` |
+| 5a. Joker gerçek bitiş | Geçti | `ek-5a*` |
+| 5b. Criminal Minds gerçek bitiş | Geçti | `ek-5b*` |
+| 5c. Örümcek-Adam elle kaynak (20+ dk) | Geçti (Dragon ile) | `ek-5c*` |
+| Regresyon (60 sn + Geri) | Geçti: FATAL / VerifyError / ANR = 0 | `ek-reg_*` |
+
+### İŞ 2 — PiP'te ekran kapanınca
+Örümcek-Adam PiP'te oynarken `input keyevent 26` (ekran kapandı, `mWakefulness=Asleep`): `PlayPip: ekran kapandı: PiP'te duraklatıldı`
+iki kez (ACTION_SCREEN_OFF alıcısı + ekran kapalıyken onStop; ikincisi zararsız). Ekran açıldıktan 10 sn sonra pencere hâlâ açık
+(`mode=pinned`) ve menü "Oynat" gösteriyor: kendiliğinden oynamadı. Kural `PipRules.pauseOnScreenOff` (birim testli).
+
+### İŞ 3 — PiP'ten dönüş
+PiP → menüden büyüt → Geri: `mResumedActivity` = Play `MainActivity` (oynatıcıyı açan ana sayfa), launcher değil (`ek-3b`).
+Son uygulamalarda tek "Play" kaydı (`ek-3c`). Düzeltme: PiP'e girmiş ve kendi görevinin kökü olan oynatıcı Geri ile kapanırken
+uygulamanın ana görevi öne getirilir, kendi görevi kaldırılır; pencere X ile kapatılınca ya da yeni oynatıcı onu kapatınca öne getirilmez;
+bu görevden başka etkinlik (sonraki bölüm) açılıyorsa görev kaldırılmaz.
+
+### İŞ 4 — Sahte bitiş (debug `play_test_start_ms`)
+Ekstra yalnızca `BuildConfig.DEBUG` içinde okunur (`PlayerActivity.onCreate`; `MainActivity` yalnızca debug bloğunda iletir).
+Komut: `am start -n com.kaan.play/.MainActivity --ei play_tmdb_id 969681 --es play_type movie --es play_title 'Spider-Man: Brand New Day' --el play_test_start_ms 12000000`.
+- **1. tur:** her kaynak 200 dk'dan denendi; Jinbe/4KHDHub `sahte bitiş … yol=onDuration` ile reddedildi. Bu turda bir **açık bulundu**: MoviesDrive'ın
+  sarılamayan (yalnız sesli, süresi bilinmeyen) bir akışı istenen konumu yok sayıp 0'dan oynadı, ağ hatasındaki kurtarma bu küçük konumu
+  "kaldığı yer" saydı ve sonraki kaynak (Dragon) oradan oynayıp "devam et" kaydını 59:31 → 9:22 yaptı. Düzeltme (6b7d47f): kullanıcı
+  bu yüklemede sarmadıysa başlangıcın 5 sn'den fazla gerisindeki konum kaydedilmez ve kaldığı yer sayılmaz (`PlaybackEndRules.startIgnored`,
+  birim testli). Bozulan kayıt testten sonra debug `run-as` ile eski değerine (59:31, Türkçe başlık) geri yüklendi.
+- **2. tur:** kayıt yine değişti (14:02); o turdan önceki `adb install` "Success" vermeden zaman aşımına girmişti, yani tur düzeltmesiz
+  eski debug APK ile koştu. Kayıt yeniden geri yüklendi.
+- **3. tur (düzeltmeli, kurulum "Success"):** 27 deneme, 12 `sahte bitiş … yol=onDuration`, 2 `STATE_ENDED sahte … kayıt yok, kapanış yok`
+  (eski öğenin bitişi; kaynak reddi zaten onDuration'dan gelmişti, koordinatör adres uyuşmadığı için tekrar reddetmedi), diğerleri
+  normal açılmama hatasıyla sıradakine geçti; sonunda "Hiçbir kaynak açılamadı." + "Başka kaynak seç" (`ek-4b_kaynak_bulunamadi.png`).
+  Oynatıcı kendiliğinden kapanmadı (`mResumedActivity` PlayerActivity). `watch_history` satırı birebir aynı (`ek-4_db_once.txt` = `ek-4_db_sonra.txt`).
+  FATAL 0. Bu turda sarılamayan akış zinciri tekrar oluşmadı; düzeltme cihazda yalnızca "kayıt değişmedi" sonucuyla doğrulandı, ayrıca birim testli.
+
+### İŞ 5 — Gerçek bitiş bozulmadı (release)
+- **5a Joker** (Jinbe, 121,8 dk): son ~20 sn'ye sarıldı, jenerik sonuna kadar oynadı; ~57 sn sonra oynatıcı kapandı, Joker "devam et"ten
+  çıktı (`ek-5a_once_devam_et.png` → `ek-5a_joker_bitti_ana_sayfa.png`). Logda "sahte bitiş" / "STATE_ENDED sahte" yok.
+- **5b Criminal Minds S1 B15** (DiziBOX TV): sona sarıldı, "Sonraki bölüm: S1 B16 · 1 sn" kartı çıktı (`ek-5b_cm_kart_2.png`), bitişte
+  S1 B16 açıldı (`ek-5b_cm_sonraki_bolum.png`); Bölümler panelinde 15. bölüm ✓ (izlendi) (`ek-5b_cm_bolumler_paneli.png`).
+- **5c Örümcek-Adam:** Movix VF ile 24:17'de oynarken (`ek-5c_20dk_once.png`) Kaynak panelinden Dragon seçildi: `kaynak başlatılıyor: Dragon
+  başlangıç=26.4 dk` → ilk kare → `süre kontrolü … -> Ok`, oynatma 26:41'de sürüyor (`ek-5c_secim_sonrasi_20sn.png`); sahte bitiş sanılmadı.
+  Bundan önce MoviesDrive kayıtları (bugün desteklenmeyen biçim, 3003) ve 4KHDHub 21,7 GB (10 sn ilk kare yok) denendi; hepsinde önceki
+  kaynağa aynı saniyeden dönüldü (`ek-5c_logcat_elle_kaynak.txt`).
+
+### Regresyon (release, ilk kareden 60 sn, Geri)
+| İçerik | Kaynak | Sonuç | Kanıt |
+|---|---|---|---|
+| Örümcek-Adam | Movix VF | 0 FATAL/VerifyError/ANR | `ek-reg_orumcek_60s.png`, `ek-reg_logcat_orumcek.txt` |
+| Joker (Ara'dan) | Castle | 0 | `ek-reg_joker_60s.png`, `ek-reg_logcat_joker.txt` |
+| Criminal Minds S1 B16 | DiziBOX TV | 0 | `ek-reg_criminal_minds_60s.png`, `ek-reg_logcat_criminal_minds.txt` |
+| BBC News HD (canlı) | Anthology — Canlı TV | 0 | `ek-reg_canli_BBC_News_60s.png`, `ek-reg_logcat_bbc.txt` |
+
+### Bu turda görülen, kapsam dışı bırakılan
+- `PlayMatch: oynatirken kurtarma karari: …` satırı (1.4.0 öncesinden) `PlayableStream` nesnesini olduğu gibi yazdığı için **tam akış
+  adresini** loga düşürüyor; CLAUDE.md'deki "adres loglanmaz" kuralına aykırı. Bu işin kapsamında değildi, değiştirilmedi; kanıt loglarında maskelendi.
+- Örümcek-Adam'ın bugünkü MoviesDrive kayıtlarının çoğu "application/x-zip" türünde ve oynatılamıyor (3003); otomatik akış bunları atlıyor.

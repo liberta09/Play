@@ -1,0 +1,16 @@
+12-12 19:04:43.405  1601  4331 I ActivityManager: START u0 {cmp=com.kaan.play/.ui.player.PlayerActivity (has extras)} from uid 10211
+12-12 19:04:47.009  9424  9424 D PlayMatch: kaynak başlatılıyor: Dahmermovies (sunucu) başlangıç=8.5 dk
+12-12 19:04:47.431  9424  9424 D PlayMatch: kaynak yoklama uyarısı (Http), oynatıcıya devrediliyor: Dahmermovies
+12-12 19:04:58.066  9424  9424 D PlayMatch: kaynak boyutu çok küçük (sahte kaynak): <sunucu> (824720B)
+12-12 19:04:59.645  9424  9424 W PlayMatch: Ağ veya HLS canlı pencere hatası yakalandı (ERROR_CODE_IO_BAD_HTTP_STATUS): akış tazeleniyor pos=512654 deneme=1
+12-12 19:05:00.943  9424  9424 D PlayMatch: kaynak başlatılıyor: 4KHDHub (sunucu) başlangıç=8.5 dk
+12-12 19:05:04.860  9424  9424 D PlayMatch: oynatıcı hatası: 4KHDHub (faz=Starting) ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED (3003)
+12-12 19:05:04.860  9424  9424 D PlayMatch: oynatıcı hatası: 4KHDHub (ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED (3003)) faz=Starting
+12-12 19:05:08.363  9424  9424 D PlayMatch: kaynak başlatılıyor: 4KHDHub (sunucu) başlangıç=8.5 dk
+12-12 19:05:09.596  9424  9424 D PlayMatch: kaynak yoklama uyarısı (Http), oynatıcıya devrediliyor: 4KHDHub
+12-12 19:05:21.940  9424  9424 D PlayMatch: kaynak başlatılıyor: Jinbe (sunucu) başlangıç=8.5 dk
+12-12 19:05:25.501  9424  9424 D PlayMatch: ilk kare: Jinbe (faz=Starting)
+12-12 19:05:25.525  9424  9424 D PlayMatch: süre kontrolü kaynak=Jinbe (sunucu) süre=121.8 dk beklenen=122 dk tür=Movie -> Ok
+12-12 19:05:31.287  9424  9424 D PlayMatch: ilk kare: Jinbe (faz=Playing)
+12-12 19:06:36.701  9424  9424 D PlayMatch: takılma kaynak=Jinbe sayı=0 toplam=0.0 sn oynama=1 dk
+12-12 19:06:36.701  9424  9424 D PlayMatch: takılma-ayrıntı kaynak=Jinbe bitHızı=bilinmiyor bantTahmini=1.05 Mbps tampon=0.0 sn

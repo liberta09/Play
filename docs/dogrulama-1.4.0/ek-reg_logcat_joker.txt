@@ -1,0 +1,16 @@
+12-12 21:55:08.764  1597  3495 I ActivityManager: START u0 {cmp=com.kaan.play/.ui.player.PlayerActivity (has extras)} from uid 10211
+12-12 21:55:12.330  3527  3527 D PlayMatch: kaynak başlatılıyor: 4KHDHub (sunucu) başlangıç=0.0 dk
+12-12 21:55:13.542  3527  3527 D PlayMatch: kaynak yoklama uyarısı (Http), oynatıcıya devrediliyor: 4KHDHub
+12-12 21:55:23.741  3527  3527 D PlayMatch: kaynak boyutu çok küçük (sahte kaynak): <sunucu> (824720B)
+12-12 21:55:27.046  3527  3527 D PlayMatch: kaynak başlatılıyor: Dahmermovies (sunucu) başlangıç=0.0 dk
+12-12 21:55:27.230  3527  3527 D PlayMatch: kaynak yoklama uyarısı (Http), oynatıcıya devrediliyor: Dahmermovies
+12-12 21:55:38.348  3527  3527 W PlayMatch: Ağ veya HLS canlı pencere hatası yakalandı (ERROR_CODE_IO_BAD_HTTP_STATUS): akış tazeleniyor pos=0 deneme=1
+12-12 21:55:40.734  3527  3527 D PlayMatch: kaynak başlatılıyor: 🌸 PersianStremio (sunucu) başlangıç=0.0 dk
+12-12 21:55:42.189  3527  3527 D PlayMatch: kaynak yoklamada elendi (NotMedia): 🌸 PersianStremio (sunucu)
+12-12 21:55:45.691  3527  3527 D PlayMatch: kaynak başlatılıyor: 🌸 PersianStremio (sunucu) başlangıç=0.0 dk
+12-12 21:55:45.965  3527  3527 D PlayMatch: kaynak yoklama uyarısı (Http), oynatıcıya devrediliyor: 🌸 PersianStremio
+12-12 21:55:55.968  3527  3527 D PlayMatch: kaynak başlatılıyor: 🏰 Castle (sunucu) başlangıç=0.0 dk
+12-12 21:55:57.319  3527  3527 D PlayMatch: ilk kare: 🏰 Castle (faz=Starting)
+12-12 21:55:57.354  3527  3527 D PlayMatch: süre kontrolü kaynak=🏰 Castle (sunucu) süre=121.8 dk beklenen=122 dk tür=Movie -> Ok
+12-12 21:57:00.072  3527  3527 D PlayMatch: takılma kaynak=🏰 Castle sayı=0 toplam=0.0 sn oynama=1 dk
+12-12 21:57:00.072  3527  3527 D PlayMatch: takılma-ayrıntı kaynak=🏰 Castle bitHızı=bilinmiyor bantTahmini=97.90 Mbps tampon=17.4 sn
