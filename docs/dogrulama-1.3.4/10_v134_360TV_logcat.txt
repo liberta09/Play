@@ -1,0 +1,18 @@
+12-12 13:40:43.073 D/PlayMatch(20814): kaynak başlatılıyor: Anthology — Canlı TV (<host>)
+12-12 13:40:53.080 D/PlayMatch(20814): kaynak başlatılıyor: Anthology — Canlı TV (<host>)
+12-12 13:41:03.614 E/ExoPlayerImplInternal(20814):   androidx.media3.exoplayer.ExoPlaybackException: Source error
+12-12 13:41:03.614 E/ExoPlayerImplInternal(20814):   Caused by: androidx.media3.datasource.HttpDataSource$InvalidResponseCodeException: Response code: 404
+12-12 13:41:03.616 W/PlayMatch(20814): Ağ veya HLS canlı pencere hatası yakalandı (ERROR_CODE_IO_BAD_HTTP_STATUS): akış tazeleniyor pos=0 deneme=1
+12-12 13:41:11.619 W/PlayMatch(20814): Seek sonrası 8 saniye tamponlama aşıldı: veri akmıyor, akış otomatik kurtarılıyor pos=0 buffered=0
+12-12 13:41:14.165 E/ExoPlayerImplInternal(20814):   androidx.media3.exoplayer.ExoPlaybackException: Source error
+12-12 13:41:14.165 E/ExoPlayerImplInternal(20814):   Caused by: androidx.media3.datasource.HttpDataSource$InvalidResponseCodeException: Response code: 404
+12-12 13:41:14.168 W/PlayMatch(20814): Ağ veya HLS canlı pencere hatası yakalandı (ERROR_CODE_IO_BAD_HTTP_STATUS): akış tazeleniyor pos=0 deneme=2
+12-12 13:41:19.622 D/PlayMatch(20814): Seek sonrası watchdog vazgeçti: deneme sınırı aşıldı
+12-12 13:41:24.685 E/ExoPlayerImplInternal(20814):   androidx.media3.exoplayer.ExoPlaybackException: Source error
+12-12 13:41:24.685 E/ExoPlayerImplInternal(20814):   Caused by: androidx.media3.datasource.HttpDataSource$InvalidResponseCodeException: Response code: 404
+12-12 13:41:24.687 W/PlayMatch(20814): Ağ veya HLS canlı pencere hatası yakalandı (ERROR_CODE_IO_BAD_HTTP_STATUS): akış tazeleniyor pos=0 deneme=3
+12-12 13:41:32.688 D/PlayMatch(20814): Seek sonrası watchdog vazgeçti: deneme sınırı aşıldı
+12-12 13:41:35.203 E/ExoPlayerImplInternal(20814):   androidx.media3.exoplayer.ExoPlaybackException: Source error
+12-12 13:41:35.203 E/ExoPlayerImplInternal(20814):   Caused by: androidx.media3.datasource.HttpDataSource$InvalidResponseCodeException: Response code: 404
+12-12 13:41:35.230 D/PlayMatch(20814): oynatıcı hatası: Anthology — Canlı TV (faz=Failed) ERROR_CODE_IO_BAD_HTTP_STATUS (2004) http=404
+12-12 13:41:35.230 D/PlayMatch(20814): oynatıcı hatası: Anthology — Canlı TV (ERROR_CODE_IO_BAD_HTTP_STATUS (2004) http=404) faz=Failed

@@ -13,7 +13,7 @@ aynı anahtarla imzalı debug derlemesi geçici olarak kuruldu, sonra release ye
 | 6 | Uyku zamanlayıcısı | Tamam |
 | 7 | Kumanda | Tamam |
 | 8 | Taşma (TR, 1,3 yazı) | Tamam |
-| 9 | Regresyon | Filmler/dizi tamam; canlı kanal sağlayıcısı bugün akış vermedi |
+| 9 | Regresyon | Tamam (işlemci düzeltmesinden sonra yeniden çalıştırıldı; canlı: BBC News HD) |
 
 ## 4. Yaş sınıfı etiketi
 - **Joker** (otomatik kaynak): Reanime ilk karesi 11:59:48.660, süre kontrolü 22 ms sonra elendi (23,6 dk ≠ 122 dk) → PersianStremio → Castle.
@@ -61,8 +61,7 @@ Panel taşmıyor, Hız sütunu kaydırılarak tüm uyku seçenekleri görünüyo
   (`09_regresyon_orumcek_4K_eac3_oynuyor.png`, `09_regresyon_orumcek_60s_4K_HEVC_goruntu_siyah.png`).
 - Joker: ilk denemede 4KHDHub 60 sn'de açılmadı (0:00/0:00); ikinci denemede Jinbe ile 6:31'e kadar sesli (`09_regresyon_joker_60s.png`).
 - Criminal Minds: sesli, Geri ana sayfaya döndü (`09_regresyon_criminal_minds_60s.png`).
-- Canlı TV: A Spor HD, ATV HD, 24 TV HD (tek sağlayıcı Anthology) → akış sunucusu HTTP hata veriyor, "Kaynak bulunamadı";
-  Geri çalışıyor, çökme yok. 60 sn sesli canlı testi **yapılamadı** (`09_regresyon_canli_*.png`).
+- Canlı TV: A Spor HD / ATV HD / 24 TV HD açılmadı — 1.3.3 ile birebir aynı (bkz. 10. bölüm). **BBC News HD** 60+ sn sesli, Geri ana sayfaya döndü (`09_regresyon_canli_BBC_News_60s.png`).
 - Tüm oturumda logcat (`-b all`) FATAL / VerifyError / UnsatisfiedLinkError: 0.
 - 4K ses (Jinbe 4K) bugün listede yoktu; yerine 4KHDHub E-AC3 7.1 İngilizce sesli doğrulandı.
 
@@ -71,3 +70,31 @@ Kaynak değişiminden hemen sonra iki kez oynatıcı kendiliğinden kapandı ve 
 (release: Örümcek-Adam DesiFlix → Reanime, 11:59–12:01; debug: The Odyssey, sona yakın sarılmış 4KHDHub takıldı → PersianStremio,
 süre bilgisinden ~35 ms sonra kapanış). Bu, değiştirilmeyen `STATE_ENDED → saveProgress → finish()` yoluyla uyumlu; ilk örnekte
 gece modu kapalı ve uyku zamanlayıcısı yoktu. İkinci denemelerde tekrar etmedi. Ayrıca incelenmeli (1.3.3'te de olup olmadığı denenmedi).
+
+## 10. Canlı kanal: 1.3.3 ile karşılaştırma (gerileme değil)
+Aynı cihazda GitHub v1.3.3 release APK'sı (SHA-256 `6340ae08…1973`, release'teki SHA dosyasıyla eşleşti) `pm install -r -d` ile kuruldu,
+aynı kanallar aynı adımlarla (Canlı TV → kanal → "Anthology — Canlı TV" kaynağı) açıldı, sonra 1.3.4 geri kuruldu (kaldırma yok).
+
+| Kanal (Anthology) | 1.3.3 | 1.3.4 |
+|---|---|---|
+| ATV HD | açılmıyor: `InvalidResponseCodeException: Response code: 410` | aynı, 410 |
+| A Spor HD | açılmıyor: `Response code: 403` (×4) | aynı, 403 (×4) |
+| 360 TV HD | — | 404 |
+| BBC News HD | — | açılıyor, sesli (ilk kare + aktif ses izi), 60+ sn |
+
+Loglar (adres/IP temizlendi): `10_v133_ATV_logcat.txt`, `10_v133_ASpor_logcat.txt`, `10_v134_ATV_logcat.txt`, `10_v134_ASpor_logcat.txt`,
+`10_v134_360TV_logcat.txt`, `10_v134_BBC*_logcat.txt`. Hata akış isteğinde (HTTP) oluşuyor; bu kanallarda ses çözücü hiç başlamıyor,
+yani ses hattına ulaşılmıyor. Oturum boyunca `logcat -b all`: `UnhandledAudioFormatException` 0, AudioSink istisnası 0, FATAL/VerifyError 0.
+Görülen `ExoPlaybackException` satırlarının hepsi yukarıdaki HTTP 403/404/410 `Source error` satırlarıdır (1.3.3'te de aynı).
+
+### NightModeAudioProcessor denetimi ve sertleştirme
+- `onConfigure` zaten istisna fırlatmıyordu (PCM 16/float dışı → `AudioFormat.NOT_SET`, işlemci devre dışı); sıkıştırılmış geçişte
+  DefaultAudioSink işlemcileri hiç çağırmaz.
+- Eklendi: 8'den fazla kanal → `NOT_SET`; işleme sırasında herhangi bir RuntimeException olursa o blok olduğu gibi geçirilir ve
+  işlemci o biçim için kapanır (oynatma bozulmaz). Kapalıyken baytlar birebir kopyalanır.
+- Birim testi `NightModeAudioProcessorTest` (4 test): PCM 8/24/32 bit, AC3, E-AC3, DTS, TrueHD, 10/12 kanal ve NOT_SET →
+  istisna yok, `NOT_SET`, `isActive = false` (gece modu açıkken de kapalıyken de); 16 bit/float 1/2/6/8 kanal etkin ve çıkış biçimi aynı;
+  kapalıyken bayt bayt aynı; açıkken çıktı boyu = girdi boyu, tavan aşılmıyor. Tüm testler: 1598, 0 hata, 2 atlanan.
+- Canlı BBC News'te gece modu açıkken 30 sn sesli, hata yok (`10_canli_BBC_gece_modu_*.png`); ayar sonra kapatıldı.
+- Yeni release ile regresyon yeniden: Örümcek-Adam / Joker / Criminal Minds 60 sn, aktif ses izi 1, Geri ana sayfaya; hata satırı 0
+  (`09_regresyon_*_v2_*.png`; Örümcek-Adam 4K HEVC görüntüsü emülatörde yine siyah, ses var).

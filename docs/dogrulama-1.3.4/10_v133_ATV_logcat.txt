@@ -1,0 +1,10 @@
+12-12 13:21:49.745 D/PlayMatch(18356): kaynak başlatılıyor: Anthology — Canlı TV (<host>)
+12-12 13:21:59.949 D/PlayMatch(18356): kaynak başlatılıyor: Anthology — Canlı TV (<host>)
+12-12 13:22:40.633 E/ExoPlayerImplInternal(18356):   androidx.media3.exoplayer.ExoPlaybackException: Source error
+12-12 13:22:40.633 E/ExoPlayerImplInternal(18356):   Caused by: androidx.media3.datasource.HttpDataSource$InvalidResponseCodeException: Response code: 410
+12-12 13:22:40.636 W/PlayMatch(18356): Ağ veya HLS canlı pencere hatası yakalandı (ERROR_CODE_IO_BAD_HTTP_STATUS): akış tazeleniyor pos=0 deneme=1
+12-12 13:22:48.638 W/PlayMatch(18356): Seek sonrası 8 saniye tamponlama aşıldı: veri akmıyor, akış otomatik kurtarılıyor pos=0 buffered=0
+12-12 13:22:56.641 D/PlayMatch(18356): Seek sonrası watchdog vazgeçti: deneme sınırı aşıldı
+12-12 13:23:21.201 E/ExoPlayerImplInternal(18356):   androidx.media3.exoplayer.ExoPlaybackException: Source error
+12-12 13:23:21.201 E/ExoPlayerImplInternal(18356):   Caused by: androidx.media3.datasource.HttpDataSource$InvalidResponseCodeException: Response code: 410
+12-12 13:23:21.203 W/PlayMatch(18356): Ağ veya HLS canlı pencere hatası yakalandı (ERROR_CODE_IO_BAD_HTTP_STATUS): akış tazeleniyor pos=0 deneme=2

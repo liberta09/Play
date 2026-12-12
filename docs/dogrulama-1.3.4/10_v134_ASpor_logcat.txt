@@ -1,0 +1,19 @@
+12-12 13:35:36.084 D/PlayMatch(19967): kaynak başlatılıyor: Anthology — Canlı TV (<host>)
+12-12 13:35:46.090 D/PlayMatch(19967): kaynak başlatılıyor: Anthology — Canlı TV (<host>)
+12-12 13:35:56.096 D/PlayMatch(19967): kaynak başlatılıyor: Anthology — Canlı TV (<host>)
+12-12 13:36:06.706 E/ExoPlayerImplInternal(19967):   androidx.media3.exoplayer.ExoPlaybackException: Source error
+12-12 13:36:06.706 E/ExoPlayerImplInternal(19967):   Caused by: androidx.media3.datasource.HttpDataSource$InvalidResponseCodeException: Response code: 403
+12-12 13:36:06.709 W/PlayMatch(19967): Ağ veya HLS canlı pencere hatası yakalandı (ERROR_CODE_IO_BAD_HTTP_STATUS): akış tazeleniyor pos=0 deneme=1
+12-12 13:36:14.712 W/PlayMatch(19967): Seek sonrası 8 saniye tamponlama aşıldı: veri akmıyor, akış otomatik kurtarılıyor pos=0 buffered=0
+12-12 13:36:17.229 E/ExoPlayerImplInternal(19967):   androidx.media3.exoplayer.ExoPlaybackException: Source error
+12-12 13:36:17.229 E/ExoPlayerImplInternal(19967):   Caused by: androidx.media3.datasource.HttpDataSource$InvalidResponseCodeException: Response code: 403
+12-12 13:36:17.232 W/PlayMatch(19967): Ağ veya HLS canlı pencere hatası yakalandı (ERROR_CODE_IO_BAD_HTTP_STATUS): akış tazeleniyor pos=0 deneme=2
+12-12 13:36:22.713 D/PlayMatch(19967): Seek sonrası watchdog vazgeçti: deneme sınırı aşıldı
+12-12 13:36:27.744 E/ExoPlayerImplInternal(19967):   androidx.media3.exoplayer.ExoPlaybackException: Source error
+12-12 13:36:27.744 E/ExoPlayerImplInternal(19967):   Caused by: androidx.media3.datasource.HttpDataSource$InvalidResponseCodeException: Response code: 403
+12-12 13:36:27.746 W/PlayMatch(19967): Ağ veya HLS canlı pencere hatası yakalandı (ERROR_CODE_IO_BAD_HTTP_STATUS): akış tazeleniyor pos=0 deneme=3
+12-12 13:36:35.748 D/PlayMatch(19967): Seek sonrası watchdog vazgeçti: deneme sınırı aşıldı
+12-12 13:36:38.252 E/ExoPlayerImplInternal(19967):   androidx.media3.exoplayer.ExoPlaybackException: Source error
+12-12 13:36:38.252 E/ExoPlayerImplInternal(19967):   Caused by: androidx.media3.datasource.HttpDataSource$InvalidResponseCodeException: Response code: 403
+12-12 13:36:38.288 D/PlayMatch(19967): oynatıcı hatası: Anthology — Canlı TV (faz=Failed) ERROR_CODE_IO_BAD_HTTP_STATUS (2004) http=403
+12-12 13:36:38.288 D/PlayMatch(19967): oynatıcı hatası: Anthology — Canlı TV (ERROR_CODE_IO_BAD_HTTP_STATUS (2004) http=403) faz=Failed
