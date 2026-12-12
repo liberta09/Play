@@ -45,6 +45,8 @@ import com.kaan.play.i18n.AppLanguage
 import com.kaan.play.data.player.TurkishAudioTrackRules
 import com.kaan.play.data.player.TurkishAudioVerifier
 import com.kaan.play.data.player.TurkishVerifyDecision
+import com.kaan.play.data.player.SleepTimerOption
+import com.kaan.play.data.player.SleepTimerRules
 import com.kaan.play.data.provider.LiveCatalogRules
 import com.kaan.play.data.settings.SettingsRepository
 import com.kaan.play.data.settings.ThemeMode
@@ -273,6 +275,7 @@ class PlayerActivity : AppCompatActivity() {
             torrentUrl = container.torrentServer::urlFor,
             bigBuffer = bigBuffer,
         )
+        setUpNightModeAndSleepTimer()
         skips = SkipController(
             scope = lifecycleScope,
             request = { session.target.request },
@@ -305,6 +308,11 @@ class PlayerActivity : AppCompatActivity() {
             override fun onPlaybackStateChanged(state: Int) {
                 if (state == Player.STATE_ENDED) {
                     saveProgress() // konum süreye eşitlenir: izlendi
+                    // Uyku zamanlayıcısı "Bölüm/Film sonunda": sonraki bölüme geçilmez, oynatıcı bittiği yerde durur.
+                    if (SleepTimerRules.blocksAutoNext(controller.sleepTimer.state)) {
+                        onSleepTimerExpired()
+                        return
+                    }
                     // Dizide sonraki bölüm varsa geçişi kart üstlenir (kapanmaz); yoksa eskisi gibi kapan.
                     if (!autoNext.onEnded()) finish()
                 }
@@ -669,7 +677,8 @@ class PlayerActivity : AppCompatActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 while (true) {
                     delay(AUTO_NEXT_TICK_MS)
-                    autoNext.tick(
+                    tickSleepTimer()
+                    if (!SleepTimerRules.blocksAutoNext(controller.sleepTimer.state)) autoNext.tick(
                         nowMs = SystemClock.elapsedRealtime(),
                         positionMs = controller.positionMs(),
                         durationMs = controller.durationMs(),
@@ -1610,9 +1619,59 @@ class PlayerActivity : AppCompatActivity() {
             if (markWatched) finishedForAdvance = true
             saveProgress() // markWatched ise bu bölüm izlendi
             if (currentStream?.url?.let(TorrentLinks::isMagnet) == true) container.torrentEngine.closeActive()
+            SleepTimerHandoff.stash(controller.sleepTimer.state, SystemClock.elapsedRealtime())
             startActivity(nextSession.copy(portraitMode = portraitPlayback, orientationManuallyChosen = orientationManuallyChosen).toIntent(this@PlayerActivity))
             noTransition(open = false)
             finish()
+        }
+    }
+
+    /** Gece modu (kalıcı ayar) ve uyku zamanlayıcısı (oturumluk) bu oynatıcıya bağlanır. */
+    private fun setUpNightModeAndSleepTimer() {
+        val container = appContainer
+        controller.applyNightMode(runBlocking { container.settings.nightMode.first() })
+        controller.onNightModeChanged = { enabled -> container.appScope.launch { container.settings.setNightMode(enabled) } }
+        val timer = controller.sleepTimer
+        val request = session.target.request
+        timer.isSeries = AutoNextRules.canShowNextEpisodeButton(request.type, request.season, request.episode, request.addonType, 1L)
+        timer.isLive = LiveCatalogRules.isLiveRequest(request)
+        SleepTimerHandoff.take(SystemClock.elapsedRealtime())?.let(timer::restore)
+        timer.onSelected = { option ->
+            controller.player.volume = 1f
+            // "Bölüm sonunda": açık bir sonraki bölüm kartı kapanır; sayaç zaten bu seçenekte işlemez (AutoNext değişmedi).
+            if (option == SleepTimerOption.EndOfItem && ::autoNext.isInitialized && autoNext.phase != AutoNextPhase.Hidden) autoNext.cancel()
+        }
+        if (BuildConfig.DEBUG) {
+            val testSeconds = intent.getIntExtra("play_sleep_test_seconds", 0)
+            if (testSeconds > 0) {
+                intent.removeExtra("play_sleep_test_seconds")
+                timer.startTestSeconds(testSeconds)
+                android.util.Log.i("PlayerActivity", "play_sleep_test_seconds: $testSeconds sn")
+            }
+        }
+    }
+
+    /** Yarım saniyede bir: uyku zamanlayıcısı sayar, son 10 sn'de sesi kısar, süre dolunca duraklatır. */
+    private fun tickSleepTimer() {
+        val timer = controller.sleepTimer
+        val result = timer.tick(SystemClock.elapsedRealtime(), controller.positionMs(), controller.durationMs(), controller.ui.isPlaying)
+        if (!timer.state.active) return
+        controller.player.volume = result.volume
+        if (result.expired) onSleepTimerExpired()
+    }
+
+    /** Uyku zamanlayıcısı doldu: oynatma duraklar (oynatıcı kapanmaz), konum kaydedilir, ses eski seviyesine döner. */
+    private fun onSleepTimerExpired() {
+        // "Sonunda" seçeneği bittiğinde bu bölümün otomatik geçişi kalıcı olarak iptal edilir (zamanlayıcı temizlenince
+        // sayaç yeniden işlese bile biten bölümden sonrakine atlanmasın).
+        if (SleepTimerRules.blocksAutoNext(controller.sleepTimer.state) && ::autoNext.isInitialized) autoNext.cancel()
+        controller.sleepTimer.clear()
+        if (controller.player.playWhenReady) controller.pause()
+        saveProgress()
+        Toast.makeText(this, R.string.sleep_timer_stopped, Toast.LENGTH_LONG).show()
+        lifecycleScope.launch {
+            delay(SLEEP_VOLUME_RESTORE_DELAY_MS) // duraklatma ses çıkışına ulaşsın; sonra ses geri gelir
+            controller.player.volume = 1f
         }
     }
 
@@ -1856,5 +1915,6 @@ class PlayerActivity : AppCompatActivity() {
 
     private companion object {
         const val AUTO_NEXT_TICK_MS = 500L
+        const val SLEEP_VOLUME_RESTORE_DELAY_MS = 400L
     }
 }

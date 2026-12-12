@@ -869,4 +869,16 @@ object PlayIcons {
             }
         }
     }
+
+    /** Uyku zamanlayıcısı rozeti: hilal. */
+    val Sleep: ImageVector by lazy {
+        icon("Sleep") {
+            line {
+                moveTo(15.5f, 4f)
+                arcToRelative(8f, 8f, 0f, true, false, 4.5f, 12.5f)
+                arcToRelative(6.5f, 6.5f, 0f, false, true, -4.5f, -12.5f)
+                close()
+            }
+        }
+    }
 }

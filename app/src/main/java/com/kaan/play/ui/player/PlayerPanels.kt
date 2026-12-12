@@ -23,6 +23,10 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import com.kaan.play.data.player.SleepTimerRules
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -569,6 +573,9 @@ fun TracksPanel(
     var stagedVideo by remember { mutableStateOf(if (pinned) video.firstOrNull { it.selected } else null) }
     var stagedAudio by remember { mutableStateOf(audio.firstOrNull { it.selected }?.index) }
     var stagedSpeed by remember { mutableStateOf(currentSpeed) }
+    val sleepTimer = controller.sleepTimer
+    var stagedNight by remember { mutableStateOf(controller.nightMode) }
+    var stagedSleep by remember { mutableStateOf(sleepTimer.option) }
     val focus = rememberInitialFocus()
 
     PanelFrame(
@@ -582,6 +589,8 @@ fun TracksPanel(
             if (stagedSpeed != currentSpeed) {
                 controller.speed = stagedSpeed
             }
+            if (stagedNight != controller.nightMode) controller.applyNightMode(stagedNight, fromUser = true)
+            if (stagedSleep != sleepTimer.option) sleepTimer.select(stagedSleep)
             onDismiss()
         },
     ) {
@@ -629,6 +638,9 @@ fun TracksPanel(
                     }
                 }
             }
+            item(key = "night-mode") {
+                NightModeRow(checked = stagedNight, onChange = { stagedNight = it })
+            }
         }
         PanelColumn(stringResource(R.string.player_speed), Modifier.weight(1f)) {
             items(PlaybackSpeeds.ALL, key = { "speed-$it" }) { sp ->
@@ -644,6 +656,52 @@ fun TracksPanel(
                     Text(label, style = MaterialTheme.typography.bodyLarge)
                 }
             }
+            item(key = "sleep-title") {
+                Text(
+                    stringResource(R.string.sleep_timer_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 14.dp, bottom = 4.dp),
+                )
+            }
+            items(SleepTimerRules.options(sleepTimer.isLive), key = { "sleep-${it.name}" }) { option ->
+                OptionRow(selected = stagedSleep == option, onClick = { stagedSleep = option }) {
+                    Text(sleepOptionLabel(option, sleepTimer.isSeries), style = MaterialTheme.typography.bodyLarge)
+                }
+            }
         }
+    }
+}
+
+/** Parçalar > Ses altındaki "Gece modu" anahtarı: satırın tamamı dokunulur/odaklanır, değer Uygula'ya kadar bekler. */
+@Composable
+private fun NightModeRow(checked: Boolean, onChange: (Boolean) -> Unit) {
+    val shape = RoundedCornerShape(10.dp)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 10.dp)
+            .focusRing(shape)
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
+            .padding(horizontal = 8.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.night_mode_title), style = MaterialTheme.typography.bodyLarge)
+            Text(
+                stringResource(R.string.night_mode_summary),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(
+            checked = checked,
+            onCheckedChange = null,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                checkedTrackColor = MaterialTheme.colorScheme.primary,
+            ),
+            modifier = Modifier.padding(start = 8.dp),
+        )
     }
 }

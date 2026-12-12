@@ -164,8 +164,27 @@ class PlaybackController(
 
     private val bandwidthMeter = DefaultBandwidthMeter.getSingletonInstance(context)
 
+    /** "Gece modu" ses işlemcisi: ses hattında hep durur, kapalıyken baytları olduğu gibi geçirir. */
+    private val nightModeProcessor = NightModeAudioProcessor()
+
+    /** Gece modu açık mı (Parçalar > Ses); oynarken değiştirilebilir, yeniden hazırlama gerekmez. */
+    var nightMode: Boolean by mutableStateOf(false)
+        private set
+
+    /** Gece modu kullanıcı tarafından değişince (kalıcı kayıt için etkinlik bağlar). */
+    var onNightModeChanged: ((Boolean) -> Unit)? = null
+
+    fun applyNightMode(enabled: Boolean, fromUser: Boolean = false) {
+        nightModeProcessor.enabled = enabled
+        nightMode = enabled
+        if (fromUser) onNightModeChanged?.invoke(enabled)
+    }
+
+    /** Oturumluk uyku zamanlayıcısı (Parçalar paneli + üst çubuk rozeti). */
+    val sleepTimer = SleepTimer()
+
     val player: ExoPlayer = run {
-        val renderersFactory = PlayRenderersFactory(context)
+        val renderersFactory = PlayRenderersFactory(context, nightModeProcessor)
             .setEnableDecoderFallback(true)
 
         // [ADIM 4] TV Box RAM sınırı (b7dab38) + Telefon 4K yüksek bit hızı uyumu (PlayerBufferConfig)

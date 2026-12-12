@@ -583,6 +583,16 @@
     <string name="player_speed">Speed</string>
     <string name="player_speed_normal">Normal</string>
     <string name="player_speed_normal_with_ratio">Normal (1×)</string>
+    <string name="night_mode_title">Night mode</string>
+    <string name="night_mode_summary">Lowers loud sounds, makes speech clearer</string>
+    <string name="sleep_timer_title">Sleep timer</string>
+    <string name="sleep_timer_off">Off</string>
+    <string name="sleep_timer_minutes">%1$d min</string>
+    <string name="sleep_timer_end_of_episode">End of episode</string>
+    <string name="sleep_timer_end_of_movie">End of movie</string>
+    <string name="sleep_timer_badge_minutes">%1$d min</string>
+    <string name="sleep_timer_badge_end">End</string>
+    <string name="sleep_timer_stopped">Sleep timer paused playback</string>
     <string name="settings_auto_source">Pick the source automatically</string>
     <string name="settings_prefer_dub">Prefer Turkish dubbing</string>
     <string name="settings_auto_translate_subs">Auto-translate English if no Turkish</string>

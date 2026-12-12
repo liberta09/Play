@@ -976,6 +976,7 @@ fun PlayerScreen(
             Controls(
                 infoLine = infoLine,
                 speedBadge = speedBadge,
+                sleepBadge = sleepTimerBadgeText(controller.sleepTimer),
                 watchPartyBadge = wpBadge,
                 guestNotice = if (isWatchPartyGuest) stringResource(R.string.watch_party_host_controlling) else null,
                 estimatedEndText = estimatedEndText,
@@ -1513,6 +1514,7 @@ private fun SlowConnectionPromptCard(
 private fun Controls(
     infoLine: String?,
     speedBadge: String? = null,
+    sleepBadge: String? = null,
     watchPartyBadge: String? = null,
     guestNotice: String? = null,
     estimatedEndText: String? = null,
@@ -1555,7 +1557,7 @@ private fun Controls(
                 Icon(PlayIcons.Back, contentDescription = stringResource(R.string.common_back), tint = tint)
             }
             Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
-                if (infoLine != null || speedBadge != null || watchPartyBadge != null) {
+                if (infoLine != null || speedBadge != null || sleepBadge != null || watchPartyBadge != null) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (infoLine != null) {
                             Text(
@@ -1583,6 +1585,7 @@ private fun Controls(
                                 )
                             }
                         }
+                        if (sleepBadge != null) SleepTimerBadge(sleepBadge, Modifier.padding(start = 8.dp))
                         if (watchPartyBadge != null) {
                             if (infoLine != null || speedBadge != null) Spacer(Modifier.width(8.dp))
                             Surface(
