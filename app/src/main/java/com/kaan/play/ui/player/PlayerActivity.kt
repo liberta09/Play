@@ -852,7 +852,8 @@ class PlayerActivity : AppCompatActivity() {
     /** Çıkışta pencere parlaklığı bırakılır; sistem değeri geçerli olur. */
     override fun finish() {
         levels?.restoreBrightness()
-        super.finish()
+        // PiP oynatıcıyı ayrı bir göreve taşır: kapanınca son uygulamalarda boş "Play" kaydı kalmasın.
+        if (pipVisited && isTaskRoot) finishAndRemoveTask() else super.finish()
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
