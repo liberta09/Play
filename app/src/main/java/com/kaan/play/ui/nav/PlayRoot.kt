@@ -160,6 +160,7 @@ import kotlinx.coroutines.launch
 
 private const val SPEED_TEST_ROUTE = "settings/speed-test"
 private const val PROFILE_ROUTE = "settings/profile"
+private const val SUMMARY_ROUTE = "settings/profile/summary"
 private const val SYNC_ROUTE = "settings/sync"
 private const val REPO_MANAGER_CATALOG_ROUTE = "settings/addons/catalog"
 private const val ADDONS_ROUTE = "settings/addons?add={add}"
@@ -266,6 +267,7 @@ fun PlayRoot() {
     val rememberLastProfile by container.settings.rememberLastProfile.collectAsStateWithLifecycle(initialValue = true)
     val navPosition by container.settings.navBarPosition.collectAsStateWithLifecycle(initialValue = NavBarPosition.DEFAULT)
     var profileGate by remember { mutableStateOf(false) }
+    var summaryFromGate by remember { mutableStateOf(false) }
     var gateDecided by remember { mutableStateOf(false) }
     var showProfileSetup by remember { mutableStateOf(false) }
     var managingProfiles by remember { mutableStateOf(false) }
@@ -330,7 +332,12 @@ fun PlayRoot() {
                 scope.launch {
                     container.localProfile.updateProfile(profile.id, name, avatar, isChild, pin)
                 }
-            }
+            },
+            onOpenSummary = {
+                profileGate = false
+                summaryFromGate = true
+                navController.navigate(SUMMARY_ROUTE)
+            },
         )
         return
     }
@@ -912,6 +919,20 @@ fun PlayRoot() {
             composable(PROFILE_ROUTE) {
                 ReadableWidth {
                     ProfileScreen(onBack = { navController.popBackStack() })
+                }
+            }
+            composable(SUMMARY_ROUTE) {
+                ReadableWidth {
+                    com.kaan.play.ui.summary.PlaySummaryScreen(
+                        onBack = {
+                            navController.popBackStack()
+                            // Profil ekranından açıldıysa Geri oraya döner.
+                            if (summaryFromGate) {
+                                summaryFromGate = false
+                                profileGate = true
+                            }
+                        },
+                    )
                 }
             }
             composable(SYNC_ROUTE) {

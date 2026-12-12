@@ -62,10 +62,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kaan.play.R
+import com.kaan.play.data.library.PlaySummaryRules
 import com.kaan.play.data.sync.CloudRegistrationResult
 import com.kaan.play.data.sync.LocalProfileSummary
 import com.kaan.play.ui.components.Button
 import com.kaan.play.ui.components.OutlinedButton
+import com.kaan.play.ui.components.PlayCardRow
 import com.kaan.play.ui.components.TextButton
 import com.kaan.play.ui.nav.PlayIcons
 import com.kaan.play.ui.tv.focusMemory
@@ -74,6 +76,7 @@ import com.kaan.play.ui.tv.rememberFocusMemory
 import com.kaan.play.ui.theme.profileBackdropBrush
 import com.kaan.play.ui.rememberContainer
 import kotlinx.coroutines.launch
+import java.time.ZoneId
 
 enum class ProfileChooserTab {
     Profiles,
@@ -91,6 +94,7 @@ fun ProfileChooserScreen(
     onToggleHidden: (LocalProfileSummary) -> Unit = {},
     onDeleteProfile: (LocalProfileSummary) -> Unit = {},
     onEditProfile: (LocalProfileSummary, String, String, Boolean, String?) -> Unit = { _, _, _, _, _ -> },
+    onOpenSummary: (() -> Unit)? = null,
 ) {
     val container = rememberContainer()
     val scope = rememberCoroutineScope()
@@ -189,6 +193,12 @@ fun ProfileChooserScreen(
                                 }
                             },
                         )
+                    }
+                    // Play Özeti: etkin profilin yıllık izleme özeti (yalnızca yerel veri).
+                    if (onOpenSummary != null) {
+                        item(key = "play-summary", span = { GridItemSpan(maxLineSpan) }) {
+                            PlaySummaryEntry(onOpenSummary)
+                        }
                     }
                     // Wi-Fi senkronizasyonu: kapalı başlar, açılınca sunucu başlar (açılışta hiçbir şey dinlenmez).
                     item(key = "wifi-sync", span = { GridItemSpan(maxLineSpan) }) {
@@ -583,4 +593,15 @@ fun AccountAccessPanel() {
             }
         }
     }
+}
+
+@Composable
+private fun PlaySummaryEntry(onClick: () -> Unit) {
+    val year = remember { PlaySummaryRules.summaryYear(System.currentTimeMillis(), ZoneId.systemDefault()) }
+    PlayCardRow(
+        title = stringResource(R.string.summary_entry_title, year),
+        subtitle = stringResource(R.string.summary_entry_subtitle),
+        icon = PlayIcons.Summary,
+        onClick = onClick,
+    )
 }

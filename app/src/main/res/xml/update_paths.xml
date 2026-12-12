@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Uygulama içi güncelleme: yalnızca cacheDir/updates (indirilen, doğrulanmış APK) kurulum ekranına paylaşılır. -->
+<!-- Uygulama içi güncelleme: yalnızca cacheDir/updates (indirilen, doğrulanmış APK) kurulum ekranına paylaşılır.
+     Play Özeti: cacheDir/summary (paylaşılan 1080×1920 PNG kart). -->
 <paths>
     <cache-path name="updates" path="updates/" />
+    <cache-path name="summary" path="summary/" />
 </paths>
