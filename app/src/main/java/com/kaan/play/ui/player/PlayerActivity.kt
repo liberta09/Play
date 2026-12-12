@@ -156,6 +156,9 @@ class PlayerActivity : AppCompatActivity() {
     private var sleepStopped = false
     private var launchingOtherActivity = false
 
+    /** PiP'ten büyütülüp Geri ile kapanırken uygulamanın ana görevine (oynatıcıyı açan ekrana) dönülür; pencere kapatılınca dönülmez. */
+    private var returnToAppOnFinish = true
+
     /** Bu yüklemenin sayaçları (başlangıç konumu, gerçekten oynanan süre, sona sarma): sahte bitiş kuralı [PlaybackEndRules]. */
     private val loadTracker = PlaybackLoadTracker(SystemClock::elapsedRealtime)
 
@@ -841,7 +844,10 @@ class PlayerActivity : AppCompatActivity() {
         super.onStop()
         if (!::controller.isInitialized) return
         // PiP penceresinde oynarken durmaz; pencere kapatılınca [onPictureInPictureModeChanged] duraklatıp kaydeder.
-        if (inPip || isInPipModeSafe()) return
+        if (inPip || isInPipModeSafe()) {
+            if (PipRules.pauseOnScreenOff(inPip = true, screenOn = isScreenOn())) pauseForScreenOff()
+            return
+        }
         controller.player.pause()
         saveProgress()
         if (::subtitles.isInitialized) {
@@ -853,7 +859,13 @@ class PlayerActivity : AppCompatActivity() {
     override fun finish() {
         levels?.restoreBrightness()
         // PiP oynatıcıyı ayrı bir göreve taşır: kapanınca son uygulamalarda boş "Play" kaydı kalmasın.
-        if (pipVisited && isTaskRoot) finishAndRemoveTask() else super.finish()
+        // Başka bir oynatıcı bu görevde açılıyorsa (sonraki bölüm) görev kaldırılmaz.
+        if (pipVisited && isTaskRoot && !launchingOtherActivity) {
+            if (returnToAppOnFinish) bringAppTaskToFront()
+            finishAndRemoveTask()
+        } else {
+            super.finish()
+        }
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
@@ -1795,6 +1807,9 @@ class PlayerActivity : AppCompatActivity() {
         val helper = PictureInPicture(this, controller)
         if (!helper.supported) return
         pip = helper
+        helper.onScreenOff = {
+            if (PipRules.pauseOnScreenOff(inPip || isInPipModeSafe(), screenOn = false)) pauseForScreenOff()
+        }
         helper.register()
         val settings = appContainer.settings
         pipEnabled = runBlocking { settings.pipEnabled.first() }
@@ -1849,6 +1864,7 @@ class PlayerActivity : AppCompatActivity() {
                 saveProgress()
             }
             if (::subtitles.isInitialized) subtitles.flush()
+            returnToAppOnFinish = false
             finish()
         } else {
             // Büyütüldü: oynatma kesilmeden tam ekran (oynatıcı ekranı kontroller açık kurulur).
@@ -1856,8 +1872,28 @@ class PlayerActivity : AppCompatActivity() {
         }
     }
 
+    /** PiP'te ekran kapandı: oynatma durur, konum ve altyazı ayarları kaydedilir; pencere açık kalır, ekran açılınca kendiliğinden oynamaz. */
+    private fun pauseForScreenOff() {
+        if (!::controller.isInitialized) return
+        controller.pause()
+        saveProgress()
+        if (::subtitles.isInitialized) subtitles.flush()
+        android.util.Log.i("PlayPip", "ekran kapandı: PiP'te duraklatıldı")
+    }
+
+    private fun isScreenOn(): Boolean =
+        (getSystemService(POWER_SERVICE) as? android.os.PowerManager)?.isInteractive ?: true
+
     private fun isInPipModeSafe(): Boolean =
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInPictureInPictureMode
+
+    /** Uygulamanın ana görevini (oynatıcıyı açan detay/ana sayfa) öne getirir; PiP oynatıcıyı ayrı göreve taşıdığı için gerekir. */
+    private fun bringAppTaskToFront() {
+        runCatching {
+            val am = getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager
+            am.appTasks.firstOrNull { task -> task.taskInfo?.id.let { it != null && it != taskId } }?.moveToFront()
+        }.onFailure { android.util.Log.w("PlayPip", "uygulama görevi öne getirilemedi: ${it.message}") }
+    }
 
     /** Yeni bir oynatıcı açılırken (ör. PiP açıkken uygulamadan başka içerik) eskisi kaydedilip kapanır: iki oynatıcı olmaz. */
     private fun closePreviousPlayer() {
@@ -1874,6 +1910,7 @@ class PlayerActivity : AppCompatActivity() {
         }
         if (::subtitles.isInitialized) subtitles.flush()
         leaving = true
+        returnToAppOnFinish = false
         finish()
     }
 

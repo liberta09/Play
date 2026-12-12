@@ -43,6 +43,13 @@ class PipRulesTest {
     }
 
     @Test
+    fun screenOffPausesOnlyInPip() {
+        assertTrue(PipRules.pauseOnScreenOff(inPip = true, screenOn = false))
+        assertFalse(PipRules.pauseOnScreenOff(inPip = true, screenOn = true)) // PiP'te onStop ama ekran açık: oynamaya devam
+        assertFalse(PipRules.pauseOnScreenOff(inPip = false, screenOn = false)) // tam ekranda onStop zaten duraklatır
+    }
+
+    @Test
     fun aspectRatioFollowsVideo_andIsClampedToSystemLimits() {
         assertEquals(16 to 9, PipRules.aspectRatio(1920, 1080))
         assertEquals(4 to 3, PipRules.aspectRatio(640, 480))

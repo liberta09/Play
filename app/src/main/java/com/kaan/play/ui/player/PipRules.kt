@@ -53,5 +53,11 @@ object PipRules {
         }
     }
 
+    /**
+     * PiP penceresindeyken ekran kapandı (ACTION_SCREEN_OFF ya da ekran kapalıyken onStop): oynatma duraklar ve konum kaydedilir, pencere
+     * açık kalır. Ekran açılınca kendiliğinden oynamaz (yalnızca kullanıcı başlatır).
+     */
+    fun pauseOnScreenOff(inPip: Boolean, screenOn: Boolean): Boolean = inPip && !screenOn
+
     private tailrec fun gcd(a: Int, b: Int): Int = if (b == 0) a else gcd(b, a % b)
 }

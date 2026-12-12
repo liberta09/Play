@@ -46,6 +46,9 @@ class PictureInPicture(
 ) {
     val supported: Boolean = isSupported(activity)
     private var receiver: BroadcastReceiver? = null
+
+    /** PiP'teyken ekran kapanınca duraklatmak için (ACTION_SCREEN_OFF). */
+    var onScreenOff: (() -> Unit)? = null
     private var lastKey: Any? = null
 
     /** Uzak eylem alıcısı (yalnızca bu uygulamadan; dışa kapalı). */
@@ -53,11 +56,14 @@ class PictureInPicture(
         if (!supported || receiver != null) return
         val r = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
-                if (intent.action != ACTION_PLAY_PAUSE) return
-                if (controller.player.playWhenReady) controller.pause() else controller.player.play()
+                when (intent.action) {
+                    ACTION_PLAY_PAUSE -> if (controller.player.playWhenReady) controller.pause() else controller.player.play()
+                    Intent.ACTION_SCREEN_OFF -> onScreenOff?.invoke()
+                }
             }
         }
-        ContextCompat.registerReceiver(activity, r, IntentFilter(ACTION_PLAY_PAUSE), ContextCompat.RECEIVER_NOT_EXPORTED)
+        val filter = IntentFilter(ACTION_PLAY_PAUSE).apply { addAction(Intent.ACTION_SCREEN_OFF) }
+        ContextCompat.registerReceiver(activity, r, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
         receiver = r
     }
 
