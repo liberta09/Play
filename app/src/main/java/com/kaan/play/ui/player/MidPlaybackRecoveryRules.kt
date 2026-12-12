@@ -1,6 +1,7 @@
 package com.kaan.play.ui.player
 
 import com.kaan.play.data.stream.PlayableStream
+import com.kaan.play.data.stream.StreamLog
 import java.util.Locale
 
 /**
@@ -65,6 +66,18 @@ object MidPlaybackRecoveryRules {
 
         /** Geçiş sınırı doldu ya da aday kalmadı; hata ekranı göster. */
         data object Fail : Decision
+    }
+
+    /**
+     * Kararın günlük özeti: yalnızca karar türü, eklenti adı ve ana makine.
+     * Tam akış adresi (yol/sorgu belirteç taşıyabilir) asla yazılmaz.
+     */
+    fun logSummary(decision: Decision): String = when (decision) {
+        is Decision.RetrySame ->
+            "RetrySame eklenti=${decision.stream.source.addonName} host=${StreamLog.hostOf(decision.stream.url)}"
+        is Decision.Switch ->
+            "Switch eklenti=${decision.candidate.source.addonName} host=${StreamLog.hostOf(decision.candidate.url)} bildirim=${decision.notice}"
+        Decision.Fail -> "Fail"
     }
 
     enum class NoticeType {

@@ -240,4 +240,30 @@ class MidPlaybackRecoveryRulesTest {
             ),
         )
     }
+
+    @Test
+    fun logSummary_neverContainsFullUrl() {
+        val secret = stream("https://cdn.example.com/hls/abc123token/master.m3u8?sig=SECRET&exp=99")
+        val retry = MidPlaybackRecoveryRules.logSummary(MidPlaybackRecoveryRules.Decision.RetrySame(secret))
+        assertEquals("RetrySame eklenti=TestProvider host=cdn.example.com", retry)
+        val switch = MidPlaybackRecoveryRules.logSummary(
+            MidPlaybackRecoveryRules.Decision.Switch(secret, MidPlaybackRecoveryRules.NoticeType.SOURCE_SWITCHED),
+        )
+        assertEquals("Switch eklenti=TestProvider host=cdn.example.com bildirim=SOURCE_SWITCHED", switch)
+        listOf(retry, switch).forEach {
+            assertFalse(it.contains("abc123token"))
+            assertFalse(it.contains("SECRET"))
+            assertFalse(it.contains("https://"))
+        }
+        assertEquals("Fail", MidPlaybackRecoveryRules.logSummary(MidPlaybackRecoveryRules.Decision.Fail))
+    }
+
+    @Test
+    fun logSummary_nonHttpUrl_showsQuestionMark() {
+        val magnet = stream("magnet:?xt=urn:btih:deadbeef")
+        assertEquals(
+            "RetrySame eklenti=TestProvider host=?",
+            MidPlaybackRecoveryRules.logSummary(MidPlaybackRecoveryRules.Decision.RetrySame(magnet)),
+        )
+    }
 }

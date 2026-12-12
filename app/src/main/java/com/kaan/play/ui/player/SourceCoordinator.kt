@@ -798,7 +798,7 @@ class SourceCoordinator(
                 isLive = isLive,
                 isNetworkError = MidPlaybackRecoveryRules.isNetworkError(detail),
             )
-            Log.d("PlayMatch", "oynatirken kurtarma karari: $decision (gecis=$midPlaybackSwitches)")
+            Log.d("PlayMatch", "oynatirken kurtarma karari: ${MidPlaybackRecoveryRules.logSummary(decision)} (gecis=$midPlaybackSwitches)")
             when (decision) {
                 is MidPlaybackRecoveryRules.Decision.RetrySame -> {
                     hasRetriedCurrentStream = true
