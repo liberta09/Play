@@ -17,6 +17,16 @@ object PlaybackEndRules {
     /** Başlangıç konumu sona bu kadar yakınsa (ya da ötesindeyse) bitiş sahtedir; sona sarma da bu payla anlaşılır. */
     const val NEAR_END_MS = 3_000L
 
+    /**
+     * Kullanıcı sarmadığı hâlde konum başlangıcın bu kadar gerisindeyse kaynak başlangıç konumunu yok saymıştır (sarılamayan akış 0'dan
+     * oynar): o konum kaydedilmez ve kaldığı yer sayılmaz.
+     */
+    const val IGNORED_START_MS = 5_000L
+
+    /** Kaynak başlangıç konumunu yok saydı mı (kullanıcı sarmadan konum başlangıcın [IGNORED_START_MS] gerisinde). */
+    fun startIgnored(startPositionMs: Long, positionMs: Long, userSought: Boolean): Boolean =
+        !userSought && positionMs < startPositionMs - IGNORED_START_MS
+
     /** Başlangıç konumu sonun [NEAR_END_MS] yakınında ya da ötesinde mi. */
     fun startsAtEnd(startPositionMs: Long, durationMs: Long): Boolean =
         durationMs > 0L && startPositionMs >= durationMs - NEAR_END_MS
@@ -38,7 +48,8 @@ object PlaybackEndRules {
 
     /**
      * İzleme kaydı yazılabilir mi (tüm kayıt yolları için tek koruma). Yazılmaz: süre bilinmiyor; konum süreyi aşıyor; başlangıç konumu
-     * süreye eşit ya da ötesinde; bitmişse ama bitiş sahteyse; sona yakın başlayıp henüz oynamamışsa.
+     * süreye eşit ya da ötesinde; bitmişse ama bitiş sahteyse; sona yakın başlayıp henüz oynamamışsa; kaynak başlangıç konumunu yok
+     * saymışsa ([startIgnored]; ör. kaldığı yer 59. dk, sarılamayan kaynak 0'dan oynuyor).
      */
     fun mayRecord(
         startPositionMs: Long,
@@ -47,8 +58,10 @@ object PlaybackEndRules {
         playedMs: Long,
         soughtToEnd: Boolean,
         ended: Boolean,
+        userSought: Boolean = false,
     ): Boolean {
         if (durationMs <= 0L) return false
+        if (startIgnored(startPositionMs, positionMs, userSought)) return false
         if (positionMs > durationMs) return false
         if (startPositionMs >= durationMs) return false
         if (ended && !isRealEnd(startPositionMs, durationMs, playedMs, soughtToEnd)) return false
@@ -58,7 +71,8 @@ object PlaybackEndRules {
 
     /**
      * Kaynak değiştirirken/kurtarırken kaldığı yer. Bu yükleme oynamadan sona varmışsa (sahte bitiş ya da sona yakın başlangıç) oynatıcının
-     * konumu yeni kaynağın süresidir, yanlıştır: yüklemenin başlangıç konumu kullanılır. Diğer her durumda oynatıcının konumu.
+     * konumu yeni kaynağın süresidir, yanlıştır: yüklemenin başlangıç konumu kullanılır. Kaynak başlangıç konumunu yok saymışsa da
+     * ([startIgnored]) başlangıç konumu kullanılır. Diğer her durumda oynatıcının konumu.
      */
     fun resumePosition(
         startPositionMs: Long,
@@ -67,7 +81,9 @@ object PlaybackEndRules {
         playedMs: Long,
         soughtToEnd: Boolean,
         ended: Boolean,
+        userSought: Boolean = false,
     ): Long {
+        if (startIgnored(startPositionMs, positionMs, userSought)) return startPositionMs
         if (durationMs <= 0L || soughtToEnd || playedMs >= MIN_PLAYED_MS) return positionMs
         return if (ended || startsAtEnd(startPositionMs, durationMs)) startPositionMs else positionMs
     }
@@ -82,6 +98,10 @@ class PlaybackLoadTracker(private val clock: () -> Long) {
         private set
     var soughtToEnd = false
         private set
+
+    /** Bu yüklemede elle (ya da atlama düğmesiyle) herhangi bir yere sarıldı mı. */
+    var userSought = false
+        private set
     private var accumulatedMs = 0L
     private var playingSince = -1L
 
@@ -89,6 +109,7 @@ class PlaybackLoadTracker(private val clock: () -> Long) {
     fun reset(startMs: Long, playingNow: Boolean = false) {
         startPositionMs = startMs.coerceAtLeast(0L)
         soughtToEnd = false
+        userSought = false
         accumulatedMs = 0L
         playingSince = if (playingNow) clock() else -1L
     }
@@ -106,6 +127,7 @@ class PlaybackLoadTracker(private val clock: () -> Long) {
     /** Elle (ya da atlama düğmesiyle) sarma; son sarma geçerlidir. */
     fun onSeek(targetMs: Long, durationMs: Long) {
         soughtToEnd = PlaybackEndRules.isSeekToEnd(targetMs, durationMs)
+        userSought = true
     }
 
     fun playedMs(): Long = accumulatedMs + if (playingSince >= 0L) (clock() - playingSince).coerceAtLeast(0L) else 0L
@@ -114,8 +136,8 @@ class PlaybackLoadTracker(private val clock: () -> Long) {
         PlaybackEndRules.isRealEnd(startPositionMs, durationMs, playedMs(), soughtToEnd)
 
     fun mayRecord(durationMs: Long, positionMs: Long, ended: Boolean): Boolean =
-        PlaybackEndRules.mayRecord(startPositionMs, durationMs, positionMs, playedMs(), soughtToEnd, ended)
+        PlaybackEndRules.mayRecord(startPositionMs, durationMs, positionMs, playedMs(), soughtToEnd, ended, userSought)
 
     fun resumePosition(durationMs: Long, positionMs: Long, ended: Boolean): Long =
-        PlaybackEndRules.resumePosition(startPositionMs, durationMs, positionMs, playedMs(), soughtToEnd, ended)
+        PlaybackEndRules.resumePosition(startPositionMs, durationMs, positionMs, playedMs(), soughtToEnd, ended, userSought)
 }

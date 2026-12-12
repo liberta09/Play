@@ -84,6 +84,22 @@ class PlaybackEndRulesTest {
     }
 
     @Test
+    fun sourceIgnoringTheStartPosition_isNotRecorded_andKeepsTheResumePoint() {
+        val start = 59 * min + 31_000 // kaldığı yer 59:31
+        val duration = 145 * min
+        // Sarılamayan kaynak 0'dan oynadı, 30 sn sonra konum 0:30: kayıt yazılmaz, kurtarmada kaldığı yer 59:31 kalır.
+        assertFalse(PlaybackEndRules.mayRecord(start, duration, 30_000, 30_000, soughtToEnd = false, ended = false))
+        assertEquals(start, PlaybackEndRules.resumePosition(start, duration, 30_000, 30_000, soughtToEnd = false, ended = false))
+        // Süre bilinmese de kaldığı yer korunur.
+        assertEquals(start, PlaybackEndRules.resumePosition(start, 0, 30_000, 30_000, soughtToEnd = false, ended = false))
+        // Kullanıcı kendisi geri sardıysa ("Baştan başla" ya da çubuk) konum geçerlidir.
+        assertTrue(PlaybackEndRules.mayRecord(start, duration, 30_000, 30_000, soughtToEnd = false, ended = false, userSought = true))
+        assertEquals(30_000L, PlaybackEndRules.resumePosition(start, duration, 30_000, 30_000, soughtToEnd = false, ended = false, userSought = true))
+        // Birkaç saniyelik anahtar kare farkı başlangıcın yok sayılması değildir.
+        assertTrue(PlaybackEndRules.mayRecord(start, duration, start - 2_000, 1_000, soughtToEnd = false, ended = false))
+    }
+
+    @Test
     fun tracker_countsOnlyTimeSpentPlaying_andResetsPerLoad() {
         var now = 0L
         val t = PlaybackLoadTracker { now }
