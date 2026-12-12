@@ -238,7 +238,7 @@ object CloudflareSolver {
             override fun onPageFinished(view: WebView?, finishedUrl: String?) {
                 super.onPageFinished(view, finishedUrl)
                 val currentTitle = view?.title.orEmpty()
-                Log.d(TAG, "[Cloudflare] onPageFinished: host=$host title='$currentTitle' url=$finishedUrl")
+                Log.d(TAG, "[Cloudflare] onPageFinished: host=$host title='$currentTitle' url=${com.kaan.play.data.stream.StreamLog.hostOf(finishedUrl.orEmpty())}")
                 checkCookies()
             }
         }

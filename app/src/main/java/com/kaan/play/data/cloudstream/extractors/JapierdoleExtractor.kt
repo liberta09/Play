@@ -43,7 +43,7 @@ class JapierdoleExtractor(
             val res = app.get(embedUrl, headers = headers)
             val html = res.text
             val cr = extractCr(html) ?: run {
-                Log.w(TAG, "Japierdole: challenge response (cr) bulunamadı: $embedUrl")
+                Log.w(TAG, "Japierdole: challenge response (cr) bulunamadı: ${com.kaan.play.data.stream.StreamLog.hostOf(embedUrl)}")
                 return
             }
 

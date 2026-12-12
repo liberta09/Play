@@ -153,11 +153,11 @@ object PlayDiagRunner {
         for (repoUrl in defaultRepos) {
             try {
                 if (container.database.addonDao().countBySourceUrl(repoUrl) == 0) {
-                    Log.i(TAG, "Depo kuruluyor: $repoUrl")
+                    Log.i(TAG, "Depo kuruluyor: ${com.kaan.play.data.stream.StreamLog.hostOf(repoUrl)}")
                     container.sourceInstaller.add(repoUrl)
                 }
             } catch (e: Exception) {
-                Log.w(TAG, "Depo kurulumu atlandı: $repoUrl (${e.message})")
+                Log.w(TAG, "Depo kurulumu atlandı: ${com.kaan.play.data.stream.StreamLog.hostOf(repoUrl)} (${e.message})")
             }
         }
         runCatching { container.csRepos.setAllEnabled(true) }

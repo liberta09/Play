@@ -63,7 +63,7 @@ open class CloudflareKiller : Interceptor {
 
         // 2. Cloudflare engeli ile karşılaşıldı: taze çözümleme dene
         response.close()
-        Log.d(TAG, "Cloudflare engeli algılandı: ${request.url}")
+        Log.d(TAG, "Cloudflare engeli algılandı: $host")
 
         // Elimizdeki cf_clearance (bellek + WebView deposu) bu yanıtla geçersiz çıktı. Silinmezse çözücü onu
         // önbellekten/çerez deposundan anında "çözüldü" sayar ve hiç yeniden denemez (DiziBox boş liste hatası).
