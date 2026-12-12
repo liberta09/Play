@@ -76,7 +76,7 @@ import java.time.format.TextStyle as DateTextStyle
  * görünür olur; Geri ekranı kapatır. Hesap [PlaySummaryRules]'ta.
  */
 @Composable
-fun PlaySummaryScreen(onBack: () -> Unit) {
+fun PlaySummaryScreen(profileName: String?, onBack: () -> Unit) {
     val container = rememberContainer()
     val zone = remember { ZoneId.systemDefault() }
     val year = remember { PlaySummaryRules.summaryYear(System.currentTimeMillis(), zone) }
@@ -93,7 +93,7 @@ fun PlaySummaryScreen(onBack: () -> Unit) {
             .statusBarsPadding()
             .verticalScroll(rememberScrollState()),
     ) {
-        ScreenHeader(title = stringResource(R.string.summary_entry_title, year), onBack = onBack)
+        ScreenHeader(title = com.kaan.play.ui.settings.summaryTitle(profileName, year), onBack = onBack)
         Column(
             modifier = Modifier
                 .fillMaxWidth()

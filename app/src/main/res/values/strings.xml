@@ -960,6 +960,7 @@
 
     <!-- Play Özeti (yıllık izleme özeti; yalnızca yerel veriden) -->
     <string name="summary_entry_title">%1$d Play Summary</string>
+    <string name="summary_profile_title">%1$s · %2$d Play Summary</string>
     <string name="summary_entry_subtitle">Your year of watching, at a glance</string>
     <string name="summary_empty_title">No summary for this year yet</string>
     <string name="summary_empty_body">Watch a little more and your summary will appear here.</string>

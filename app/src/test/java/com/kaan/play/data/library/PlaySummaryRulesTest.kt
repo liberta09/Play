@@ -149,4 +149,22 @@ class PlaySummaryRulesTest {
         assertEquals(listOf("Dizi", "Film"), s.topTitles.map { it.title })
         assertEquals(4, s.topMonth)
     }
+
+    @Test
+    fun displayName_bosVeKisaAdlar() {
+        assertNull(PlaySummaryRules.displayName(null))
+        assertNull(PlaySummaryRules.displayName("   "))
+        assertEquals("Kaan", PlaySummaryRules.displayName("  Kaan "))
+        assertEquals("Çocuk Profili Ağ", PlaySummaryRules.displayName("Çocuk Profili Ağ")) // tam 16
+    }
+
+    @Test
+    fun displayName_uzunAdKisaltilir_emojiBolunmez() {
+        val long = PlaySummaryRules.displayName("Büyükannemin Çok Uzun Profil Adı")!!
+        assertEquals("Büyükannemin Ço\u2026", long)
+        assertEquals(PlaySummaryRules.NAME_MAX_CHARS, long.codePointCount(0, long.length))
+        val emoji = "\uD83C\uDFAC".repeat(20) // 20 kod noktası, 40 char
+        val cut = PlaySummaryRules.displayName(emoji)!!
+        assertEquals("\uD83C\uDFAC".repeat(15) + "\u2026", cut)
+    }
 }

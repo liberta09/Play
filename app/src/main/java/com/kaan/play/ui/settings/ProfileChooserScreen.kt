@@ -94,7 +94,9 @@ fun ProfileChooserScreen(
     onToggleHidden: (LocalProfileSummary) -> Unit = {},
     onDeleteProfile: (LocalProfileSummary) -> Unit = {},
     onEditProfile: (LocalProfileSummary, String, String, Boolean, String?) -> Unit = { _, _, _, _, _ -> },
+    /** Yalnızca uygulama içinden açılan profil ekranında verilir (açılış kapısında null); [summaryProfileName] etkin profil. */
     onOpenSummary: (() -> Unit)? = null,
+    summaryProfileName: String? = null,
 ) {
     val container = rememberContainer()
     val scope = rememberCoroutineScope()
@@ -197,7 +199,7 @@ fun ProfileChooserScreen(
                     // Play Özeti: etkin profilin yıllık izleme özeti (yalnızca yerel veri).
                     if (onOpenSummary != null) {
                         item(key = "play-summary", span = { GridItemSpan(maxLineSpan) }) {
-                            PlaySummaryEntry(onOpenSummary)
+                            PlaySummaryEntry(summaryProfileName, onOpenSummary)
                         }
                     }
                     // Wi-Fi senkronizasyonu: kapalı başlar, açılınca sunucu başlar (açılışta hiçbir şey dinlenmez).
@@ -596,12 +598,20 @@ fun AccountAccessPanel() {
 }
 
 @Composable
-private fun PlaySummaryEntry(onClick: () -> Unit) {
+private fun PlaySummaryEntry(profileName: String?, onClick: () -> Unit) {
     val year = remember { PlaySummaryRules.summaryYear(System.currentTimeMillis(), ZoneId.systemDefault()) }
     PlayCardRow(
-        title = stringResource(R.string.summary_entry_title, year),
+        title = summaryTitle(profileName, year),
         subtitle = stringResource(R.string.summary_entry_subtitle),
         icon = PlayIcons.Summary,
         onClick = onClick,
     )
+}
+
+/** "Kaan · 2026 Play Özeti"; ad yoksa "2026 Play Özeti". Ekran başlığıyla ortak. */
+@Composable
+fun summaryTitle(profileName: String?, year: Int): String {
+    val name = PlaySummaryRules.displayName(profileName)
+    return if (name != null) stringResource(R.string.summary_profile_title, name, year)
+    else stringResource(R.string.summary_entry_title, year)
 }

@@ -268,6 +268,8 @@ fun PlayRoot() {
     val navPosition by container.settings.navBarPosition.collectAsStateWithLifecycle(initialValue = NavBarPosition.DEFAULT)
     var profileGate by remember { mutableStateOf(false) }
     var summaryFromGate by remember { mutableStateOf(false) }
+    // Açılış kapısı mı, uygulama içi (avatar/Ayarlar) mi: Play Özeti yalnızca uygulama içinde görünür.
+    var profileGateOrigin by remember { mutableStateOf(ProfileGateOrigin.Launch) }
     var gateDecided by remember { mutableStateOf(false) }
     var showProfileSetup by remember { mutableStateOf(false) }
     var managingProfiles by remember { mutableStateOf(false) }
@@ -333,11 +335,14 @@ fun PlayRoot() {
                     container.localProfile.updateProfile(profile.id, name, avatar, isChild, pin)
                 }
             },
-            onOpenSummary = {
-                profileGate = false
-                summaryFromGate = true
-                navController.navigate(SUMMARY_ROUTE)
-            },
+            onOpenSummary = if (showSummaryEntry(profileGateOrigin, activeProfile != null)) {
+                {
+                    profileGate = false
+                    summaryFromGate = true
+                    navController.navigate(SUMMARY_ROUTE)
+                }
+            } else null,
+            summaryProfileName = activeProfile?.name,
         )
         return
     }
@@ -778,7 +783,7 @@ fun PlayRoot() {
                         onOpenTheme = { navController.navigate(THEME_SETTINGS_ROUTE) },
                         onOpenNetwork = { navController.navigate(NETWORK_SETTINGS_ROUTE) },
                         onOpenSpeedTest = { navController.navigate(SPEED_TEST_ROUTE) },
-                        onOpenProfile = { profileGate = true },
+                        onOpenProfile = { profileGateOrigin = ProfileGateOrigin.InApp; profileGate = true },
                         onOpenSync = { navController.navigate(SYNC_ROUTE) },
                         onOpenWifiSync = { navController.navigate(WIFI_SYNC_ROUTE) },
                         onOpenWatchParty = { navController.navigate(WATCH_PARTY_ROUTE) },
@@ -924,11 +929,13 @@ fun PlayRoot() {
             composable(SUMMARY_ROUTE) {
                 ReadableWidth {
                     com.kaan.play.ui.summary.PlaySummaryScreen(
+                        profileName = activeProfile?.name,
                         onBack = {
                             navController.popBackStack()
                             // Profil ekranından açıldıysa Geri oraya döner.
                             if (summaryFromGate) {
                                 summaryFromGate = false
+                                profileGateOrigin = ProfileGateOrigin.InApp
                                 profileGate = true
                             }
                         },
@@ -1026,7 +1033,7 @@ fun PlayRoot() {
                     currentRoute = currentRoute,
                     avatarKey = avatarKey,
                     onOpenTab = ::openTab,
-                    onOpenProfile = { profileGate = true },
+                    onOpenProfile = { profileGateOrigin = ProfileGateOrigin.InApp; profileGate = true },
                     contentFocusRequester = currentContentFocusRequester,
                     topBarFocusRequester = topBarFocusRequester,
                     profileFocusRequester = profileFocusRequester,

@@ -11,3 +11,14 @@ package com.kaan.play.ui.nav
  */
 fun shouldShowProfileGate(profileCount: Int, hasActive: Boolean, rememberLast: Boolean): Boolean =
     profileCount == 0 || !rememberLast || !hasActive
+
+/** Profil ekranı nereden açıldı: açılış kapısı (henüz profil seçilmedi) ya da uygulama içi (avatar/Ayarlar). */
+enum class ProfileGateOrigin { Launch, InApp }
+
+/**
+ * Play Özeti satırı yalnızca uygulama içinden açılan profil ekranında ve etkin profil varken görünür.
+ * Açılış kapısında görünmez: o anda profil seçilmemiştir; dokunan kişi PIN'i atlayıp son profilin
+ * geçmişini görürdü.
+ */
+fun showSummaryEntry(origin: ProfileGateOrigin, hasActive: Boolean): Boolean =
+    origin == ProfileGateOrigin.InApp && hasActive

@@ -941,6 +941,7 @@
 
     <!-- Play Özeti (yıllık izleme özeti; yalnızca yerel veriden) -->
     <string name="summary_entry_title">%1$d Play Özeti</string>
+    <string name="summary_profile_title">%1$s · %2$d Play Özeti</string>
     <string name="summary_entry_subtitle">Yılının izleme özeti tek bakışta</string>
     <string name="summary_empty_title">Bu yıl için özet henüz yok</string>
     <string name="summary_empty_body">Biraz daha izledikçe özetin burada görünecek.</string>

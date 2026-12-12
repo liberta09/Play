@@ -64,6 +64,21 @@ object PlaySummaryRules {
         return if (today.month == Month.JANUARY) today.year - 1 else today.year
     }
 
+    const val NAME_MAX_CHARS = 16
+
+    /**
+     * Özet başlığındaki profil adı: kırpılır, boşsa null; [NAME_MAX_CHARS] karakterden uzunsa kısaltılıp "…" eklenir
+     * (başlıkta yıl ve "Play Özeti" görünür kalsın). Emoji gibi çok birimli karakterler bölünmez.
+     */
+    fun displayName(name: String?): String? {
+        val trimmed = name?.trim().orEmpty()
+        if (trimmed.isEmpty()) return null
+        val count = trimmed.codePointCount(0, trimmed.length)
+        if (count <= NAME_MAX_CHARS) return trimmed
+        val end = trimmed.offsetByCodePoints(0, NAME_MAX_CHARS - 1)
+        return trimmed.substring(0, end).trimEnd() + "\u2026"
+    }
+
     /** Canlı TV/kanal satırı: süresi yok ya da TMDB'siz, bölümsüz "dizi" (canlı istek biçimi). Sayılmaz. */
     fun isLive(row: WatchHistoryEntity): Boolean =
         row.durationMs <= 0 || (row.tmdbId <= 0 && row.type == MediaType.Tv && row.season <= 0 && row.episode <= 0)
