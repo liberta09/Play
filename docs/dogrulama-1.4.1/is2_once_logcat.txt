@@ -1,0 +1,10 @@
+12-13 11:21:07.493  6598  6598 D PlaySubs: videonun içindeki altyazılar: []
+12-13 11:21:07.493  6598  6598 D PlaySubs: seçim: kapalı
+12-13 11:21:07.887  6598  6598 D PlaySubs: altyazı içerik=movie:475557 hatırlanan dil=yok
+12-13 11:21:08.478  6598  6598 D PlaySubs: kaynak=OpenSubtitles içerik=tt7286456 sonuç=7 diller={tr=3, en=4}
+12-13 11:21:08.479  6598  6598 D PlaySubs: seçim: Online OpenSubtitles dil=tr
+12-13 11:21:08.592  6598  6598 D PlaySubs: kaynak=AltyazıTR içerik=tt7286456 sonuç=0 diller={}
+12-13 11:21:08.718  6598  6598 D PlaySubs: kaynak=AltyazıDB içerik=tt7286456 sonuç=5 diller={tr=5}
+12-13 11:21:08.720  6598  6598 D PlaySubs: seçim: Source AltyazıDB dil=tr
+12-13 11:21:09.997  6598  6598 D PlaySubs: yüklendi tür=Source kaynak=AltyazıDB dil=tr satır=1206 kodlama=UTF-8 önbellek=false
+12-13 11:21:47.493  6598  6598 I PlayerActivity: play_test_switch: movie:475557 -> movie:557

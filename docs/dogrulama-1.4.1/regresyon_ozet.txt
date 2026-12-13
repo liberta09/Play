@@ -1,0 +1,91 @@
+Release 1.4.1 regresyon logcat özeti (cihaz 127.0.0.1:5555, base.apk SHA-256 9065bef8c2ed30c817dd5b9689e87dce42e25441bf6c6cb992ccfc933c84ea1b)
+Kapsam: 12-13 17:03:49.802 – 12-13 17:10:29.552, 4568 satır (logcat -c ile açılıştan önce temizlendi, tampon 16M)
+FATAL: 0
+VerifyError: 0
+ANR (ANR in / Application Not Responding): 0
+E AndroidRuntime: 0
+
+İŞ 3a — eklenti akış parmak izi satırı (PlayPlugin '<ad>: akış <parmak izi>'): 0
+Aynı sürede akış döndüren eklenti çalışması: 36
+D PlayPlugin: 4KHDHub: eklenti 2 akış döndürdü, listeye 2 girdi
+D PlayPlugin: 4KHDHub: eklenti 28 akış döndürdü, listeye 28 girdi
+D PlayPlugin: Ace: eklenti 1 akış döndürdü, listeye 1 girdi
+D PlayPlugin: Bogard: eklenti 1 akış döndürdü, listeye 1 girdi
+D PlayPlugin: Clover: eklenti 1 akış döndürdü, listeye 1 girdi
+D PlayPlugin: Dahmermovies-TV: eklenti 1 akış döndürdü, listeye 1 girdi
+D PlayPlugin: Dahmermovies: eklenti 5 akış döndürdü, listeye 5 girdi
+D PlayPlugin: DesiFlix: eklenti 3 akış döndürdü, listeye 3 girdi
+D PlayPlugin: DiziBOX TV: eklenti 1 akış döndürdü, listeye 1 girdi
+D PlayPlugin: Dragon: eklenti 1 akış döndürdü, listeye 1 girdi
+D PlayPlugin: Enel: eklenti 1 akış döndürdü, listeye 1 girdi
+D PlayPlugin: Imu: eklenti 1 akış döndürdü, listeye 1 girdi
+D PlayPlugin: Jinbe: eklenti 1 akış döndürdü, listeye 1 girdi
+D PlayPlugin: JoyBoy: eklenti 1 akış döndürdü, listeye 1 girdi
+D PlayPlugin: Kalgara: eklenti 1 akış döndürdü, listeye 1 girdi
+D PlayPlugin: Katakuri: eklenti 1 akış döndürdü, listeye 1 girdi
+D PlayPlugin: MovieBlast: eklenti 4 akış döndürdü, listeye 4 girdi
+D PlayPlugin: MovieBox: eklenti 1 akış döndürdü, listeye 1 girdi
+D PlayPlugin: MoviesDrive: eklenti 40 akış döndürdü, listeye 40 girdi
+D PlayPlugin: Movix VF: eklenti 1 akış döndürdü, listeye 1 girdi
+D PlayPlugin: Noland: eklenti 1 akış döndürdü, listeye 1 girdi
+D PlayPlugin: Purstream: eklenti 1 akış döndürdü, listeye 1 girdi
+D PlayPlugin: Rayleigh: eklenti 1 akış döndürdü, listeye 1 girdi
+D PlayPlugin: Reanime: eklenti 1 akış döndürdü, listeye 1 girdi
+D PlayPlugin: Roger: eklenti 1 akış döndürdü, listeye 1 girdi
+D PlayPlugin: Sengoku: eklenti 1 akış döndürdü, listeye 1 girdi
+D PlayPlugin: Teach: eklenti 1 akış döndürdü, listeye 1 girdi
+D PlayPlugin: UHDMovies: eklenti 5 akış döndürdü, listeye 5 girdi
+D PlayPlugin: Urouge: eklenti 1 akış döndürdü, listeye 1 girdi
+D PlayPlugin: 🧲 Torrentio: eklenti 15 akış döndürdü, listeye 15 girdi
+
+PlayMatch (kaynak kararları; yalnızca sunucu adı):
+12-13 17:04:22.177 D PlayMatch: kaynak başlatılıyor: DesiFlix (fyvio.songoku.qzz.io) başlangıç=36.6 dk
+12-13 17:04:34.537 D PlayMatch: kaynak boyutu çok küçük (sahte kaynak): macdn.aoneroom.com (824720B)
+12-13 17:04:37.198 D PlayMatch: kaynak başlatılıyor: Reanime (fetch8.flixcloud.cc) başlangıç=36.6 dk
+12-13 17:04:39.393 I PlayMatch: ses parçaları: audio/mp4a-latm 2k dil=ja destek=evet seçili=hayır; audio/mp4a-latm 2k dil=en destek=evet seçili=evet
+12-13 17:04:39.443 I PlayMatch: Video çözücü: decoder=OMX.google.h264.decoder tür=yazılım süre=32ms
+12-13 17:04:39.443 I PlayMatch: Ses çözücü: decoder=OMX.google.aac.decoder süre=16ms
+12-13 17:04:39.661 D PlayMatch: sahte bitiş: kaynak=Reanime (fetch8.flixcloud.cc) başlangıç=36.6 dk süre=25.3 dk elle=false yol=onDuration -> reddedildi, kayıt yok
+12-13 17:04:39.661 D PlayMatch: kaynak başlatılıyor: 4KHDHub (161cc26b6ea08e39f2714552ce321481.r2.cloudflarestorage.com) başlangıç=36.6 dk
+12-13 17:04:39.688 D PlayMatch: STATE_ENDED sahte: başlangıç=36.6 dk süre=25.3 dk oynanan=26 ms -> kayıt yok, kapanış yok
+12-13 17:04:40.891 I PlayMatch: ses parçaları: audio/eac3 6k dil=hi destek=evet seçili=hayır; audio/eac3 6k dil=ta destek=evet seçili=hayır; audio/eac3 6k dil=te destek=evet seçili=hayır; audio/eac3 8k dil=en destek=evet seçili=evet
+12-13 17:04:40.898 I PlayMatch: Video çözücü: decoder=OMX.qcom.video.decoder.hevc tür=donanım süre=13ms
+12-13 17:04:40.909 I PlayMatch: Ses çözücü: decoder=ffmpegLavc63.1.101-eac3 süre=13ms
+12-13 17:04:43.352 D PlayMatch: ilk kare: 4KHDHub (faz=Starting)
+12-13 17:04:43.357 D PlayMatch: süre kontrolü kaynak=4KHDHub (161cc26b6ea08e39f2714552ce321481.r2.cloudflarestorage.com) süre=145.0 dk beklenen=145 dk tür=Movie -> Ok
+12-13 17:04:53.355 D PlayMatch: kaynak araması oynatmaya öncelik için durduruluyor (ilk kareden 10000ms sonra)
+12-13 17:05:29.821 D PlayMatch: takılma kaynak=4KHDHub sayı=0 toplam=0.0 sn oynama=0 dk
+12-13 17:05:29.821 D PlayMatch: takılma-ayrıntı kaynak=4KHDHub bitHızı=bilinmiyor bantTahmini=19.59 Mbps tampon=15.9 sn
+12-13 17:06:03.331 D PlayMatch: kaynak başlatılıyor: 4KHDHub (pixeldrain.dev) başlangıç=4.9 dk
+12-13 17:06:03.649 D PlayMatch: kaynak yoklama uyarısı (Http), oynatıcıya devrediliyor: 4KHDHub
+12-13 17:06:14.733 W PlayMatch: Ağ veya HLS canlı pencere hatası yakalandı (ERROR_CODE_IO_BAD_HTTP_STATUS): akış tazeleniyor pos=292318 deneme=1
+12-13 17:06:17.168 D PlayMatch: kaynak başlatılıyor: Dahmermovies (p.111477.xyz) başlangıç=4.9 dk
+12-13 17:06:17.325 D PlayMatch: kaynak yoklama uyarısı (Http), oynatıcıya devrediliyor: Dahmermovies
+12-13 17:06:28.360 W PlayMatch: Ağ veya HLS canlı pencere hatası yakalandı (ERROR_CODE_IO_BAD_HTTP_STATUS): akış tazeleniyor pos=292318 deneme=1
+12-13 17:06:30.831 D PlayMatch: kaynak başlatılıyor: Dahmermovies (p.111477.xyz) başlangıç=4.9 dk
+12-13 17:06:31.038 D PlayMatch: kaynak yoklama uyarısı (Http), oynatıcıya devrediliyor: Dahmermovies
+12-13 17:06:41.832 W PlayMatch: Ağ veya HLS canlı pencere hatası yakalandı (ERROR_CODE_IO_BAD_HTTP_STATUS): akış tazeleniyor pos=292318 deneme=1
+12-13 17:06:44.544 D PlayMatch: kaynak başlatılıyor: Dahmermovies (p.111477.xyz) başlangıç=4.9 dk
+12-13 17:06:44.742 D PlayMatch: kaynak yoklama uyarısı (Http), oynatıcıya devrediliyor: Dahmermovies
+12-13 17:06:54.745 D PlayMatch: kaynak başlatılıyor: 4KHDHub (gpdl.hubcloud.mov) başlangıç=4.9 dk
+12-13 17:06:55.292 W PlayMatch: Ağ veya HLS canlı pencere hatası yakalandı (ERROR_CODE_IO_BAD_HTTP_STATUS): akış tazeleniyor pos=292318 deneme=1
+12-13 17:06:57.862 D PlayMatch: oynatıcı hatası: 4KHDHub (faz=Starting) ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED (3003)
+12-13 17:06:57.862 D PlayMatch: oynatıcı hatası: 4KHDHub (ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED (3003)) faz=Starting
+12-13 17:06:57.863 D PlayMatch: kaynak başlatılıyor: Jinbe (video-downloads.googleusercontent.com) başlangıç=4.9 dk
+12-13 17:07:08.990 D PlayMatch: kaynak başlatılıyor: Dahmermovies-TV (a.111477.xyz) başlangıç=4.9 dk
+12-13 17:07:10.442 D PlayMatch: kaynak yoklama uyarısı (Http), oynatıcıya devrediliyor: Dahmermovies-TV
+12-13 17:07:20.446 D PlayMatch: kaynak başlatılıyor: Movix VF (free.finepulfe.xyz) başlangıç=4.9 dk
+12-13 17:07:20.870 I PlayMatch: ses parçaları: audio/mp4a-latm 0k dil=fr destek=evet seçili=hayır; audio/mp4a-latm 0k dil=en destek=evet seçili=evet
+12-13 17:07:21.201 I PlayMatch: Video çözücü: decoder=OMX.google.h264.decoder tür=yazılım süre=14ms
+12-13 17:07:21.263 I PlayMatch: Ses çözücü: decoder=OMX.google.aac.decoder süre=4ms
+12-13 17:07:21.378 D PlayMatch: ilk kare: Movix VF (faz=Starting)
+12-13 17:07:21.427 D PlayMatch: süre kontrolü kaynak=Movix VF (free.finepulfe.xyz) süre=44.9 dk beklenen=43 dk tür=Tv -> Ok
+12-13 17:08:49.795 D PlayMatch: takılma kaynak=Movix VF sayı=0 toplam=0.0 sn oynama=1 dk
+12-13 17:08:49.795 D PlayMatch: takılma-ayrıntı kaynak=Movix VF bitHızı=3.00 Mbps bantTahmini=72.62 Mbps tampon=30.2 sn
+12-13 17:09:13.796 D PlayMatch: kaynak başlatılıyor: Anthology — Canlı TV (vs-hls-push-ww-live.akamaized.net) başlangıç=0.0 dk
+12-13 17:09:14.612 I PlayMatch: ses parçaları: audio/mp4a-latm 0k dil=und destek=evet seçili=evet
+12-13 17:09:15.028 I PlayMatch: Video çözücü: decoder=OMX.google.h264.decoder tür=yazılım süre=25ms
+12-13 17:09:15.034 I PlayMatch: Ses çözücü: decoder=OMX.google.aac.decoder süre=6ms
+12-13 17:09:15.077 D PlayMatch: ilk kare: Anthology — Canlı TV (faz=Starting)
+12-13 17:10:25.293 D PlayMatch: takılma kaynak=Anthology — Canlı TV sayı=0 toplam=0.0 sn oynama=1 dk
+12-13 17:10:25.293 D PlayMatch: takılma-ayrıntı kaynak=Anthology — Canlı TV bitHızı=1.84 Mbps bantTahmini=93.01 Mbps tampon=14.3 sn
