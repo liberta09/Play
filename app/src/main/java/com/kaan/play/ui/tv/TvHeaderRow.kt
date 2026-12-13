@@ -2,6 +2,7 @@ package com.kaan.play.ui.tv
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
@@ -32,8 +33,9 @@ internal fun TvHeaderRow(
             val title = titleMeasurable.measure(Constraints.fixedWidth(maxWidth - actions.width))
             val height = maxOf(title.height, actions.height)
             layout(maxWidth, height) {
-                title.place(0, (height - title.height) / 2)
-                actions.place(maxWidth - actions.width, (height - actions.height) / 2)
+                // Row(CenterVertically) ile aynı yuvarlama: geniş ekranda eski düzenle piksel piksel aynı.
+                title.place(0, Alignment.CenterVertically.align(title.height, height))
+                actions.place(maxWidth - actions.width, Alignment.CenterVertically.align(actions.height, height))
             }
         } else {
             val title = titleMeasurable.measure(Constraints.fixedWidth(maxWidth))
