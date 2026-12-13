@@ -151,6 +151,16 @@ object TvScreenRules {
         return maxOf(3, (screenWidthDp / cell).toInt())
     }
 
+    /** Başlık sütununun yan yana düzende en az alacağı genişlik (başlık daha kısaysa kendi genişliği). */
+    const val HEADER_MIN_TITLE_DP = 140
+
+    /**
+     * Başlık satırı: düğmeler başlığın yanında kalırsa başlığa kalan genişlik, başlığın doğal genişliğinden
+     * (en çok [HEADER_MIN_TITLE_DP]) azsa düğmeler başlığın altındaki satıra iner. Birimler aynı olmalı (px).
+     */
+    fun headerStacked(availableWidth: Int, actionsWidth: Int, titleNaturalWidth: Int, minTitleWidth: Int): Boolean =
+        availableWidth - actionsWidth < minOf(titleNaturalWidth, minTitleWidth)
+
     fun showSourceRow(
         userCatalogsCount: Int,
         nuvioCount: Int,
@@ -378,25 +388,35 @@ fun TvScreen(
         modifier = Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Row(
+        TvHeaderRow(
             modifier = Modifier.fillMaxWidth().padding(top = 18.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
+            title = {
+                Column {
+                    Text(
+                        stringResource(R.string.tv_title),
+                        style = MaterialTheme.typography.headlineMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = pluralStringResource(R.plurals.tv_live_channels_count, visibleChannels.size, visibleChannels.size),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            },
         ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.tv_title), style = MaterialTheme.typography.headlineMedium)
-                Text(
-                    text = pluralStringResource(R.plurals.tv_live_channels_count, visibleChannels.size, visibleChannels.size),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
             FlowRow(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
-                if (loading && result != null) CircularProgressIndicator()
+                // Gösterge yuvası hep ayrılır: yükleme başlayıp bitince düğmeler kaymaz, düzen kararı değişmez.
+                Box(modifier = Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+                    if (loading && result != null) CircularProgressIndicator()
+                }
                 OutlinedButton(onClick = { showSortDialog = true }) {
                     Icon(PlayIcons.Sort, contentDescription = null)
                     Text(stringResource(R.string.tv_sort), modifier = Modifier.padding(start = 8.dp), maxLines = 1, softWrap = false)
