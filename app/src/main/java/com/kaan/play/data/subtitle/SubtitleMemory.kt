@@ -70,6 +70,11 @@ class SubtitleMemory(
         dao.sync(offsetKey(request), urlKey(subtitleUrl))?.let { SubtitleSync(it.offsetMs, it.rate) } ?: SubtitleSync.NONE
     }
 
+    /** Bu içerikte kaydırması kayıtlı altyazıların anahtarları ([subtitleKey] biçiminde; en yenisi önce). */
+    suspend fun syncedSubtitles(request: StreamRequest): List<String> = safe(emptyList()) {
+        dao.syncedSubtitles(offsetKey(request))
+    }
+
     /** Kaydırma 0 ve hız 1 ise satır silinir. */
     suspend fun saveSync(request: StreamRequest, subtitleUrl: String, sync: SubtitleSync) = safe(Unit) {
         val content = offsetKey(request)
@@ -100,6 +105,9 @@ class SubtitleMemory(
 
         /** Film `movie:603`, bölüm `tv:1396:1:3`. */
         fun offsetKey(request: StreamRequest): String = ContentIdentity.item(request)
+
+        /** Altyazı adresinin kayıttaki anahtarı. */
+        fun subtitleKey(url: String): String = urlKey(url)
 
         internal fun urlKey(url: String): String =
             MessageDigest.getInstance("SHA-256").digest(url.toByteArray()).joinToString("") { "%02x".format(it) }

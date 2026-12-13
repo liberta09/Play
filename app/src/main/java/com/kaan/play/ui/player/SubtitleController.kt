@@ -199,6 +199,9 @@ class SubtitleController(
     private var prefsJob: Job? = null
     private var searchGeneration = 0
 
+    /** Bu içerikte kaydırması kayıtlı altyazıların anahtarları (en yenisi önce); otomatik seçim bunları tercih eder. */
+    private var syncedKeys: List<String> = emptyList()
+
     /** Kullanıcı bu oturumda altyazıyı elle seçti/kapattı mı? (Otomatik seçim ve kaynak değişimi bunu bozmaz.) */
     val userSelected: Boolean get() = userChose
 
@@ -241,11 +244,13 @@ class SubtitleController(
         val target = request
         prefsJob = scope.launch {
             val remembered = memory.language(target)
+            val synced = memory.syncedSubtitles(target)
             SubtitleDiag.d("altyazı içerik=${SubtitleMemory.offsetKey(target)} hatırlanan dil=${remembered ?: "yok"}")
             val language = preferredLanguage()
             // Hafıza okuması iptali yutabilir: bu arada içerik değiştiyse eski içeriğin dili yeni içeriğe uygulanmaz.
             if (target !== request) return@launch
             rememberedExplicit = remembered != null && remembered != SubtitleSelection.REMEMBERED_OFF
+            syncedKeys = synced
             menuLanguages = listOf(language, "en").distinct()
             preferred = SubtitleSelection.preferredLanguages(remembered, language)
             ready = true
@@ -279,6 +284,7 @@ class SubtitleController(
         failedSources = emptyList()
         badUrls.clear()
         preferred = emptyList()
+        syncedKeys = emptyList()
         ready = false
         userChose = false
         autoRank = null
@@ -669,10 +675,15 @@ class SubtitleController(
     private fun autoSelect() {
         if (!ready || userChose || (autoSuppressed && !rememberedExplicit)) return
         val candidates = items.filter { it !is SubtitleItem.External || it.track.url !in badUrls }
-        val pick = SubtitleSelection.pickDefault(candidates, preferred) ?: return
+        val default = SubtitleSelection.pickDefault(candidates, preferred) ?: return
+        // "Devam et": aynı dilde bu içerikte kaydırması kayıtlı altyazı (kullanıcının seçip ayarladığı) varsa o seçilir; böylece
+        // kaydırma da kaldığı yerden gelir. Geç gelse de seçimi ona yükseltir, sonra hiçbir şey onu geçmez.
+        val synced = SubtitleSelection.pickSynced(candidates, default.language, syncedKeys, SubtitleMemory::subtitleKey)
+        val pick = synced ?: default
         // Sıra: önce dil, sonra (aynı dilde) kaynak türü; çevrimiçide SubDL, OpenSubtitles'tan önce. OpenSubtitles önce cevap verse de
         // sonradan gelen SubDL sonucu (aynı dilde) otomatik seçimi yükseltir.
-        val rank = (SubtitleSelection.rank(pick.language, preferred) ?: return) * RANK_STEP + sourceRank(pick)
+        val languageRank = SubtitleSelection.rank(pick.language, preferred) ?: return
+        val rank = if (synced != null) languageRank * RANK_STEP - 1 else languageRank * RANK_STEP + sourceRank(pick)
         val best = autoRank
         if (selected != null && best != null && rank >= best) return
         autoRank = rank
