@@ -223,6 +223,7 @@ class SubtitleController(
     fun start() {
         scope.launch {
             val remembered = memory.language(request)
+            SubtitleDiag.d("altyazı içerik=${SubtitleMemory.offsetKey(request)} hatırlanan dil=${remembered ?: "yok"}")
             rememberedExplicit = remembered != null && remembered != SubtitleSelection.REMEMBERED_OFF
             val language = preferredLanguage()
             menuLanguages = listOf(language, "en").distinct()
@@ -368,6 +369,7 @@ class SubtitleController(
     }
 
     private fun remember(language: String?) {
+        SubtitleDiag.d("altyazı dil kaydı içerik=${SubtitleMemory.languageKey(request)} dil=${language ?: "yok"}")
         persist.launch { memory.rememberLanguage(request, language) }
     }
 
@@ -690,6 +692,7 @@ class SubtitleController(
         saveOffsetJob?.cancel()
         saveOffsetJob = persist.launch {
             delay(SAVE_DEBOUNCE_MS)
+            SubtitleDiag.d("altyazı senkron kaydı içerik=${SubtitleMemory.offsetKey(request)} ofset=${value.offsetMs}")
             memory.saveSync(request, track.url, value)
         }
     }
