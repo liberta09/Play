@@ -1,0 +1,60 @@
+12-13 18:45:09.272  1598  2659 I ActivityManager: Force stopping com.kaan.play appid=10211 user=0: from pid 16283
+12-13 18:45:09.272  1598  2659 I ActivityManager: Killing 14457:com.kaan.play/u0a211 (adj 0): stop com.kaan.play
+12-13 18:45:09.273  1598  2659 W ActivityManager: Force removing ActivityRecord{3818d2d u0 com.kaan.play/.MainActivity t11}: app died, no saved state
+12-13 18:45:09.398  1598  1623 W ActivityManager: setHasOverlayUi called on unknown pid: 14457
+12-13 18:45:09.454  1598  2081 I ActivityManager: START u0 {flg=0x10000000 cmp=com.kaan.play/.MainActivity} from uid 2000
+12-13 18:45:09.685  1598  1615 I ActivityManager: Start proc 16307:com.kaan.play/u0a211 for activity com.kaan.play/.MainActivity
+12-13 18:45:09.824  1598  1612 I ActivityManager: Displayed com.kaan.play/.MainActivity: +302ms
+12-13 18:45:17.667 16402 16402 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-13 18:45:17.714 16402 16402 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-13 18:45:17.745 16402 16402 D AndroidRuntime: Shutting down VM
+12-13 18:45:17.809  1598  2658 I ActivityManager: START u0 {cmp=com.kaan.play/.ui.player.PlayerActivity (has extras)} from uid 10211
+12-13 18:45:17.868 16307 16307 I ExoPlayerImpl: Init f096de [AndroidXMedia3/1.11.1] [star2qltechn, SM-X710N, samsung, 28]
+12-13 18:45:21.703 16307 16307 D PlayMatch: kaynak başlatılıyor: 4KHDHub (drive.googlee.workers.dev) başlangıç=8.6 dk
+12-13 18:45:34.335 16307 16307 D PlayMatch: kaynak boyutu çok küçük (sahte kaynak): macdn.aoneroom.com (824720B)
+12-13 18:45:36.615 16307 16307 D PlayMatch: kaynak başlatılıyor: Reanime (fetch8.flixcloud.cc) başlangıç=8.6 dk
+12-13 18:45:40.439 16307 16307 I PlayMatch: ses parçaları: audio/mp4a-latm 2k dil=ja destek=evet seçili=hayır; audio/mp4a-latm 2k dil=en destek=evet seçili=evet
+12-13 18:45:40.471 16307 16307 I PlayMatch: Video çözücü: decoder=OMX.google.h264.decoder tür=yazılım süre=35ms
+12-13 18:45:40.477 16307 16307 I PlayMatch: Ses çözücü: decoder=OMX.google.aac.decoder süre=21ms
+12-13 18:45:41.167 16307 16307 D PlayMatch: ilk kare: Reanime (faz=Starting)
+12-13 18:45:41.176 16307 16307 D PlayMatch: süre kontrolü kaynak=Reanime (fetch8.flixcloud.cc) süre=23.6 dk beklenen=122 dk tür=Movie -> Mismatch
+12-13 18:45:41.181 16307 16307 D PlayMatch: kaynak başlatılıyor: 4KHDHub (drive.hubfilesserver2.workers.dev) başlangıç=8.6 dk
+12-13 18:45:56.202 16307 16307 D PlayMatch: kaynak başlatılıyor: 🌸 PersianStremio (cinamatic.top) başlangıç=8.6 dk
+12-13 18:45:57.472 16307 16307 D PlayMatch: kaynak yoklamada elendi (NotMedia): 🌸 PersianStremio (cinamatic.top)
+12-13 18:45:59.037 16307 16420 E ExoPlayerImplInternal: Playback error
+12-13 18:45:59.037 16307 16420 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Source error
+12-13 18:45:59.037 16307 16420 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleIoException(r8-map-id-55c4ad05e0caaa0d531f766fee892bbf3513d6544a66101e0622a6aee08011a3:17)
+12-13 18:45:59.037 16307 16420 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(r8-map-id-55c4ad05e0caaa0d531f766fee892bbf3513d6544a66101e0622a6aee08011a3:478)
+12-13 18:45:59.037 16307 16420 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+12-13 18:45:59.037 16307 16420 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:193)
+12-13 18:45:59.037 16307 16420 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:65)
+12-13 18:45:59.037 16307 16420 E ExoPlayerImplInternal:   Caused by: androidx.media3.datasource.HttpDataSource$InvalidResponseCodeException: Response code: 403
+12-13 18:45:59.037 16307 16420 E ExoPlayerImplInternal:       at ve5.open(r8-map-id-55c4ad05e0caaa0d531f766fee892bbf3513d6544a66101e0622a6aee08011a3:93)
+12-13 18:45:59.037 16307 16420 E ExoPlayerImplInternal:       at androidx.media3.datasource.ResolvingDataSource.open(r8-map-id-55c4ad05e0caaa0d531f766fee892bbf3513d6544a66101e0622a6aee08011a3:12)
+12-13 18:45:59.037 16307 16420 E ExoPlayerImplInternal:       at androidx.media3.datasource.StatsDataSource.open(r8-map-id-55c4ad05e0caaa0d531f766fee892bbf3513d6544a66101e0622a6aee08011a3:11)
+12-13 18:45:59.037 16307 16420 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.source.ProgressiveMediaPeriod$ExtractingLoadable.load(r8-map-id-55c4ad05e0caaa0d531f766fee892bbf3513d6544a66101e0622a6aee08011a3:28)
+12-13 18:45:59.037 16307 16420 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.upstream.Loader$LoadTask.run(r8-map-id-55c4ad05e0caaa0d531f766fee892bbf3513d6544a66101e0622a6aee08011a3:35)
+12-13 18:45:59.037 16307 16420 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-13 18:45:59.037 16307 16420 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-13 18:45:59.037 16307 16420 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:764)
+12-13 18:45:59.060 16307 16307 W PlayMatch: Ağ veya HLS canlı pencere hatası yakalandı (ERROR_CODE_IO_BAD_HTTP_STATUS): akış tazeleniyor pos=515030 deneme=1
+12-13 18:46:00.974 16307 16307 D PlayMatch: kaynak başlatılıyor: 🌸 PersianStremio (nairobi.saymyname.website) başlangıç=8.6 dk
+12-13 18:46:01.752 16307 16307 D PlayMatch: kaynak yoklama uyarısı (Http), oynatıcıya devrediliyor: 🌸 PersianStremio
+12-13 18:46:11.756 16307 16307 D PlayMatch: kaynak başlatılıyor: 🏰 Castle (img1.fcxmb.com) başlangıç=8.6 dk
+12-13 18:46:12.736 16307 16307 I PlayMatch: ses parçaları: audio/mp4a-latm 2k dil=und destek=evet seçili=evet
+12-13 18:46:12.761 16307 16307 I PlayMatch: Video çözücü: decoder=OMX.google.h264.decoder tür=yazılım süre=25ms
+12-13 18:46:12.771 16307 16307 I PlayMatch: Ses çözücü: decoder=OMX.google.aac.decoder süre=6ms
+12-13 18:46:12.942 16307 16307 D PlayMatch: ilk kare: 🏰 Castle (faz=Starting)
+12-13 18:46:13.013 16307 16307 D PlayMatch: süre kontrolü kaynak=🏰 Castle (img1.fcxmb.com) süre=121.8 dk beklenen=122 dk tür=Movie -> Ok
+12-13 18:46:33.610 16807 16807 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-13 18:46:33.674 16807 16807 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-13 18:46:33.699 16807 16807 D AndroidRuntime: Shutting down VM
+12-13 18:46:33.890 16307 16307 D PlayMatch: takılma kaynak=🏰 Castle sayı=0 toplam=0.0 sn oynama=0 dk
+12-13 18:46:33.890 16307 16307 D PlayMatch: takılma-ayrıntı kaynak=🏰 Castle bitHızı=bilinmiyor bantTahmini=101.24 Mbps tampon=37.2 sn
+12-13 18:46:43.528 16832 16832 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-13 18:46:43.574 16832 16832 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-13 18:46:43.597 16832 16832 D AndroidRuntime: Shutting down VM
+12-13 18:46:43.965  1598  3257 I ActivityManager: START u0 {cmp=com.kaan.play/.ui.player.PlayerActivity (has extras)} from uid 10211
+12-13 18:46:43.984 16307 16307 I ExoPlayerImpl: Init 8125404 [AndroidXMedia3/1.11.1] [star2qltechn, SM-X710N, samsung, 28]
+12-13 18:46:47.616 16307 16307 D PlayMatch: kaynak başlatılıyor: 4KHDHub (161cc26b6ea08e39f2714552ce321481.r2.cloudflarestorage.com) başlangıç=38.4 dk
+12-13 18:46:48.550 16307 16307 I PlayMatch: ses parçaları: audio/eac3 6k dil=hi destek=evet seçili=hayır; audio/eac3 6k dil=ta destek=evet seçili=hayır; audio/eac3 6k dil=te destek=evet seçili=hayır; audio/eac3 8k dil=en destek=evet seçili=evet

@@ -93,7 +93,68 @@ Notlar:
 - "Devam et'ten kaldır" ve "İzlendi olarak işaretle" cihazda denenmedi (kayıtlı konumlar bozulmasın diye). İkisi de aynı Room akışına yazıyor; detay bu akışı izliyor (3b'deki yenilenme aynı yol).
 - Uygulama dili test sonunda yeniden "Sistem"e, yazı ölçeği 1.0'a, ekran boyutu/yoğunluk varsayılana alındı.
 
-### Gözlem (kapsam dışı, değişiklik yapılmadı)
+### Gözlem (sonradan kapatıldı)
 
-- Oynatıcıdan Geri ile Detay'a dönünce ilk D-pad tuşu odağı sol üstteki Geri düğmesine veriyor. Oradan Aşağı tuşu listeye inmiyor. Detay ilk açıldığında Aşağı ile listede sorunsuz geziliyor (3h). Bu değişiklik odak koduna dokunmadı; önceden var olduğu düşünülüyor, ayrıca bakılmalı.
-- Oynatıcıda kontroller açıkken D-pad Aşağı, Kaynak panelini açıyor (mevcut kısayol).
+- Oynatıcıdan Geri ile Detay'a dönünce ilk D-pad tuşu odağı sol üstteki Geri düğmesine veriyordu. Aşağıdaki "Oynatıcıdan dönüşte odak" bölümünde kök neden, 1.4.0 karşılaştırması ve düzeltme var.
+- Oynatıcıda kontroller açıkken D-pad Aşağı, Kaynak panelini açıyor (mevcut kısayol; kontroller yalnızca 3 sn kadar açık kalır, Bölümler düğmesine D-pad ile gitmek için önce duraklatmak gerekir).
+
+## Oynatıcıdan dönüşte odak (1.4.1; dal `ozellik/1.4.1`)
+
+Kural `ui/detail/DetailReturnFocusRules.kt` (birim testli: `DetailReturnFocusRulesTest`, 8 test). Bağlantı `DetailScreen.kt` `ReturnFocusEffect` + her bölüm satırında bölüm numarasına bağlı kalıcı `FocusRequester`. Kural CLAUDE.md "1.4.1 düzeltmeleri" bölümünde.
+
+**Kök neden:** oynatıcı ayrı bir etkinlik; Detay'ın etkinliği durup yeniden öne gelince Compose odağı boşta kalıyor, ilk D-pad tuşu varsayılan arama ile ilk odaklanabilir öğeyi (sol üstteki Geri düğmesi) seçiyordu. Odaklı öğeyi geri yükleyen bir şey yoktu.
+
+### 1a — 1.4.0'da var mıydı? EVET
+
+GitHub v1.4.0 release APK'sı (`Play-1.4.0.apk`, SHA-256 `206f94a13f494be11260df62d50fc5ae89e93901067cc5dba8d89c6bfed10313`, SHA dosyasıyla eşleşti) asıl LDPlayer'a `adb install -r -d` ile kuruldu (versionCode 52, veri korundu). Criminal Minds detayında 3. bölüm oynatıldı → Geri → D-pad Aşağı: odak sol üstteki Geri düğmesine gitti; ikinci Aşağı'da yine orada, Sağ'da değişmedi. Bölüm listesine inilemedi. Sonra Play-1.4.1 geri kuruldu.
+
+| Kare | Dosya |
+|---|---|
+| Oynatıcı (S1 B3) | `odak-140-1-oynatici.png` |
+| Geri sonrası | `odak-140-2-geri-sonrasi.png` |
+| Aşağı #1: odak Geri düğmesinde | `odak-140-3-asagi-1.png` |
+| Aşağı #2: hâlâ Geri düğmesinde | `odak-140-4-asagi-2.png` |
+| Sağ: değişmedi | `odak-140-5-sag.png` |
+
+### 1b — Düzeltme sonrası (Play-1.4.1.apk, release)
+
+| Durum | Sonuç | Kanıt |
+|---|---|---|
+| Dizi (TMDB), Criminal Minds: B2 oynat → Geri | GEÇTİ: odak B2 satırında (halka görünür) | `odak-141-1-oynatmadan-once.png`, `odak-141-2-geri-sonrasi.png` |
+| Aşağı | GEÇTİ: B3'e iniyor | `odak-141-3-asagi.png` |
+| Sağ | GEÇTİ: B3'ün indir düğmesine geçiyor | `odak-141-4-sag-indir.png` |
+| Sol, Yukarı | GEÇTİ: B3 kartına dönüyor, Yukarı B2 | `odak-141-5-sol-yukari.png` |
+| Film, Joker: Oynat → Geri | GEÇTİ: odak Oynat düğmesinde; ilerleme çubuğu "%7 · 114 dk kaldı" yenilenmiş | `odak-141-6-film-once.png`, `odak-141-7-film-geri-sonrasi.png` |
+| Film: Sağ | GEÇTİ: indir düğmesine geçiyor | `odak-141-8-film-sag-indir.png` |
+| Eklenti (CloudStream) dizisi, WebDramaTurkey / Shining Inheritance: B1 oynat → Geri | GEÇTİ: odak B1 satırında, çubuk "%4" | `cs-ilerleme-1-geri-sonrasi-odak-tr.png` |
+| İlk açılış odağı (Detay ilk açılış) | DEĞİŞMEDİ: önceki turdaki davranış (Oynat / sezon seçici), `rememberInitialFocus` dokunulmadı | `odak-141-1-oynatmadan-once.png` |
+| Satırlar yeniden çizilince (ilerleme güncellenince) odak | GEÇTİ: dönüşte yüzde güncellenirken odak satırda kaldı | `odak-141-2-geri-sonrasi.png`, `cs-ilerleme-4-liste-yarim-ve-izlenmedi-tr.png` |
+
+Film detayı (CloudStream eklentisi, WebDramaTurkey > "Hope"): Oynat ile oynatıcı açıldı (kaynak çalıştı), Geri sonrası odak Oynat düğmesinde, Sağ ile ⋯ düğmesine geçti (`odak-141-9-cs-film-*.png`). Deneme için Manitux deposu iki kez eklenip iki kez kaldırıldı.
+
+## Eklenti dizisinde izleme ilerlemesi (CloudStream, cihazda)
+
+Cihazda CloudStream deposu yoktu. Ayarlar > Eklentiler > Depo Kataloğu'ndan "Manitux Cloudstream Plugins" (Türkçe, CloudStream, 9 eklenti) eklendi. Denenen sağlayıcılar: Dizilla ve DiziYou katalog verdi ama kaynak bulunamadı/açılamadı (site tarafı); SelcukFlix katalog vermedi; **WebDramaTurkey** çalıştı (Shining Inheritance, Türkçe altyazılı).
+
+| # | Test | Sonuç | Kanıt |
+|---|---|---|---|
+| 1 | Bölümü oynat (S1 B1, ~2,5 dk) | GEÇTİ | `cs-ilerleme-0-oynatma-tr.png` |
+| 2 | Geri → aynı ekranda yarım bölüm | GEÇTİ: B1 "%4" + çubuk, odak B1'de | `cs-ilerleme-1-geri-sonrasi-odak-tr.png` |
+| 3 | Aynı ekranda İzlenmedi | GEÇTİ: B2/B3 boş çubuk "İzlenmedi" | `cs-ilerleme-2-liste-tr.png` |
+| 4 | B3'ü oynat → Bölümler paneli | GEÇTİ: B1 "%4" + ince çubuk, B3 "Şimdi oynuyor" | `cs-ilerleme-3-bolumler-paneli-tr.png` |
+| 5 | Geri sonrası tek ekran: yarım + yarım + İzlenmedi | GEÇTİ: B1 "%4", B2 "İzlenmedi", B3 "%6" (odak B3'te) | `cs-ilerleme-4-liste-yarim-ve-izlenmedi-tr.png` |
+
+**Cihaz eski hâline getirildi:** sağlayıcı seçimi "Tüm sağlayıcılar"a döndürüldü; Shining Inheritance "Devam et"ten kaldırıldı (Devam et yine 6 kart, test öncesiyle aynı); Manitux CloudStream deposu kaldırıldı ("Yüklü eklentiler" 120 → 111, depo listesi test öncesindeki 8 Nuvio deposu). Criminal Minds ve Joker'in kayıtlı konumları regresyon/odak denemeleriyle birkaç saniye ilerledi (kaçınılmaz).
+
+## Doğrulama özeti (bu iş)
+
+| # | Test | Sonuç | Kanıt |
+|---|---|---|---|
+| 1 | `./gradlew testDebugUnitTest` | GEÇTİ: 1704 test (227 sınıf), 0 hata, 0 başarısız, 2 atlanan | `app/build/test-results/testDebugUnitTest` |
+| 2 | İmzalı R8 release APK + `adb install -r` | GEÇTİ: `Play-1.4.1.apk`, 68 082 348 bayt, SHA-256 `3b72e029fd2710500bd8ea428c1d79be5df2b2eed049ebdbdc4bc4dab290d40d`; "Success", versionCode 53, `pkgFlags`'ta DEBUGGABLE yok | `odak-kurulum.txt` |
+| 3 | İŞ 1 (odak) ve İŞ 2 (eklenti ilerlemesi) | GEÇTİ (yukarıdaki tablolar) | `odak-*`, `cs-ilerleme-*` |
+| 4a | Regresyon: Joker ("Devam et", 60+ sn + Geri) | GEÇTİ: kaydedilen konumdan sürdü, Türkçe altyazı | `odak-r-joker-60s.png` |
+| 4b | Regresyon: Örümcek-Adam ("Devam et", 60+ sn + Geri) | GEÇTİ: Geri ile ana sayfaya döndü; ekran görüntüsü siyah olabilir (4K HEVC donanım çözücüsünü LDPlayer `screencap` yakalamıyor, önceki turlarla aynı) | `odak-r-orumcek-60s.png` |
+| 4c | Regresyon: Criminal Minds ("Devam et", 60+ sn + Geri) | GEÇTİ: kaldığı yerden sürdü, Türkçe altyazı | `odak-r-cm-60s.png` |
+| 4d | Regresyon: BBC News HD (Canlı TV, 60+ sn + Geri) | GEÇTİ: canlı yayın akıyor, Geri ile kanal listesine döndü | `odak-r-bbc-60s.png`, `odak-r-bbc-geri.png` |
+| 4e | logcat: FATAL / VerifyError / ANR | GEÇTİ: 0 / 0 / 0 (regresyon turu boyunca; `adb logcat -c` sonrası ham kayıttan sayıldı) | `odak-regresyon-logcat.txt` (süzülmüş, adres yok) |
