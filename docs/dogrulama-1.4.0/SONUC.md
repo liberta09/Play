@@ -235,3 +235,33 @@ Aynı kaynağın yeniden denemesi 10 sn'de ilk kare vermedi, otomatik akış Mov
 - `com/lagradost/cloudstream3/network/CloudflareKiller.kt:66` — `request.url` tam adres.
 - `data/cloudstream/extractors/JapierdoleExtractor.kt:46` — `embedUrl` tam adres.
 - `data/diag/PlayDiagRunner.kt:156,160` — depo adresi (teşhis aracı).
+
+## Altyazı otomatik senkronu (1.4.0, 5. adım; 2026-12-12/13)
+Kullanıcı kararı 2026-12-12: otomatik altyazı senkronu yapılır, yalnızca kullanıcı "Otomatik eşitle"ye basınca. Kurallar CLAUDE.md Faz 4 / A "Otomatik eşitleme". Cihaz: LDPlayer (Android 9), imzalı R8 release APK.
+
+**APK:** `Play-1.4.0.apk` 68.068.076 bayt, SHA-256 `786bcb84efdb1f4463fe56b12920549340ab9d87436241b5b49da0fd03f15585`. Özellik öncesi (597bc31) 68.053.012 bayt → **+15.064 bayt**. `adb install -r` → Success; cihazdaki `base.apk` özeti aynı; versionName 1.4.0, versionCode 52, DEBUGGABLE yok (`senkron-00_kurulum_paket.txt`). DB `user_version` 9, `subtitle_offset.rate REAL DEFAULT 1.0`, mevcut 37 izleme kaydı korundu.
+
+| # | Test | Sonuç | Kanıt |
+|---|------|-------|-------|
+| 1 | `./gradlew testDebugUnitTest` | Geçti: 1661 test, 0 hata, 2 atlanan (SubtitleAutoSyncTest 17, SubtitleAutoSyncControllerTest 8, v9 göç testi) | `senkron-10_birim_testleri.txt` |
+| 2 | Release APK + `install -r` | Geçti | yukarıda, `senkron-00_kurulum_paket.txt` |
+| 3a | Joker, harici TR "iT WEB", elle +4,0 → Otomatik eşitle | Uygulandı: **ofset +0,79 sn, hız 1** (skor 0,253, z 5,1, oran 1,88; 2 dk). ±0,3 hedefinin dışında, bkz. not 1 | `senkron-04…06`, `senkron-04_09_joker_itweb_log.txt` |
+| 3b | Aynısı elle −6,0 | 1. deneme en iyi kayma yine **+0,77 sn**, ama oran 1,23 < 1,4 → **uygulanmadı** (−6,0 kaldı); 2. deneme zayıf pencere (skor 0,138) → uygulanmadı | `senkron-08…09b`, aynı log |
+| 3c | Joker, TR "MEGOGO WEB" (önceki APK), elle +4,0 | Uygulandı: **ofset +2,04 sn, hız 25/24** (skor 0,475, z 5,2, oran 1,90). Doğru: bkz. not 2 | `senkron-03_*` |
+| 3d | Gömülü altyazı referansı | Joker'de 1, CM'de 2 gömülü parça var; log "ekranda gösterilmeden okunamadığı için kullanılmadı", referans = konuşma | loglar |
+| 4a | "Geri al" | Geçti: +0,79 → +4,0 (log "geri alındı ofset=4000"; MEGOGO'da da 4000'e döndü) | `senkron-07_joker_geri_al_arti4.png` |
+| 4b | Kapatıp açınca kalıcı | Geçti: CM'de uygulanan −1,9 sn yeniden açılışta panelde −1,9, DB `-1850 / 1.0` | `senkron-12_*` |
+| 5 | Criminal Minds S1 B16, TR (AltyazıDB 1), elle +4,0 | Uygulandı, **erken bitti (50 sn)**: **ofset −1,85 sn, hız 1** (skor 0,448, z 5,5, oran 1,76) | `senkron-11_*` |
+| 6 | Güvensiz: −50 sn, eşitleme 12 sn sonra İptal | Geçti: −50,0 sn ve hız 1 kaldı, log "iptal edildi" | `senkron-13…15`, `senkron-13_15_guvensiz_iptal_log.txt` |
+| 7 | İŞ 1 / İŞ 2 | Geçti (aşağıda) | `senkron-is1_*`, `senkron-is2_adres_sizintisi_grep.txt` |
+| 8 | Regresyon, "Devam et"ten, 60 sn + Geri: Örümcek-Adam, Joker, Joker + gece modu, BBC News HD, Criminal Minds | Geçti: hepsi oynadı; gece modunda ses çalıştı, AudioSink/ExoPlayer hatası yok; **FATAL 0, VerifyError 0, ANR 0** | `senkron-16…22` |
+
+**Not 1 (Joker iT WEB, ≈0 beklentisi):** iki bağımsız 2 dk'lık pencere aynı kaymayı buldu (+0,79 / +0,77 sn, 0,02 sn fark). Bu yüzden bu altyazının Castle kaynağına göre gerçek eşlemesi büyük olasılıkla ≈+0,8 sn, 0 değil. Emülatörde sesle elle doğrulanamadı; ±0,3 sn ölçütü bu yüzden "karşılanmadı" yazıldı. Hatalı kayma uygulanmadı: güven eşiği tutmayan deneme hiçbir şeyi değiştirmedi.
+**Not 2 (MEGOGO = 25 kare/sn altyazı):** seçilen altyazının (1206 satır) son satırı 1:50:54; ×25/24 = 1:55:28, bu da diğer Türkçe altyazının son satırıyla (1:55:10) uyuşuyor. Yani hız düzeltmesi gerçek veride doğru seçildi. (Yalnızca zaman damgaları okundu, metin okunmadı.) Bu durum `SubtitleAutoSyncTest` "filmin başlarında 25 - 24 oranı…" testi olarak eklendi; log artık 1 hızının en iyisini de yazar (`hız1_ofset`, `hız1_skor`).
+
+**Referans 1 (gömülü metin altyazı) kullanılmadı:** Media3 gömülü satırları yalnızca `PlayerView`'in kendi `onCues`'ı ile ekrana çizerken verir; gizli okumak için ikinci bir metin çıkışı gerekir, bu da oynatıcıya ek mantık demek. `cueReference` hesabı hazır ve testli; bağlantı sonraya bırakıldı.
+
+**İŞ 1:** Örümcek-Adam'ın film başına öğrenilmiş kaynağı (`source_memory`, `Movie:969681`) **Dragon** idi, Movix VF değil. Yalnızca bu kayıt silindi, diğer 13 DataStore girdisi bayt bayt aynı. Önce: DesiFlix → Reanime → Dragon. Sonra: DesiFlix → Reanime → MoviesDrive; ilk denenen Movix VF değil. Movix VF yalnızca genel `source_health_state`'te (film başına değil), dokunulmadı.
+**İŞ 2:** commit 212a357, 6 satır (5 dosya) yalnızca ana makine yazar; satırların başka anlamı değişmedi.
+**Konumlar:** testlerden sonra Joker 186217, Örümcek-Adam 2030831, CM S1 B16 240049 ms'ye geri yüklendi; test ofsetleri silindi, gece modu kapalı (`senkron-23_*`).
+**Arayüz düzeltmesi (cihazda görüldü):** dinleme başlayınca odak −0,5'e kaçıyordu; artık durum değişince bölüm düğmesine (İptal / Geri al / Otomatik eşitle) gider.

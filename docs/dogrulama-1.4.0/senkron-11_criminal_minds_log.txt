@@ -1,0 +1,2 @@
+12-13 09:11:41.442  3884  3884 I PlayMatch: altyazı otomatik eşitleme başladı satır=844 referans=konuşma (videoda 2 gömülü altyazı parçası var; ekranda gösterilmeden okunamadığı için kullanılmadı)
+12-13 09:12:32.032  3884  3884 I PlayMatch: altyazı otomatik eşitleme sonucu: karar=Apply ofset=-1850 hız=1.00000 skor=0.448 z=5.5 oran=1.76 dilim=505 satır=17 önceki=4000

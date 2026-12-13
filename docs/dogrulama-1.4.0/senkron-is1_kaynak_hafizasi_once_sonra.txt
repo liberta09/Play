@@ -1,0 +1,14 @@
+# İŞ 1 — Örümcek-Adam (TMDB 969681) film başına kaynak tercihi
+Kayıt yeri: DataStore settings.preferences_pb, anahtar source_memory (SourceMemory; yalnızca elle kaynak seçiminde yazılır).
+
+## Önce (source_memory girdileri)
+Movie:1022789 {addonName: Imu}
+Movie:1368337 {addonName: UHDMovies}
+Movie:969681 {addonName: Dragon}   <- Örümcek-Adam
+
+## Sonra
+Movie:1022789 {addonName: Imu}
+Movie:1368337 {addonName: UHDMovies}
+
+Diğer 13 DataStore girdisi bayt bayt aynı (pbedit doğrulaması: girdi 14, değişmeyen 13).
+Not: Movix VF film başına kayıtta hiç yoktu (otomatik geçiş SourceMemory'ye yazmaz). Genel güvenilirlik sayacı (source_health_state, 'name:movix vf|free.finepulfe.xyz' successCount=12) film başına değil, genel; talimat gereği dokunulmadı.

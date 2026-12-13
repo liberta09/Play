@@ -1,7 +1,7 @@
 # Play — Yol haritası ve çalışma sistemi
 
 > Bu dosya Play'in **uzun vadeli planının tek doğru kaynağıdır.** Her görev (Claude, Antigravity, masaüstü Claude) başlamadan önce bunu okur. Bir karar değişirse aynı işte bu dosya güncellenir.
-> Son güncelleme: 2026-12-12. Durum: **1.4.0 (dal `ozellik/1.4.0`, 1.3.4 üstünde; sahte bitiş, Resim içinde resim, Play Özeti) yapıldı, yayın onayı bekliyor.** Kod yazılmadan önce ilgili aşamanın şartnamesi yazılır ve kullanıcı onaylar.
+> Son güncelleme: 2026-12-13. Durum: **1.4.0 (dal `ozellik/1.4.0`, 1.3.4 üstünde; sahte bitiş, Resim içinde resim, Play Özeti, altyazı otomatik senkronu) yapıldı, yayın onayı bekliyor.** Kod yazılmadan önce ilgili aşamanın şartnamesi yazılır ve kullanıcı onaylar.
 
 ## 1. Hedef
 - Play'in pürüzsüz, kusursuza yakın çalışması. Hiçbir uygulama tamamen hatasız olmaz (eklentiler üçüncü taraf sitelere bağlı); hedef **hatalar kullanıcıya ulaşmadan yakalansın, ulaşırsa hemen görülüp çabuk düzeltilsin.**
@@ -89,3 +89,4 @@ Değişmez kurallar: main'e birleştirme ve release yalnızca kullanıcı onayı
 - 2026-12-12: Kullanıcı kararı 2026-12-12 (1.4.0 3. adım, dal `ozellik/1.4.0`, yayınlanmadı): **Play Özeti** (yıllık izleme özeti; yalnızca yerel `watch_history`, profil ekranından tek satır, paylaşılabilir 1080×1920 kart, profil adı yok) kural 5 istisnası olarak eklendi. Kurallar CLAUDE.md "Play Özeti"; kanıt `docs/dogrulama-1.4.0/SONUC.md` "Play Özeti".
 - 2026-12-12: İndirileni dışarı aktarma 1.4.0'dan çıkarıldı (Kullanıcı kararı 2026-12-12: indirilenler yalnızca Play içinde çevrimdışı izlenir).
 - 2026-12-12: 1.4.0 düzeltmeleri (dal `ozellik/1.4.0`): Play Özeti satırı açılıştaki profil kapısında gizlendi, yalnızca uygulama içi profil ekranında ve profil adıyla görünür; "oynatirken kurtarma karari" günlüğü tam akış adresi yerine karar türü + eklenti + ana makine yazar. Kanıt `docs/dogrulama-1.4.0/SONUC.md` "Düzeltmeler".
+- 2026-12-13: Kullanıcı kararı 2026-12-12 (1.4.0 5. adım, dal `ozellik/1.4.0`, yayınlanmadı): **altyazı otomatik senkronu** yapılır (önceki "yapılmaz, ertelendi" kararı değişti); yalnızca kullanıcı Altyazı > Senkron > "Otomatik eşitle"ye basınca, yalnızca harici altyazıda; konuşma etkinliğiyle kayma (±60 sn) + kare hızı oranı, güvenilmezse hiçbir şey değişmez; `subtitle_offset.rate` (DB v9). Kural 5 istisnası. Aynı adımda: Örümcek-Adam'ın öğrenilmiş kaynak kaydı temizlendi, kalan 6 log satırı yalnızca ana makine yazar. Kurallar CLAUDE.md Faz 4 / A "Otomatik eşitleme"; kanıt `docs/dogrulama-1.4.0/SONUC.md` "Altyazı otomatik senkronu".

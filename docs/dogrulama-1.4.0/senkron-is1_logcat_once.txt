@@ -1,0 +1,11 @@
+12-12 23:42:31.733 D/PlayMatch(15784): kaynak başlatılıyor: DesiFlix (fyvio.songoku.qzz.io) başlangıç=33.7 dk
+12-12 23:42:43.577 D/PlayMatch(15784): kaynak boyutu çok küçük (sahte kaynak): macdn.aoneroom.com (824720B)
+12-12 23:42:46.741 D/PlayMatch(15784): kaynak başlatılıyor: Reanime (fetch8.flixcloud.cc) başlangıç=33.7 dk
+12-12 23:42:47.252 D/PlayMatch(15784): kaynak yoklama uyarısı (Http), oynatıcıya devrediliyor: Reanime
+12-12 23:42:59.184 W/PlayMatch(15784): Ağ veya HLS canlı pencere hatası yakalandı (ERROR_CODE_IO_BAD_HTTP_STATUS): akış tazeleniyor pos=2024837 deneme=1
+12-12 23:43:00.759 D/PlayMatch(15784): kaynak başlatılıyor: Dragon (s37.cdnimg4410.shop) başlangıç=33.7 dk
+12-12 23:43:01.198 I/PlayMatch(15784): ses parçaları: audio/mp4a-latm 2k dil=tr destek=evet seçili=evet; audio/mp4a-latm 2k dil=en destek=evet seçili=hayır
+12-12 23:43:01.632 I/PlayMatch(15784): Ses çözücü: decoder=OMX.google.aac.decoder süre=6ms
+12-12 23:43:01.710 I/PlayMatch(15784): Video çözücü: decoder=OMX.google.h264.decoder tür=yazılım süre=14ms
+12-12 23:43:02.159 D/PlayMatch(15784): ilk kare: Dragon (faz=Starting)
+12-12 23:43:02.193 D/PlayMatch(15784): süre kontrolü kaynak=Dragon (s37.cdnimg4410.shop) süre=145.0 dk beklenen=145 dk tür=Movie -> Ok

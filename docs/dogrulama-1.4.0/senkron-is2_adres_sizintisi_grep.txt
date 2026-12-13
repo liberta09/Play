@@ -1,0 +1,22 @@
+İŞ 2 — commit 212a357: değişen log satırları (yalnızca ana makine yazılır)
+212a357 fix(log): kalan adres sızıntıları tam adres yerine yalnızca ana makine yazar
+
+ app/src/main/java/com/kaan/play/data/cloudstream/CsStreamProvider.kt  | 2 +-
+ .../com/kaan/play/data/cloudstream/cloudflare/CloudflareSolver.kt     | 2 +-
+ .../com/kaan/play/data/cloudstream/extractors/JapierdoleExtractor.kt  | 2 +-
+ app/src/main/java/com/kaan/play/data/diag/PlayDiagRunner.kt           | 4 ++--
+ .../main/java/com/lagradost/cloudstream3/network/CloudflareKiller.kt  | 2 +-
+ 5 files changed, 6 insertions(+), 6 deletions(-)
+
+-                        Log.w(TAG, "${plugin.name}: canlı kanal için akış bulunamadı (${request.dataUrl})")
++                        Log.w(TAG, "${plugin.name}: canlı kanal için akış bulunamadı (${com.kaan.play.data.stream.StreamLog.hostOf(request.dataUrl.orEmpty())})")
+-                Log.d(TAG, "[Cloudflare] onPageFinished: host=$host title='$currentTitle' url=$finishedUrl")
++                Log.d(TAG, "[Cloudflare] onPageFinished: host=$host title='$currentTitle' url=${com.kaan.play.data.stream.StreamLog.hostOf(finishedUrl.orEmpty())}")
+-                Log.w(TAG, "Japierdole: challenge response (cr) bulunamadı: $embedUrl")
++                Log.w(TAG, "Japierdole: challenge response (cr) bulunamadı: ${com.kaan.play.data.stream.StreamLog.hostOf(embedUrl)}")
+-                    Log.i(TAG, "Depo kuruluyor: $repoUrl")
++                    Log.i(TAG, "Depo kuruluyor: ${com.kaan.play.data.stream.StreamLog.hostOf(repoUrl)}")
+-                Log.w(TAG, "Depo kurulumu atlandı: $repoUrl (${e.message})")
++                Log.w(TAG, "Depo kurulumu atlandı: ${com.kaan.play.data.stream.StreamLog.hostOf(repoUrl)} (${e.message})")
+-        Log.d(TAG, "Cloudflare engeli algılandı: ${request.url}")
++        Log.d(TAG, "Cloudflare engeli algılandı: $host")

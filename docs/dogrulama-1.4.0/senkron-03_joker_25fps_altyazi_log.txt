@@ -1,0 +1,3 @@
+12-13 00:04:03.131 17415 17415 I PlayMatch: altyazı otomatik eşitleme başladı satır=1206 referans=konuşma (videoda 1 gömülü altyazı parçası var; ekranda gösterilmeden okunamadığı için kullanılmadı)
+12-13 00:05:23.851 17415 17415 I PlayMatch: altyazı otomatik eşitleme sonucu: karar=Apply ofset=2040 hız=1.04167 skor=0.475 z=5.2 oran=1.90 dilim=806 satır=15 önceki=4000
+12-13 00:09:10.976 17415 17415 I PlayMatch: altyazı otomatik eşitleme geri alındı ofset=4000
