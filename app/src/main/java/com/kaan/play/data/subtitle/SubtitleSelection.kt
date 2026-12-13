@@ -153,6 +153,21 @@ object SubtitleSelection {
         language?.let { preferred.indexOf(it).takeIf { i -> i >= 0 } }
 
     /**
+     * [language] dilindeki harici altyazılardan bu içerikte kaydırması kayıtlı olanı (kullanıcının daha önce seçip ayarladığı)
+     * döner; [syncedKeys] en yenisi önce, [keyOf] adresin kayıt anahtarı. Yoksa null (varsayılan sıra geçerli).
+     */
+    fun pickSynced(items: List<SubtitleItem>, language: String?, syncedKeys: List<String>, keyOf: (String) -> String): SubtitleItem.External? {
+        if (language == null || syncedKeys.isEmpty()) return null
+        return items.asSequence()
+            .filterIsInstance<SubtitleItem.External>()
+            .filter { it.language == language }
+            .map { it to syncedKeys.indexOf(keyOf(it.track.url)) }
+            .filter { it.second >= 0 }
+            .minByOrNull { it.second }
+            ?.first
+    }
+
+    /**
      * Varsayılan seçim: tercih sırasındaki en iyi dilin ilk seçeneği; hiçbiri yoksa null (altyazı kapalı kalır).
      * Aynı dilde videonun içindeki parça, akışın ve addon'ların önüne geçer (sıra [items] sırasıdır).
      */

@@ -1,6 +1,7 @@
 package com.kaan.play.data.plugin
 
 import android.util.Log
+import com.kaan.play.BuildConfig
 import com.kaan.play.data.match.ContentKind
 import com.kaan.play.data.match.PluginCallRules
 import com.kaan.play.data.model.MediaType
@@ -153,7 +154,8 @@ class PluginStreamProvider(
                 }
             }
             Log.d(TAG, "${plugin.name}: eklenti ${outcome.streams.size} akış döndürdü, listeye ${resolvedStreams.size} girdi")
-            resolvedStreams.take(3).forEach { Log.d(TAG, "${plugin.name}: akış ${StreamLog.fingerprint(it.url)}") }
+            // Parmak izi (host + yol biçimi + sorgu özetleri) yalnızca debug'da: yayında akış adresinin hiçbir parçası yazılmaz.
+            if (BuildConfig.DEBUG) resolvedStreams.take(3).forEach { Log.d(TAG, "${plugin.name}: akış ${StreamLog.fingerprint(it.url)}") }
             if (resolvedStreams.isNotEmpty()) cache.put(key, resolvedStreams)
             return found(source, resolvedStreams)
         }

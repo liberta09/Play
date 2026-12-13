@@ -1,5 +1,27 @@
 # Changelog / Değişiklik günlüğü
 
+## [1.4.1] — 2026-12-13
+
+### Türkçe
+- Yeni: bölüm ve filmlerde izleme ilerlemesi. Dizi detayında her bölümde, film detayında Oynat'ın altında ve oynatıcıdaki Bölümler panelinde "Tamamlandı" / "%45" / "İzlenmedi" durumu ve ilerleme çubuğu görünür.
+- Düzeltme: oynatıcı açıkken içerik ya da Canlı TV kanalı değişince altyazı eski içeriğe ait kalıyordu; artık yeni içeriğe geçer.
+- Düzeltme: TMDB kimliği olmayan içerikler altyazı ayarlarını birbirleriyle paylaşıyordu; artık her içeriğin kendi ayarı var.
+- Düzeltme: "Devam et" seçtiğin altyazıyı ve senkron ayarını geri getirmiyordu.
+- Düzeltme: Canlı TV başlığı dar ekranda sıkışıyordu; düğmeler gerekirse başlığın altına iner.
+- Düzeltme: oynatıcıdan dönünce kumandayla bölüm listesine inilemiyordu; odak oynatılan bölüme (filmde Oynat düğmesine) gelir.
+- Düzeltme: otomatik eşitlemede birbirine yakın kare hızları karışabiliyordu.
+- Düzeltme: yayın derlemesinde eklenti akış adresi loga yazılıyordu.
+
+### English
+- New: watch progress on episodes and movies. Each episode in the show details, the movie details below Play, and the Episodes panel in the player show "Watched" / "45%" / "Not watched" with a progress bar.
+- Fix: the subtitle stayed tied to the previous title when the content or the Live TV channel changed while the player was open; it now follows the new content.
+- Fix: titles without a TMDB id shared their subtitle settings with each other; each title now keeps its own.
+- Fix: "Continue watching" did not bring back the subtitle you picked or its sync offset.
+- Fix: the Live TV title was squeezed on narrow screens; the buttons now move below the title when needed.
+- Fix: after returning from the player, the remote could not move down to the episode list; focus now lands on the episode that was playing (on the Play button for movies).
+- Fix: auto-sync could confuse frame rates that are close to each other.
+- Fix: the release build wrote a plugin stream address to the log.
+
 ## [1.4.0] — 2026-12-13
 
 ### Türkçe

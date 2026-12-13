@@ -59,6 +59,7 @@ import com.kaan.play.data.provider.LiveZapListSource
 import com.kaan.play.data.provider.LiveZapRequestSequencer
 import com.kaan.play.data.provider.LiveZapRules
 import com.kaan.play.data.provider.LiveZapTicket
+import com.kaan.play.data.stream.ContentIdentity
 import com.kaan.play.data.stream.PlayTarget
 import com.kaan.play.data.stream.StreamRequest
 import kotlinx.coroutines.Deferred
@@ -74,6 +75,7 @@ import com.kaan.play.data.subtitle.SubtitleItem
 import com.kaan.play.data.subtitle.SubtitleKind
 import com.kaan.play.data.subtitle.SubtitleLanguages
 import com.kaan.play.data.subtitle.SubtitleLoader
+import com.kaan.play.data.subtitle.SubtitleMemory
 import com.kaan.play.data.subtitle.SubtitleProvider
 import com.kaan.play.data.subtitle.TrackLoader
 import com.kaan.play.ui.theme.PlayTheme
@@ -399,6 +401,7 @@ class PlayerActivity : AppCompatActivity() {
             translationStore = if (offline == null) container.translatedSubtitles else null,
         )
         subtitles.start()
+        if (BuildConfig.DEBUG) scheduleDebugContentSwitch()
         // Teşhis (yalnızca debug): videonun içindeki parçalar ve geçerli seçim.
         lifecycleScope.launch {
             snapshotFlow { subtitles.items.filterIsInstance<SubtitleItem.Embedded>().map { it.language } }
@@ -1157,6 +1160,8 @@ class PlayerActivity : AppCompatActivity() {
             liveChannelKey = channelKey,
         )
         activeTarget = newTarget
+        // Kanal değişti: altyazı katmanı yeni kanal için sıfırdan kurulur (eski kanalın araması/kaydı yeni kanala karışmaz).
+        subtitles.retarget(newRequest)
         val nextCoord = createSourceCoordinator(newRequest)
         coordinator = nextCoord
         controller.onDurationKnown = { nextCoord.onDuration(it) }
@@ -1205,6 +1210,7 @@ class PlayerActivity : AppCompatActivity() {
         controller.clearError()
         session = rollback.previousSession
         activeTarget = rollback.previousSession.target
+        subtitles.retarget(rollback.previousSession.target.request)
         currentZapIndex = rollback.previousIndex
         currentChannelRoutes = rollback.previousRoutes
         currentRouteIndex = rollback.previousRouteIndex
@@ -1721,6 +1727,32 @@ class PlayerActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Test (yalnızca debug): `play_test_switch_tmdb_id` verilmişse `play_test_switch_after_ms` sonra aynı oynatıcıya başka bir
+     * içerik SINGLE_TOP ile gönderilir; sistem bunu [onNewIntent] ile iletir (ör. Watch Party'de içerik değişimi gibi).
+     */
+    private fun scheduleDebugContentSwitch() {
+        val tmdbId = intent.getIntExtra("play_test_switch_tmdb_id", 0)
+        if (tmdbId <= 0) return
+        intent.removeExtra("play_test_switch_tmdb_id")
+        val type = if (intent.getStringExtra("play_test_switch_type") == "tv") MediaType.Tv else MediaType.Movie
+        val title = intent.getStringExtra("play_test_switch_title") ?: "Title"
+        val afterMs = intent.getLongExtra("play_test_switch_after_ms", 20_000L)
+        lifecycleScope.launch {
+            delay(afterMs)
+            val target = PlayTarget(request = StreamRequest(tmdbId = tmdbId, imdbId = null, type = type, title = title), title = title, posterPath = null)
+            android.util.Log.i(
+                "PlayerActivity",
+                "play_test_switch: ${SubtitleMemory.offsetKey(session.target.request)} -> ${SubtitleMemory.offsetKey(target.request)}",
+            )
+            startActivity(
+                PlaySession(target = target, stream = null, startPositionMs = 0L, autoSource = true)
+                    .toIntent(this@PlayerActivity)
+                    .addFlags(android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            )
+        }
+    }
+
     /** Yarım saniyede bir: uyku zamanlayıcısı sayar, son 10 sn'de sesi kısar, süre dolunca duraklatır. */
     private fun tickSleepTimer() {
         val timer = controller.sleepTimer
@@ -1976,6 +2008,21 @@ class PlayerActivity : AppCompatActivity() {
         // Eski oturumun konumu kendi içeriğine yazılır (yeni oturuma geçmeden önce); iki oynatıcı olmaz, aynı oynatıcı yeni içeriği açar.
         saveProgress()
         if (::subtitles.isInitialized) subtitles.flush()
+        if (ContentIdentity.isDifferent(session.target.request, parsed.target.request)) {
+            // Başka içerik: altyazı (arama, dil hafızası, senkron), sonraki bölüm, kaynak koordinatörü ve atlama o içerik için
+            // sıfırdan kurulsun diye oynatıcı yeni etkinlik olarak açılır (sonraki bölüm geçişiyle aynı yol). Eski içeriğin
+            // kayıtları yukarıda kendi içeriğine yazıldı.
+            if (leaving) return
+            leaving = true
+            android.util.Log.i(
+                "PlayerActivity",
+                "içerik değişti: ${ContentIdentity.item(session.target.request)} -> ${ContentIdentity.item(parsed.target.request)}; oynatıcı yeniden kuruluyor",
+            )
+            startActivity(android.content.Intent(intent).setFlags(0))
+            noTransition(open = false)
+            finish()
+            return
+        }
         session = parsed
         orientationManuallyChosen = VideoOrientationPolicy.wasManuallyChosen(parsed.orientationManuallyChosen, parsed.portraitMode)
         applyPlaybackOrientation(if (orientationManuallyChosen || autoPortraitEnabled) parsed.portraitMode else false)

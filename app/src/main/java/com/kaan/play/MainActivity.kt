@@ -381,6 +381,12 @@ class MainActivity : AppCompatActivity() {
                 if (intent?.hasExtra("play_sleep_test_seconds") == true) {
                     playIntent.putExtra("play_sleep_test_seconds", intent.getIntExtra("play_sleep_test_seconds", 0))
                 }
+                if (intent?.hasExtra("play_test_switch_tmdb_id") == true) {
+                    playIntent.putExtra("play_test_switch_tmdb_id", intent.getIntExtra("play_test_switch_tmdb_id", 0))
+                    playIntent.putExtra("play_test_switch_type", intent.getStringExtra("play_test_switch_type"))
+                    playIntent.putExtra("play_test_switch_title", intent.getStringExtra("play_test_switch_title"))
+                    playIntent.putExtra("play_test_switch_after_ms", intent.getLongExtra("play_test_switch_after_ms", 20_000L))
+                }
             }
             startActivity(playIntent)
         }

@@ -43,6 +43,11 @@ class DetailViewModel(
         .map { list -> list.firstOrNull { it.tmdbId == id && it.type == type } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    /** Bu içeriğin tüm izleme kayıtları (bölüm/film ilerlemesi); Room akışı, oynatıcıdan dönünce kendiliğinden yenilenir. */
+    val watchRows: StateFlow<List<WatchHistoryEntity>> = library.watchHistory
+        .map { list -> list.filter { it.tmdbId == id && it.type == type } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
     private var episodesJob: Job? = null
 
     init {

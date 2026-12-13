@@ -24,6 +24,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -139,6 +140,8 @@ fun ProviderDetailScreen(
     var state by remember(providerId, url) { mutableStateOf<ProviderDetailUiState>(ProviderDetailUiState.Loading) }
     var selectedSeason by remember(providerId, url) { mutableStateOf<Int?>(null) }
     var refreshKey by remember { mutableIntStateOf(0) }
+    // İzleme ilerlemesi: yerel geçmiş akışı (oynatıcıdan dönünce kendiliğinden yenilenir).
+    val allWatchRows by container.library.watchHistory.collectAsStateWithLifecycle(initialValue = emptyList())
 
     val syntheticId = remember(providerId, url) {
         -(abs("$providerId:$url".hashCode()).coerceAtLeast(1))
@@ -448,8 +451,13 @@ fun ProviderDetailScreen(
                     emptyList()
                 }
 
+                val historyType = if (s.isSeries) MediaType.Tv else s.detail.summary.type
+                val watchRows = remember(allWatchRows, s.detail.summary.id, historyType) {
+                    allWatchRows.filter { it.tmdbId == s.detail.summary.id && it.type == historyType }
+                }
                 DetailContent(
                     detail = s.detail,
+                    watchRows = watchRows,
                     isFavorite = false,
                     selectedSeason = selectedSeason ?: s.detail.seasons.firstOrNull()?.number ?: 1,
                     episodes = Loadable.Ready(currentEpisodes),

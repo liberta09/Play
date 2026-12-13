@@ -91,4 +91,34 @@ class TvScreenRulesTest {
         assertFalse(TvScreenRules.ChannelAction.MoveUp in actions)
         assertFalse(TvScreenRules.ChannelAction.MoveDown in actions)
     }
+
+    @Test
+    fun headerStacked_wideScreenKeepsButtonsBesideTitle() {
+        // 1067 dp geniş ekran, içerik 1008 dp: düğmeler (~430 dp, gösterge yuvası dahil) yanda kalır.
+        assertFalse(TvScreenRules.headerStacked(1008, 430, 150, TvScreenRules.HEADER_MIN_TITLE_DP))
+    }
+
+    @Test
+    fun headerStacked_narrowPhoneMovesButtonsBelow() {
+        // 360 dp telefon, yatay dolgu sonrası 312 dp: başlığa 312 - 300 = 12 dp kalırdı.
+        assertTrue(TvScreenRules.headerStacked(312, 300, 115, TvScreenRules.HEADER_MIN_TITLE_DP))
+    }
+
+    @Test
+    fun headerStacked_shortTitleNeedsOnlyItsOwnWidth() {
+        assertFalse(TvScreenRules.headerStacked(400, 300, 100, 140))
+        assertTrue(TvScreenRules.headerStacked(400, 301, 100, 140))
+    }
+
+    @Test
+    fun headerStacked_longTitleCappedAtMinimum() {
+        // Uzun başlık (500) 140 dp kalınca yanda kalır, "…" ile kısalır.
+        assertFalse(TvScreenRules.headerStacked(600, 460, 500, 140))
+        assertTrue(TvScreenRules.headerStacked(600, 461, 500, 140))
+    }
+
+    @Test
+    fun headerStacked_buttonsWiderThanScreenAlwaysStack() {
+        assertTrue(TvScreenRules.headerStacked(312, 312, 80, 140))
+    }
 }

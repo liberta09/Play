@@ -4,7 +4,7 @@ import android.util.Log
 import com.kaan.play.data.db.SubtitleDao
 import com.kaan.play.data.db.SubtitleLanguageEntity
 import com.kaan.play.data.db.SubtitleOffsetEntity
-import com.kaan.play.data.model.MediaType
+import com.kaan.play.data.stream.ContentIdentity
 import com.kaan.play.data.stream.StreamRequest
 import java.security.MessageDigest
 
@@ -70,6 +70,11 @@ class SubtitleMemory(
         dao.sync(offsetKey(request), urlKey(subtitleUrl))?.let { SubtitleSync(it.offsetMs, it.rate) } ?: SubtitleSync.NONE
     }
 
+    /** Bu içerikte kaydırması kayıtlı altyazıların anahtarları ([subtitleKey] biçiminde; en yenisi önce). */
+    suspend fun syncedSubtitles(request: StreamRequest): List<String> = safe(emptyList()) {
+        dao.syncedSubtitles(offsetKey(request))
+    }
+
     /** Kaydırma 0 ve hız 1 ise satır silinir. */
     suspend fun saveSync(request: StreamRequest, subtitleUrl: String, sync: SubtitleSync) = safe(Unit) {
         val content = offsetKey(request)
@@ -95,14 +100,14 @@ class SubtitleMemory(
         const val MAX_OFFSETS = 500
         const val MAX_LANGUAGES = 500
 
-        /** Film `movie:603`, dizi `tv:1396` (tüm bölümler için ortak). */
-        fun languageKey(request: StreamRequest): String = "${prefix(request.type)}:${request.tmdbId}"
+        /** Film `movie:603`, dizi `tv:1396` (tüm bölümler için ortak); TMDB'siz içerik [ContentIdentity] özetiyle. */
+        fun languageKey(request: StreamRequest): String = ContentIdentity.title(request)
 
         /** Film `movie:603`, bölüm `tv:1396:1:3`. */
-        fun offsetKey(request: StreamRequest): String =
-            if (request.type == MediaType.Tv) "${languageKey(request)}:${request.season ?: 0}:${request.episode ?: 0}" else languageKey(request)
+        fun offsetKey(request: StreamRequest): String = ContentIdentity.item(request)
 
-        private fun prefix(type: MediaType) = if (type == MediaType.Tv) "tv" else "movie"
+        /** Altyazı adresinin kayıttaki anahtarı. */
+        fun subtitleKey(url: String): String = urlKey(url)
 
         internal fun urlKey(url: String): String =
             MessageDigest.getInstance("SHA-256").digest(url.toByteArray()).joinToString("") { "%02x".format(it) }

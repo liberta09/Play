@@ -1,0 +1,19 @@
+12-13 11:28:17.240  7208  7208 D PlaySubs: videonun içindeki altyazılar: []
+12-13 11:28:17.240  7208  7208 D PlaySubs: seçim: kapalı
+12-13 11:28:17.455  7208  7208 D PlaySubs: altyazı içerik=movie:475557 hatırlanan dil=yok
+12-13 11:28:17.528  7208  7208 D PlaySubs: kaynak=OpenSubtitles içerik=tt7286456 sonuç=7 diller={tr=3, en=4}
+12-13 11:28:17.529  7208  7208 D PlaySubs: seçim: Online OpenSubtitles dil=tr
+12-13 11:28:17.627  7208  7208 D PlaySubs: yüklendi tür=Online kaynak=OpenSubtitles dil=tr satır=739 kodlama=UTF-8 önbellek=true
+12-13 11:28:17.834  7208  7208 D PlaySubs: kaynak=AltyazıDB içerik=tt7286456 sonuç=5 diller={tr=5}
+12-13 11:28:17.836  7208  7208 D PlaySubs: seçim: Source AltyazıDB dil=tr
+12-13 11:28:17.861  7208  7208 D PlaySubs: yüklendi tür=Source kaynak=AltyazıDB dil=tr satır=1206 kodlama=UTF-8 önbellek=true
+12-13 11:28:18.218  7208  7208 D PlaySubs: kaynak=AltyazıTR içerik=tt7286456 sonuç=0 diller={}
+12-13 11:28:47.240  7208  7208 I PlayerActivity: play_test_switch: movie:475557 -> movie:557
+12-13 11:28:47.256  7208  7208 I PlayerActivity: içerik değişti: movie:475557 -> movie:557; oynatıcı yeniden kuruluyor
+12-13 11:28:47.288  7208  7208 D PlaySubs: altyazı içerik=movie:557 hatırlanan dil=yok
+12-13 11:28:47.290  7208  7208 D PlaySubs: videonun içindeki altyazılar: []
+12-13 11:28:47.290  7208  7208 D PlaySubs: seçim: kapalı
+12-13 11:28:47.568  7208  7208 D PlaySubs: kaynak=OpenSubtitles içerik=imdb yok (tmdb 557) sonuç=3 diller={en=3}
+12-13 11:28:47.569  7208  7208 D PlaySubs: seçim: Online OpenSubtitles dil=en
+12-13 11:28:47.600  7208  7208 D PlaySubs: seçim: Translated OpenSubtitles dil=tr
+12-13 11:28:47.639  7208  7208 D PlaySubs: yüklendi tür=Translated kaynak=OpenSubtitles dil=tr satır=1052 kodlama=UTF-8 önbellek=true

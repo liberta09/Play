@@ -24,6 +24,9 @@ class FakeSubtitleDao : SubtitleDao {
     override suspend fun sync(contentKey: String, subtitleKey: String): SubtitleSyncRow? =
         offsets[contentKey to subtitleKey]?.let { SubtitleSyncRow(it.offsetMs, it.rate) }
 
+    override suspend fun syncedSubtitles(contentKey: String): List<String> =
+        offsets.values.filter { it.contentKey == contentKey }.sortedByDescending { it.updatedAt }.take(20).map { it.subtitleKey }
+
     override suspend fun putOffset(entity: SubtitleOffsetEntity) {
         writes++
         offsets[entity.contentKey to entity.subtitleKey] = entity

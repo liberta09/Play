@@ -1,0 +1,7 @@
+ad5e332f275dfd88ecbccd956c28a88f0557f5d3c68ec348cd614f595b831555 *app/build/outputs/apk/release/Play-1.4.1.apk
+Performing Streamed Install
+Success
+    versionCode=53 minSdk=24 targetSdk=37
+    versionName=1.4.1
+    lastUpdateTime=2026-12-13 17:42:17
+    pkgFlags=[ HAS_CODE ALLOW_CLEAR_USER_DATA LARGE_HEAP ]

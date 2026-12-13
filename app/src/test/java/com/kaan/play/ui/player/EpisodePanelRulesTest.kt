@@ -114,4 +114,16 @@ class EpisodePanelRulesTest {
     fun initialIndex_defaultsToFirst() {
         assertEquals(0, EpisodePanelRules.initialIndex(emptyList()))
     }
+
+    @Test
+    fun mapTmdbEpisodes_carriesProgress() {
+        val season = SeasonDetail(number = 1, episodes = listOf(ep(1, null), ep(2, null), ep(3, null)))
+        val half = watchedEntry(1, 2).copy(positionMs = 45 * 60_000L, durationMs = 100 * 60_000L)
+        val rows = EpisodePanelRules.mapTmdbEpisodes(season, 1, 1, 3, listOf(watchedEntry(1, 1), half), today = "2026-12-13")
+
+        assertEquals(com.kaan.play.data.library.WatchProgress.Completed, rows[0].progress)
+        assertEquals(45, (rows[1].progress as com.kaan.play.data.library.WatchProgress.Partial).percent)
+        assertFalse(rows[1].watched)
+        assertEquals(com.kaan.play.data.library.WatchProgress.NotWatched, rows[2].progress)
+    }
 }

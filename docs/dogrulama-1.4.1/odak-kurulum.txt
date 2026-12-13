@@ -1,0 +1,7 @@
+    versionCode=53 minSdk=24 targetSdk=37
+    versionName=1.4.1
+    flags=[ HAS_CODE ALLOW_CLEAR_USER_DATA LARGE_HEAP ]
+    pkgFlags=[ HAS_CODE ALLOW_CLEAR_USER_DATA LARGE_HEAP ]
+Play-1.4.1.apk (release, imzali, R8): 68 082 348 bayt
+SHA-256: 3b72e029fd2710500bd8ea428c1d79be5df2b2eed049ebdbdc4bc4dab290d40d
+adb install -r -> Success (asil LDPlayer 127.0.0.1:5555)

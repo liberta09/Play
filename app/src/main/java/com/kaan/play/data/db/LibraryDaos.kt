@@ -117,6 +117,10 @@ interface SubtitleDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun putOffset(entity: SubtitleOffsetEntity)
 
+    /** Bu içerikte kaydırması kayıtlı altyazıların anahtarları (en yenisi önce). */
+    @Query("SELECT subtitleKey FROM subtitle_offset WHERE contentKey = :contentKey ORDER BY updatedAt DESC LIMIT 20")
+    suspend fun syncedSubtitles(contentKey: String): List<String>
+
     @Query("DELETE FROM subtitle_offset WHERE contentKey = :contentKey AND subtitleKey = :subtitleKey")
     suspend fun clearOffset(contentKey: String, subtitleKey: String)
 

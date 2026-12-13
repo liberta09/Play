@@ -2,6 +2,8 @@ package com.kaan.play.ui.player
 
 import com.kaan.play.data.cloudstream.CsEpisodeRef
 import com.kaan.play.data.db.WatchHistoryEntity
+import com.kaan.play.data.library.WatchProgress
+import com.kaan.play.data.library.WatchProgressRules
 import com.kaan.play.data.library.WatchRules
 import com.kaan.play.data.model.MediaType
 import com.kaan.play.data.model.SeasonDetail
@@ -16,6 +18,8 @@ object EpisodePanelRules {
         val dataUrl: String?,
         val watched: Boolean,
         val isCurrent: Boolean,
+        /** Yarım kalan bölümde yüzde ve ince çubuk; tamamlanan "izlendi" işaretiyle, izlenmeyen boş gösterilir. */
+        val progress: WatchProgress = WatchProgress.NotWatched,
     )
 
     /** "Bölümler" düğmesi: yalnızca dizide (sezon/bölüm dolu), canlı TV ve Watch Party konuğunda yok. */
@@ -57,7 +61,7 @@ object EpisodePanelRules {
             val s = ref.season ?: 1
             val e = ref.episode ?: (index + 1)
             val current = if (byData) ref.data == playingDataUrl else s == playingSeason && e == playingEpisode
-            EpisodeRow(s, e, ref.data, watched(history, s, e), current)
+            EpisodeRow(s, e, ref.data, watched(history, s, e), current, WatchProgressRules.episode(history, s, e))
         }.filter { it.season == shownSeason }
     }
 
@@ -80,6 +84,7 @@ object EpisodePanelRules {
                     dataUrl = null,
                     watched = watched(history, shownSeason, e),
                     isCurrent = shownSeason == playingSeason && e == playingEpisode,
+                    progress = WatchProgressRules.episode(history, shownSeason, e),
                 )
             }
 
@@ -98,6 +103,7 @@ object EpisodePanelRules {
                 dataUrl = null,
                 watched = watched(history, shownSeason, e),
                 isCurrent = shownSeason == playingSeason && e == playingEpisode,
+                progress = WatchProgressRules.episode(history, shownSeason, e),
             )
         }
 }
