@@ -1,0 +1,7 @@
+12-13 10:58:46.481  1595  3005 I ActivityManager: Force stopping com.kaan.play appid=10060 user=0: from pid 5490
+12-13 10:58:46.699  1595  1612 I ActivityManager: Start proc 5516:com.kaan.play/u0a60 for activity com.kaan.play/.MainActivity
+12-13 10:59:06.052  1595  2490 I ActivityManager: START u0 {act=android.intent.action.VIEW dat=content://com.kaan.play.updates/updates/Play-1.4.0.apk typ=application/vnd.android.package-archive flg=0x10000001 cmp=com.android.packageinstaller/.InstallStart} from uid 10060
+12-13 10:59:06.164  1595  1878 I ActivityManager: START u0 {act=android.intent.action.VIEW dat=content://com.kaan.play.updates/updates/Play-1.4.0.apk typ=application/vnd.android.package-archive flg=0x2000000 cmp=com.android.packageinstaller/.InstallStaging (has extras)} from uid 10012
+12-13 10:59:15.867  1595  1610 I ActivityManager: Force stopping com.kaan.play appid=10060 user=-1: installPackageLI
+12-13 10:59:17.399  1595  1624 I ActivityManager: Force stopping com.kaan.play appid=10060 user=0: pkg removed
+12-13 10:59:29.752  1595  1612 I ActivityManager: Start proc 5932:com.kaan.play/u0a60 for activity com.kaan.play/.MainActivity

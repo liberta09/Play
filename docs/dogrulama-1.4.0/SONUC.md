@@ -288,3 +288,33 @@ Kullanıcı kararı 2026-12-12: otomatik altyazı senkronu yapılır, yalnızca 
 
 **Konumlar:** üç içerik 60'ar sn oynatıldığı için kayıtlı konumlar doğal olarak ilerledi (bozulma yok, sahte bitiş yok); geri yüklenmedi.
 **Ham logcat repoda yok:** eklenti console satırları üçüncü taraf site adresleri içerdiği için yalnızca maskeli özet eklendi.
+
+## Yayın (2026-12-13)
+
+**Birleştirme:** PR #9 GitHub arayüzünden birleştirme commit'iyle birleştirildi: `dcb32fb02daac6cc28641f552d315c60c28f47f9` (ebeveynler `0387731` + `9172f74`), dal `ozellik/1.4.0` silinmedi. `git diff 9172f74 dcb32fb` boş (0 bayt); iki ağaç da `af62386c000e16dd11791b386b75ac0fa0fad9fd`.
+**Etiket:** `v1.4.0` (açıklamalı, nesne `aea0472…`, `dcb32fb`'yi gösterir). Push sırasında GitHub "Bypassed rule violations … creations being restricted" uyarısı verdi: depoda etiket oluşturmayı kısıtlayan bir kural var ve sahibin atlama yetkisi kendiliğinden kullanıldı (atlama seçeneği verilmedi). Önceki sürüm etiketleri de aynı kuraldan geçmiş olmalı; kural gözden geçirilebilir.
+**Release:** https://github.com/liberta09/Play/releases/tag/v1.4.0 ("Play 1.4.0", taslak ve ön sürüm değil, notlar CHANGELOG [1.4.0] TR + EN). Varlıklar `Play-1.4.0.apk` (68 068 076 bayt) ve `Play-1.4.0-SHA256.txt`; APK 9172f74'ten önceki turda üretilen dosyadır, yeniden derlenmedi.
+
+| # | Denetim | Sonuç | Kanıt |
+|---|---|---|---|
+| 1 | Release adresinden yeniden indirilen APK'nın SHA-256'sı | Geçti: `206f94a13f494be11260df62d50fc5ae89e93901067cc5dba8d89c6bfed10313`, `sha256sum -c Play-1.4.0-SHA256.txt` → OK | — |
+| 2 | `api.github.com/repos/liberta09/Play/releases/latest` | Geçti: `tag_name` `v1.4.0`, `draft` false, `prerelease` false | — |
+
+### Güncelleme yolu: 1.3.3 → 1.4.0 (gerçek kullanıcı gibi)
+
+**Cihaz:** veri kaybı riskine karşı asıl LDPlayer (index 0) ve eski klonlara (PlayNeon, PlayNeon-130) dokunulmadı; bu test için **yeni, boş bir LDPlayer örneği** açıldı (`PlayUpdate140`, index 3, `emulator-5560`, Android 9, root açık, ADB hata ayıklama yapılandırmadan açıldı). Root yedeği gerekmedi.
+**1.3.3:** GitHub v1.3.3 release'inden `Play-1.3.3.apk` indirildi; SHA-256 `6340ae088048700ce2bd6b14c7be43881a042baa0659ae72a57b28f3038c1973`, `Play-1.3.3-SHA256.txt` ile eşleşti; `adb install` ile kuruldu (versionCode 50).
+**1.3.3'te veri:** arayüzden bir profil (ad "G": profil adı alanı ilk harften sonra odağı kaybetti, bilinen otomasyon tuzağı; profil geçerli, kimlik `8f9b6e89-…`) ve favori Joker (2019, TMDB 475557; Detay > Daha fazla > Favorilere ekle). Bu temiz örnekte video kaynağı veren eklenti olmadığından izleme geçmişi arayüzden oluşturulamadı; uygulama durdurulup aynı profile tek bir `watch_history` satırı (Joker, 50 / 122 dk) sqlite ile eklendi, dosya sahipliği ve SELinux etiketi uygulamaya geri verildi. 1.3.3 bu satırı "İzlemeye devam et" kartı olarak gösterdi (`guncelleme-00-veri-133-devam-et.png`). DB `user_version` 8 (`guncelleme-veri-once-133.txt`).
+
+| # | Adım | Sonuç | Kanıt |
+|---|---|---|---|
+| 1 | 1.3.3 açılınca güncelleme penceresi | Geçti: "Güncelleme mevcut — v1.4.0 sürümü çıktı" (gerçek GitHub yanıtı) | `guncelleme-01-pencere.png` |
+| 2 | Güncelle → uygulama içi indirme | Geçti: "Güncelleme indiriliyor %25" + İptal | `guncelleme-02-indiriliyor.png` |
+| 3 | SHA-256 doğrulaması → sistem kurulum ekranı | Geçti: kurulum `content://com.kaan.play.updates/updates/Play-1.4.0.apk` ile açıldı; cihazdaki dosya `cache/updates/Play-1.4.0.apk` SHA-256 `206f94a1…0313` | `guncelleme-03-kurulum-ekrani.png`, `guncelleme-logcat-ozet.txt`, `guncelleme-veri-sonra-140.txt` |
+| 4 | Yükle (dokunarak) → "Uygulama yüklendi" → Aç | Geçti: versionName 1.4.0, versionCode 52, `firstInstallTime` değişmedi (güncelleme, yeniden kurulum değil) | `guncelleme-04-yukleniyor.png`, `guncelleme-05-kuruldu.png` |
+| 5 | "Neler yeni" penceresi | Geçti: "Sürüm 1.4.0", 6 madde (Play Özeti, Resim içinde resim, Gece modu, Uyku zamanlayıcısı, Altyazıyı otomatik eşitleme, Düzeltmeler) | `guncelleme-06-neler-yeni.png` |
+| 6 | DB göçü | Geçti: `user_version` 9; `subtitle_offset` içinde `rate REAL NOT NULL DEFAULT 1.0` | `guncelleme-veri-sonra-140.txt` |
+| 7 | Veriler korundu | Geçti: profil "G" (aynı kimlik), favori Joker, geçmiş satırı (id 1, 3 000 000 / 7 320 000 ms) birebir aynı; arayüzde "İzlemeye devam et" Joker, Kütüphane > Favoriler Joker + Geçmiş "72 dk kaldı", profil ekranında "G · 2026 Play Özeti" | `guncelleme-07-ana-sayfa.png`, `guncelleme-08-kutuphane.png`, `guncelleme-09-profil.png` |
+| 8 | logcat (10:58:46'dan itibaren, 1.3.3 açılışı → kurulum → 1.4.0): FATAL / VerifyError / ANR / `E AndroidRuntime` | Geçti: 0 / 0 / 0 / 0 | `guncelleme-veri-sonra-140.txt` |
+
+**Not:** Android 9'un kurulum ekranındaki "Mevcut verileriniz kaybolacaktır" cümlesi sistemin standart güncelleme metnidir; veriler korundu (7. satır). Test örneği `PlayUpdate140` yerinde bırakıldı (kullanıcı silebilir: `ldconsole remove --index 3`).
