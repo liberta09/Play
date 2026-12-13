@@ -410,7 +410,8 @@ fun TvScreen(
         ) {
             FlowRow(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                // Dar ekranda sarılırsa satırlar sağa yaslanır (tek satırda fark yok).
+                horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 // Gösterge yuvası hep ayrılır: yükleme başlayıp bitince düğmeler kaymaz, düzen kararı değişmez.

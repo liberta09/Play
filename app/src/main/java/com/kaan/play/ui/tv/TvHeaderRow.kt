@@ -22,10 +22,12 @@ internal fun TvHeaderRow(
     Layout(content = { Box { title() }; Box { actions() } }, modifier = modifier) { measurables, constraints ->
         val maxWidth = constraints.maxWidth
         val titleMeasurable = measurables[0]
+        // Karar düğmelerin tek satırdaki doğal genişliğiyle verilir: yanda kalırlarsa kendi içinde sarılmazlar.
+        val actionsNaturalWidth = measurables[1].maxIntrinsicWidth(Constraints.Infinity)
         val actions = measurables[1].measure(Constraints(maxWidth = maxWidth))
         val stacked = TvScreenRules.headerStacked(
             availableWidth = maxWidth,
-            actionsWidth = actions.width,
+            actionsWidth = actionsNaturalWidth,
             titleNaturalWidth = titleMeasurable.maxIntrinsicWidth(Constraints.Infinity),
             minTitleWidth = TvScreenRules.HEADER_MIN_TITLE_DP.dp.roundToPx(),
         )
