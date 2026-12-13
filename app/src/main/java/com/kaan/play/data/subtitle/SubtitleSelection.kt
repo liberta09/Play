@@ -153,10 +153,6 @@ object SubtitleSelection {
         language?.let { preferred.indexOf(it).takeIf { i -> i >= 0 } }
 
     /**
-     * Varsayılan seçim: tercih sırasındaki en iyi dilin ilk seçeneği; hiçbiri yoksa null (altyazı kapalı kalır).
-     * Aynı dilde videonun içindeki parça, akışın ve addon'ların önüne geçer (sıra [items] sırasıdır).
-     */
-    /**
      * [language] dilindeki harici altyazılardan bu içerikte kaydırması kayıtlı olanı (kullanıcının daha önce seçip ayarladığı)
      * döner; [syncedKeys] en yenisi önce, [keyOf] adresin kayıt anahtarı. Yoksa null (varsayılan sıra geçerli).
      */
@@ -171,6 +167,10 @@ object SubtitleSelection {
             ?.first
     }
 
+    /**
+     * Varsayılan seçim: tercih sırasındaki en iyi dilin ilk seçeneği; hiçbiri yoksa null (altyazı kapalı kalır).
+     * Aynı dilde videonun içindeki parça, akışın ve addon'ların önüne geçer (sıra [items] sırasıdır).
+     */
     fun pickDefault(items: List<SubtitleItem>, preferred: List<String>): SubtitleItem? {
         var best: SubtitleItem? = null
         var bestRank = Int.MAX_VALUE
