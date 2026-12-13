@@ -158,3 +158,30 @@ Cihazda CloudStream deposu yoktu. Ayarlar > Eklentiler > Depo Kataloğu'ndan "Ma
 | 4c | Regresyon: Criminal Minds ("Devam et", 60+ sn + Geri) | GEÇTİ: kaldığı yerden sürdü, Türkçe altyazı | `odak-r-cm-60s.png` |
 | 4d | Regresyon: BBC News HD (Canlı TV, 60+ sn + Geri) | GEÇTİ: canlı yayın akıyor, Geri ile kanal listesine döndü | `odak-r-bbc-60s.png`, `odak-r-bbc-geri.png` |
 | 4e | logcat: FATAL / VerifyError / ANR | GEÇTİ: 0 / 0 / 0 (regresyon turu boyunca; `adb logcat -c` sonrası ham kayıttan sayıldı) | `odak-regresyon-logcat.txt` (süzülmüş, adres yok) |
+
+## Yayın (2026-12-13)
+
+| # | Madde | Sonuç |
+|---|---|---|
+| 1 | PR #11 (`ozellik/1.4.1` → `main`) | Birleştirme commit'i `1a62bee`; ağacı PR'ın son commit'i `e9abc4c` ile aynı (`git diff e9abc4c main` boş) |
+| 2 | Etiket | `v1.4.1` (açıklamalı) birleştirme commit'ine konuldu |
+| 3 | Release | https://github.com/liberta09/Play/releases/tag/v1.4.1 — başlık "Play 1.4.1", taslak ve ön sürüm değil, varlıklar `Play-1.4.1.apk` + `Play-1.4.1-SHA256.txt` |
+| 4 | Release adresinden yeniden indirilen APK | SHA-256 `3b72e029fd2710500bd8ea428c1d79be5df2b2eed049ebdbdc4bc4dab290d40d`, `Play-1.4.1-SHA256.txt` ile aynı |
+| 5 | `releases/latest` | `tag_name` `v1.4.1` |
+
+### Güncelleme yolu: 1.4.0 → 1.4.1 (gerçek kullanıcı gibi)
+
+**Cihaz:** asıl LDPlayer'a (index 0) dokunulmadı; `PlayUpdate140` (index 3, `emulator-5560`). **Hazırlık notu:** bu örnekte dünkü doğrulamadan kalma **debug imzalı 1.4.1** kuruluydu; gerçek yolu denemek için `pm uninstall -k` (veri korunur) + `adb install -r -d release/Play-1.4.0.apk` ile release imzalı 1.4.0'a (versionCode 52) dönüldü. Debug 1.4.1 "neler yeni" penceresini zaten görüldü yazmıştı (`last_whats_new_version=1.4.1`); gerçek 1.4.0 kullanıcısının durumunu yeniden kurmak için bu DataStore değeri aynı uzunlukta `1.4.0` yapıldı (başka hiçbir veriye dokunulmadı). `firstInstallTime` (10:55:32) tüm test boyunca aynı kaldı.
+
+| # | Adım | Sonuç | Kanıt |
+|---|---|---|---|
+| 1 | 1.4.0 açılınca güncelleme penceresi | Geçti: "Güncelleme mevcut — v1.4.1 sürümü çıktı" (gerçek GitHub yanıtı) | `guncelleme-01-pencere.png` |
+| 2 | Güncelle → indirme → SHA-256 doğrulama → sistem kurulum ekranı | Geçti: indirme ve doğrulama sonrası sistem kurulum ekranı açıldı | `guncelleme-02-indiriliyor.png` (4 sn'de bitmişti, indirme çubuğu yakalanmadı), `guncelleme-03-kurulum-ekrani.png` |
+| 3 | Yükle → "Uygulama yüklendi" → Aç | Geçti: versionName 1.4.1, versionCode 53, `firstInstallTime` değişmedi, `lastUpdateTime` 19:21:16 (güncelleme, yeniden kurulum değil) | `guncelleme-04-kuruldu.png`, `guncelleme-paket.txt` |
+| 4 | Açılışta uzak duyurular | İki duyuru gösterildi (`announcements.json`; Neler yeni'den bağımsız) | `guncelleme-05-duyuru.png` |
+| 5 | "Neler yeni" penceresi | Geçti (yukarıdaki DataStore notuyla): "Sürüm 1.4.1", 5 madde (izleme ilerlemesi, altyazı yeni içeriğe ait, Devam et altyazı + senkron, otomatik eşitleme kare hızı, Canlı TV başlık) | `guncelleme-06-neler-yeni.png` |
+| 6 | Veriler korundu | Geçti: `user_version` 9, `watch_history` 1 satır, `favorites` 1 satır; profil avatarı üst menüde, Kütüphane > Favoriler Joker + Geçmiş "Joker · 72 dk kaldı" | `guncelleme-07-ana-sayfa.png`, `guncelleme-08-kutuphane.png` |
+| 7 | Joker detayında izleme ilerlemesi | Geçti: Oynat'ın altında çubuk + "%41 · 72 dk kaldı" | `guncelleme-09-joker-detay.png` |
+| 8 | logcat: FATAL / VerifyError / ANR | Geçti: 0 / 0 / 0 (`adb logcat -c` sonrası ham kayıt; adres yok, `token=` eşleşmeleri SurfaceFlinger sistem satırlarıdır) | `guncelleme-logcat.txt` |
+
+**Gözlem (yayını engellemez):** bu örnekte eklenti/kaynak yok; ana sayfadaki "İzlemeye devam et" Joker kartına dokununca oynatma yerine Eklentiler ekranı (Eklenti ekle) açıldı. Kaynak yokken beklenen davranışla uyumlu görünüyor; 1.4.0'da ayrıca denenmedi.
