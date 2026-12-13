@@ -59,6 +59,7 @@ import com.kaan.play.data.provider.LiveZapListSource
 import com.kaan.play.data.provider.LiveZapRequestSequencer
 import com.kaan.play.data.provider.LiveZapRules
 import com.kaan.play.data.provider.LiveZapTicket
+import com.kaan.play.data.stream.ContentIdentity
 import com.kaan.play.data.stream.PlayTarget
 import com.kaan.play.data.stream.StreamRequest
 import kotlinx.coroutines.Deferred
@@ -1159,6 +1160,8 @@ class PlayerActivity : AppCompatActivity() {
             liveChannelKey = channelKey,
         )
         activeTarget = newTarget
+        // Kanal değişti: altyazı katmanı yeni kanal için sıfırdan kurulur (eski kanalın araması/kaydı yeni kanala karışmaz).
+        subtitles.retarget(newRequest)
         val nextCoord = createSourceCoordinator(newRequest)
         coordinator = nextCoord
         controller.onDurationKnown = { nextCoord.onDuration(it) }
@@ -1207,6 +1210,7 @@ class PlayerActivity : AppCompatActivity() {
         controller.clearError()
         session = rollback.previousSession
         activeTarget = rollback.previousSession.target
+        subtitles.retarget(rollback.previousSession.target.request)
         currentZapIndex = rollback.previousIndex
         currentChannelRoutes = rollback.previousRoutes
         currentRouteIndex = rollback.previousRouteIndex
@@ -2004,6 +2008,21 @@ class PlayerActivity : AppCompatActivity() {
         // Eski oturumun konumu kendi içeriğine yazılır (yeni oturuma geçmeden önce); iki oynatıcı olmaz, aynı oynatıcı yeni içeriği açar.
         saveProgress()
         if (::subtitles.isInitialized) subtitles.flush()
+        if (ContentIdentity.isDifferent(session.target.request, parsed.target.request)) {
+            // Başka içerik: altyazı (arama, dil hafızası, senkron), sonraki bölüm, kaynak koordinatörü ve atlama o içerik için
+            // sıfırdan kurulsun diye oynatıcı yeni etkinlik olarak açılır (sonraki bölüm geçişiyle aynı yol). Eski içeriğin
+            // kayıtları yukarıda kendi içeriğine yazıldı.
+            if (leaving) return
+            leaving = true
+            android.util.Log.i(
+                "PlayerActivity",
+                "içerik değişti: ${ContentIdentity.item(session.target.request)} -> ${ContentIdentity.item(parsed.target.request)}; oynatıcı yeniden kuruluyor",
+            )
+            startActivity(android.content.Intent(intent).setFlags(0))
+            noTransition(open = false)
+            finish()
+            return
+        }
         session = parsed
         orientationManuallyChosen = VideoOrientationPolicy.wasManuallyChosen(parsed.orientationManuallyChosen, parsed.portraitMode)
         applyPlaybackOrientation(if (orientationManuallyChosen || autoPortraitEnabled) parsed.portraitMode else false)

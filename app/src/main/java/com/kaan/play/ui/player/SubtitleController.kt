@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import com.kaan.play.data.stream.PlayableStream
 import com.kaan.play.data.stream.StreamRequest
 import com.kaan.play.data.stream.StreamSource
+import com.kaan.play.data.stream.ContentIdentity
 import com.kaan.play.data.subtitle.AutoSyncDecision
 import com.kaan.play.data.subtitle.SpeechActivitySource
 import com.kaan.play.data.subtitle.SpeechCollector
@@ -114,7 +115,8 @@ sealed interface TranslationState {
 class SubtitleController(
     private val scope: CoroutineScope,
     private val playback: SubtitleHost,
-    private val request: StreamRequest,
+    /** Oynatılan içerik; oynatıcı açıkken içerik değişirse [retarget] ile değişir. */
+    private var request: StreamRequest,
     private val loader: TrackLoader,
     private val memory: SubtitleMemory,
     private val provider: SubtitleProvider,
@@ -194,6 +196,8 @@ class SubtitleController(
     private var autoSuppressed = false
 
     private var searchJob: Job? = null
+    private var prefsJob: Job? = null
+    private var searchGeneration = 0
 
     /** Kullanıcı bu oturumda altyazıyı elle seçti/kapattı mı? (Otomatik seçim ve kaynak değişimi bunu bozmaz.) */
     val userSelected: Boolean get() = userChose
@@ -221,17 +225,7 @@ class SubtitleController(
 
     /** Hatırlanan dili okur, altyazı addon'larını sorar, satır zamanlayıcısını başlatır. Bir kez çağrılır. */
     fun start() {
-        scope.launch {
-            val remembered = memory.language(request)
-            SubtitleDiag.d("altyazı içerik=${SubtitleMemory.offsetKey(request)} hatırlanan dil=${remembered ?: "yok"}")
-            rememberedExplicit = remembered != null && remembered != SubtitleSelection.REMEMBERED_OFF
-            val language = preferredLanguage()
-            menuLanguages = listOf(language, "en").distinct()
-            preferred = SubtitleSelection.preferredLanguages(remembered, language)
-            ready = true
-            autoSelect()
-            maybeTranslate()
-        }
+        loadPreferences()
         collectProvider()
         scope.launch {
             while (isActive) {
@@ -241,20 +235,79 @@ class SubtitleController(
         }
     }
 
+    /** Hatırlanan dil ve tercih edilen dil okunur; sonra otomatik seçim başlar. */
+    private fun loadPreferences() {
+        prefsJob?.cancel()
+        val target = request
+        prefsJob = scope.launch {
+            val remembered = memory.language(target)
+            SubtitleDiag.d("altyazı içerik=${SubtitleMemory.offsetKey(target)} hatırlanan dil=${remembered ?: "yok"}")
+            val language = preferredLanguage()
+            // Hafıza okuması iptali yutabilir: bu arada içerik değiştiyse eski içeriğin dili yeni içeriğe uygulanmaz.
+            if (target !== request) return@launch
+            rememberedExplicit = remembered != null && remembered != SubtitleSelection.REMEMBERED_OFF
+            menuLanguages = listOf(language, "en").distinct()
+            preferred = SubtitleSelection.preferredLanguages(remembered, language)
+            ready = true
+            autoSelect()
+            maybeTranslate()
+        }
+    }
+
+    /**
+     * Oynatıcı açıkken içerik değişti (ör. canlı kanal geçişi): altyazı katmanı yeni içerikle sıfırdan kurulur. Eski içeriğin
+     * bekleyen senkron kaydı eski içeriğe yazılır; eski arama, hafıza okuması, yükleme, çeviri ve otomatik eşitleme iptal olur,
+     * hiçbirinin sonucu yeni içeriğe karışmaz. Aynı içerikse (ör. yalnızca kaynak değişti) hiçbir şey yapmaz.
+     */
+    fun retarget(next: StreamRequest) {
+        if (!ContentIdentity.isDifferent(request, next)) return
+        SubtitleDiag.d("altyazı içerik değişti: ${SubtitleMemory.offsetKey(request)} -> ${SubtitleMemory.offsetKey(next)}")
+        flush()
+        cancelAutoSync()
+        prefsJob?.cancel()
+        searchJob?.cancel()
+        translateJob?.cancel()
+        apply(null)
+        request = next
+        embedded = emptyList()
+        streamTracks = emptyList()
+        addonTracks = emptyList()
+        localTracks = emptyList()
+        translatedTracks = emptyList()
+        translateStarted = false
+        translationState = TranslationState.Idle
+        failedSources = emptyList()
+        badUrls.clear()
+        preferred = emptyList()
+        ready = false
+        userChose = false
+        autoRank = null
+        rememberedExplicit = false
+        autoSuppressed = false
+        beforeAutoSync = null
+        items = emptyList()
+        loadPreferences()
+        collectProvider()
+    }
+
     private fun collectProvider() {
         searchJob?.cancel()
         searching = true
+        // İptal edilen (eski içeriğin) aramasının bitişi yenisinin durumunu bozmasın.
+        val generation = ++searchGeneration
+        val target = request
         searchJob = scope.launch {
-            provider.subtitles(request)
+            provider.subtitles(target)
                 .onCompletion {
+                    if (generation != searchGeneration) return@onCompletion
                     searching = false
                     maybeTranslate()
                 }
                 .collect { result ->
                     when (result) {
                         is SubtitleResult.Found -> {
-                            val reqEpisode = request.episode
-                            val reqSeason = request.season
+                            val reqEpisode = target.episode
+                            val reqSeason = target.season
                             val updatedTracks = if (reqSeason != null || reqEpisode != null) {
                                 result.tracks.map {
                                     if (it.season == null && it.episode == null) it.copy(season = reqSeason, episode = reqEpisode) else it
@@ -369,8 +422,10 @@ class SubtitleController(
     }
 
     private fun remember(language: String?) {
-        SubtitleDiag.d("altyazı dil kaydı içerik=${SubtitleMemory.languageKey(request)} dil=${language ?: "yok"}")
-        persist.launch { memory.rememberLanguage(request, language) }
+        // İçerik o anda sabitlenir: yazma sonradan çalışsa da (içerik değişmiş olsa da) eski içeriğe gider.
+        val target = request
+        SubtitleDiag.d("altyazı dil kaydı içerik=${SubtitleMemory.languageKey(target)} dil=${language ?: "yok"}")
+        persist.launch { memory.rememberLanguage(target, language) }
     }
 
     /** Elle senkron: [deltaMs] kadar kaydırır (sınırlı), anında uygular, kalıcı saklar. */
@@ -654,10 +709,11 @@ class SubtitleController(
     }
 
     private suspend fun loadExternal(item: SubtitleItem.External) {
-        val saved = withContext(io) { memory.sync(request, item.track.url) }
+        val target = request
+        val saved = withContext(io) { memory.sync(target, item.track.url) }
         when (val result = loader.load(item.track)) {
             is SubtitleLoad.Loaded -> {
-                if (selected != item) return
+                if (selected != item || target !== request) return
                 val newTimeline = withContext(computation) { SubtitleTimeline(result.cues) }
                 if (selected != item) return
                 timeline = newTimeline
@@ -690,17 +746,19 @@ class SubtitleController(
         rate = value.rate
         refresh()
         saveOffsetJob?.cancel()
+        val target = request
         saveOffsetJob = persist.launch {
             delay(SAVE_DEBOUNCE_MS)
-            SubtitleDiag.d("altyazı senkron kaydı içerik=${SubtitleMemory.offsetKey(request)} ofset=${value.offsetMs}")
-            memory.saveSync(request, track.url, value)
+            SubtitleDiag.d("altyazı senkron kaydı içerik=${SubtitleMemory.offsetKey(target)} ofset=${value.offsetMs}")
+            memory.saveSync(target, track.url, value)
         }
     }
 
     private fun saveOffset() {
         val track = (selected as? SubtitleItem.External)?.track ?: return
         val value = SubtitleSync(offsetMs, rate)
-        persist.launch { memory.saveSync(request, track.url, value) }
+        val target = request
+        persist.launch { memory.saveSync(target, track.url, value) }
     }
 
     /** Şimdiki konumda görünmesi gereken satırları hesaplar; değiştiyse görünüme verir. */
