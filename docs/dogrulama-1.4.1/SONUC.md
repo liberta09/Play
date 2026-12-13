@@ -57,3 +57,43 @@ Kural: 1'den farklı oranlar arasında skoru en iyiden en çok 0,02 düşük ola
 
 - Release'te eklentilerin kendi `console.log` çıktıları (`PlayPlugin [log]/[warn]`) site adresleri içerebiliyor. TMDB anahtarı maskeleniyor, ama siteler adres yazdırabiliyor. İŞ 3a yalnızca parmak izi satırını kapsıyordu, bu davranış değiştirilmedi. Sonraki sürüm için öneri: `console` çıktısını release'te yazmamak ya da yalnızca sunucu adına indirmek.
 - Yazı ölçeği 1.3'te telefonda "Kanal ara" arama kutusu iki satıra sarıyor. Başlık satırıyla ilgisi yok.
+
+## İzleme ilerlemesi (1.4.1'in son işi; Kullanıcı kararı 2026-12-13)
+
+Kural `data/library/WatchProgressRules.kt` (birim testli: `WatchProgressRulesTest`, `EpisodePanelRulesTest.mapTmdbEpisodes_carriesProgress`). Görünüm `ui/detail/WatchProgressViews.kt`. Veri yalnızca etkin profilin yerel `watch_history`'si; DB şeması ve ağ değişmedi.
+
+### Kurulum (release)
+
+- İmzalı R8 release APK: `app/build/outputs/apk/release/Play-1.4.1.apk`, 68 079 976 bayt
+- SHA-256: `ad5e332f275dfd88ecbccd956c28a88f0557f5d3c68ec348cd614f595b831555`
+- Ana LDPlayer'a (`127.0.0.1:5555`) `adb install -r` ile kuruldu, kaldırma yapılmadı. Çıktı `Success`, `versionCode=53`, `versionName=1.4.1`, `pkgFlags` içinde `DEBUGGABLE` yok (`ilerleme-kurulum.txt`). Mevcut geçmiş korundu.
+
+### Test tablosu
+
+| # | Test | Sonuç | Kanıt |
+|---|------|-------|-------|
+| 1 | `./gradlew testDebugUnitTest` | GEÇTİ: 1696 test (226 sınıf), 0 hata, 0 başarısız, 2 atlanan. Sınırlar: 0, eşiğin (30 sn) altı ve tam eşik (%0,5 → %1'e sıkışır), %1, %89, tam %90 (yarım), %90'ın üstü ve %100 (Tamamlandı), süre 0/−1, kayıt yok, aynı bölümde birden çok satır (en yenisi), kalan dakikanın yuvarlanması | `app/build/test-results/testDebugUnitTest` |
+| 2 | Release APK + SHA-256 + `install -r` | GEÇTİ | `ilerleme-kurulum.txt` |
+| 3a | Criminal Minds S1 listesi: aynı ekranda tamamlanan, yarım ve izlenmeyen bölüm (TR) | GEÇTİ: B10 ve B13 "Tamamlandı" (dolu çubuk), B11 "%1" (kısmi), B12 "İzlenmedi" (boş iz) | `ilerleme-cm-s1-tr.png` |
+| 3b | Bölümü oynatıp Geri ile dönünce yüzde yenilenir | GEÇTİ: B12 oynatıldı, oynatıcıdan Geri ile dönünce elle yenilemeden "İzlenmedi" → "%6". Regresyondaki ikinci oynatmadan sonra "%6" → "%8" (EN) | `ilerleme-cm-geri-sonrasi-tr.png`, `ilerleme-r-cm-sonrasi-en.png` |
+| 3c | Joker film detayı (yarım) | GEÇTİ: Oynat'ın altında çubuk + "%6 · 116 dk kaldı" (TR), "6% · 116 min left" (EN). Kalan dakika Devam et kartıyla aynı | `ilerleme-joker-tr.png`, `ilerleme-joker-en.png` |
+| 3d | Oynatıcıdaki Bölümler paneli | GEÇTİ: tamamlananlarda mevcut ✓ işareti, yarım B16'da "%14" + ince çubuk, oynayan bölümde "Şimdi oynuyor" (TR ve EN). D-pad Aşağı ile odak halkası satırlarda iniyor | `ilerleme-panel-tr.png`, `ilerleme-panel-dpad-tr.png`, `ilerleme-panel-en.png` |
+| 3e | Eklenti (CloudStream) dizisinin detayı | **YAPILAMADI**: asıl LDPlayer'da CloudStream deposu/eklentisi yok ("Henüz CloudStream deposu eklenmedi", seçicide CloudStream sekmesi boş). Bölümler doğrulamasında da aynı durum kayıtlı. Cihaza depo eklenmedi. Kod yolu TMDB Detay'la aynı `DetailContent`, yalnızca `watchRows` kaynağı farklı (`ProviderDetailScreen`, aynı `tmdbId` + tür süzgeci, kayıt yoksa her bölüm "İzlenmedi" + boş iz) | kod: `ProviderDetailScreen.kt` |
+| 3f | İngilizce | GEÇTİ: "Watched" / "17%" / "2%" / "Not watched" aynı ekranda | `ilerleme-cm-s1-en.png`, `ilerleme-joker-en.png`, `ilerleme-panel-en.png` |
+| 3g | 1.3 yazı ölçeği, TR | GEÇTİ, taşma yok: geniş ekranda (1600×900) ve telefonda (900×1600 @350 = 411 dp) üç durum aynı ekranda; "Tamamlandı" tek satır, çubuk kalan genişliği alıyor; film satırı "%6 · 116 dk kaldı" tek satır | `ilerleme-cm-s1-tr-f13.png`, `ilerleme-cm-s1-tr-f13-ust.png`, `ilerleme-cm-s1-tr-f13-telefon.png`, `ilerleme-joker-tr-f13.png`, `ilerleme-joker-tr-f13-telefon.png` |
+| 3h | D-pad ile bölüm listesi | GEÇTİ: Detay açılışında Aşağı ile odak bölüm kartlarına iniyor (halka kartın tamamında, çubuk kartın içinde). Sağ ile indir düğmesine geçiliyor, sıra değişmedi | `ilerleme-dpad-bolumler-tr.png`, `ilerleme-dpad-indir-tr.png` |
+| 4a | Regresyon: Criminal Minds S1 B12 ("Devam et", ilk kareden 60 sn + Geri) | GEÇTİ: kaldığı yerden sürdü (Türkçe altyazı açık); kart "42 dk kaldı" → "41 dk kaldı" | `ilerleme-r-devam-once.png`, `ilerleme-r-cm-60s.png`, `ilerleme-r-devam-sonra.png` |
+| 4b | Regresyon: Joker ("Devam et", 60 sn + Geri) | GEÇTİ: kart 116 → 115 → 114 dk (iki oynatma; ilki kaynak açılışı yüzünden ~46 sn kaldığı için ilk kareden 60 sn ile yinelendi) | `ilerleme-r-joker-60s.png`, `ilerleme-r-devam-sonra.png` |
+| 4c | Regresyon: Örümcek-Adam ("Devam et", 60 sn + Geri) | GEÇTİ: 37,4. dakikadan sürdü (logcat `başlangıç=37.4 dk`, `ilk kare`, süre kontrolü Ok); kart 108 → 107 dk. Ekran görüntüsü siyah: 4K HEVC donanım çözücüsünün karesini LDPlayer `screencap` yakalamıyor | `ilerleme-r-orumcek-60s.png`, `ilerleme-regresyon-logcat.txt` |
+| 4d | Regresyon: BBC News HD (Canlı TV, 60 sn + Geri) | GEÇTİ: 2 sn'de ilk kare, 60 sn oynadı, Geri ile kanal listesine döndü | `ilerleme-r-bbc-60s.png`, `ilerleme-r-bbc-geri.png` |
+| 4e | logcat: FATAL / VerifyError / ANR | GEÇTİ: 0 / 0 / 0 (tur boyunca aynı uygulama süreci, PID 5733). `AndroidRuntime` satırları yalnızca test için çalıştırılan `input`/`uiautomator` komutlarından | `ilerleme-regresyon-logcat.txt` |
+
+Notlar:
+- `ilerleme-regresyon-logcat.txt` süzülmüş kopyadır (Play etiketleri, ExoPlayer, ActivityManager, AndroidRuntime; adres içeren satırlar ve eklentilerin kendi `[log]` çıktısı çıkarıldı). Sayımlar ham kayıttan alındı, ham kayıt depoya konmadı (eklenti logları üçüncü taraf adresleri içeriyor; yol haritasında 1.4.2 maddesi).
+- "Devam et'ten kaldır" ve "İzlendi olarak işaretle" cihazda denenmedi (kayıtlı konumlar bozulmasın diye). İkisi de aynı Room akışına yazıyor; detay bu akışı izliyor (3b'deki yenilenme aynı yol).
+- Uygulama dili test sonunda yeniden "Sistem"e, yazı ölçeği 1.0'a, ekran boyutu/yoğunluk varsayılana alındı.
+
+### Gözlem (kapsam dışı, değişiklik yapılmadı)
+
+- Oynatıcıdan Geri ile Detay'a dönünce ilk D-pad tuşu odağı sol üstteki Geri düğmesine veriyor. Oradan Aşağı tuşu listeye inmiyor. Detay ilk açıldığında Aşağı ile listede sorunsuz geziliyor (3h). Bu değişiklik odak koduna dokunmadı; önceden var olduğu düşünülüyor, ayrıca bakılmalı.
+- Oynatıcıda kontroller açıkken D-pad Aşağı, Kaynak panelini açıyor (mevcut kısayol).
