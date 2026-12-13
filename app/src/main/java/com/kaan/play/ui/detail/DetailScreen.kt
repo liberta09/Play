@@ -42,6 +42,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.platform.LocalInputModeManager
+import com.kaan.play.ui.tv.requestWhenAttached
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -388,6 +397,21 @@ internal fun DetailContent(
         ?: media.posterPath
     // Kumanda: başlangıç odağı ana işte (film: Oynat, dizi: sezon seçici).
     val primaryFocus = rememberInitialFocus()
+    // Oynatıcıdan dönünce odak: oynatılan bölümün satırına (dizi) ya da Oynat düğmesine (film) (DetailReturnFocusRules).
+    var played by remember { mutableStateOf<Pair<Int?, Int?>?>(null) }
+    val rowFocus = remember { HashMap<Int, FocusRequester>() }
+    val focusFor: (Int) -> FocusRequester = { number -> rowFocus.getOrPut(number) { FocusRequester() } }
+    val trackedPlay: (Int?, Int?) -> Unit = { s, e -> played = s to e; onPlay(s, e) }
+    val episodeList = (episodes as? Loadable.Ready)?.value.orEmpty()
+    ReturnFocusEffect(
+        played = played,
+        isSeries = isSeries,
+        selectedSeason = selectedSeason,
+        episodeNumbers = episodeList.map { it.number },
+        listState = listState,
+        primaryFocus = primaryFocus,
+        rowFocus = focusFor,
+    )
     val movieDownload = if (isSeries) null else onDownload?.let { download ->
         val entry = downloads.of(detail, null, null)
         DownloadAction(DownloadRules.contentBadge(entry), entry) { download(null, null) }
@@ -404,7 +428,7 @@ internal fun DetailContent(
             isSeries = isSeries,
             onToggleFavorite = onToggleFavorite,
             onSelectSeason = onSelectSeason,
-            onPlay = onPlay,
+            onPlay = trackedPlay,
             movieDownload = movieDownload,
             onStartWatchParty = onStartWatchParty,
             history = history,
@@ -429,7 +453,7 @@ internal fun DetailContent(
                 trailerSection(detail.trailerKey)
                 similarSection(detail.similar, detail.summary.type, 0.dp, onOpenSimilar)
                 castSection(detail.cast, horizontalPadding = 0.dp, onOpenPerson = onOpenPerson)
-                if (isSeries) episodeSection(episodes, selectedSeason, 8.dp, onRetryEpisodes, onPlay, episodeDownload(detail, downloads, selectedSeason, onDownload), episodeProgress)
+                if (isSeries) episodeSection(episodes, selectedSeason, 8.dp, onRetryEpisodes, trackedPlay, episodeDownload(detail, downloads, selectedSeason, onDownload), episodeProgress, focusFor)
             }
         }
     } else {
@@ -457,7 +481,7 @@ internal fun DetailContent(
             trailerSection(detail.trailerKey)
             similarSection(detail.similar, detail.summary.type, Gutter, onOpenSimilar)
             castSection(detail.cast, horizontalPadding = Gutter, onOpenPerson = onOpenPerson)
-            if (isSeries) episodeSection(episodes, selectedSeason, Gutter, onRetryEpisodes, onPlay, episodeDownload(detail, downloads, selectedSeason, onDownload), episodeProgress)
+            if (isSeries) episodeSection(episodes, selectedSeason, Gutter, onRetryEpisodes, trackedPlay, episodeDownload(detail, downloads, selectedSeason, onDownload), episodeProgress, focusFor)
         }
     }
 }
@@ -812,6 +836,7 @@ private fun LazyListScope.episodeSection(
     onPlay: (Int?, Int?) -> Unit,
     downloadOf: ((Int) -> DownloadAction)? = null,
     progressOf: Map<Int, WatchProgress> = emptyMap(),
+    focusFor: ((Int) -> FocusRequester)? = null,
 ) {
     when (episodes) {
         Loadable.Loading -> item { CenteredLoadingRow() }
@@ -829,7 +854,7 @@ private fun LazyListScope.episodeSection(
             }
         } else {
             items(episodes.value, key = { it.number }) { episode ->
-                EpisodeRow(episode, horizontalPadding, downloadOf?.invoke(episode.number), progressOf[episode.number] ?: WatchProgress.NotWatched) { onPlay(selectedSeason ?: 1, episode.number) }
+                EpisodeRow(episode, horizontalPadding, downloadOf?.invoke(episode.number), progressOf[episode.number] ?: WatchProgress.NotWatched, focusFor?.invoke(episode.number)) { onPlay(selectedSeason ?: 1, episode.number) }
             }
         }
     }
@@ -944,7 +969,7 @@ private fun SeasonPicker(
 }
 
 @Composable
-private fun EpisodeRow(episode: Episode, horizontalPadding: Dp, download: DownloadAction?, progress: WatchProgress, onClick: () -> Unit) {
+private fun EpisodeRow(episode: Episode, horizontalPadding: Dp, download: DownloadAction?, progress: WatchProgress, focus: FocusRequester?, onClick: () -> Unit) {
     // Satır (oynatır) ve sağındaki yuvarlak indir düğmesi kumandada ayrı ayrı odaklanır (Sağ tuşu düğmeye geçer).
     Row(
         modifier = Modifier
@@ -953,7 +978,7 @@ private fun EpisodeRow(episode: Episode, horizontalPadding: Dp, download: Downlo
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        EpisodeCard(episode, Modifier.weight(1f), progress, onClick)
+        EpisodeCard(episode, Modifier.weight(1f).let { if (focus != null) it.focusRequester(focus) else it }, progress, onClick)
         download?.let { DetailDownloadButton(it, Modifier.size(48.dp)) }
     }
 }
@@ -1036,5 +1061,53 @@ private fun DetailDownloadButton(action: DownloadAction, modifier: Modifier = Mo
 private fun CenteredLoadingRow() {
     Box(Modifier.fillMaxWidth().height(96.dp), contentAlignment = Alignment.Center) {
         androidx.compose.material3.CircularProgressIndicator(modifier = Modifier.size(28.dp), strokeWidth = 3.dp)
+    }
+}
+
+/**
+ * Oynatıcıdan (başka etkinlikten) dönünce kumanda odağını oynatılan bölümün satırına ya da Oynat düğmesine verir.
+ * Dönüş algısı: oynatma başlatıldıktan sonra etkinlik durup yeniden öne gelirse (ON_STOP → ON_RESUME). Yalnızca
+ * kumanda/klavye kipinde; dokunmatikte hiçbir şey yapılmaz. İlk açılıştaki odak ([rememberInitialFocus]) değişmez.
+ */
+@Composable
+private fun ReturnFocusEffect(
+    played: Pair<Int?, Int?>?,
+    isSeries: Boolean,
+    selectedSeason: Int?,
+    episodeNumbers: List<Int>,
+    listState: LazyListState,
+    primaryFocus: FocusRequester,
+    rowFocus: (Int) -> FocusRequester,
+) {
+    val owner = LocalLifecycleOwner.current
+    val inputMode = LocalInputModeManager.current
+    val latestPlayed by rememberUpdatedState(played)
+    var away by remember { mutableStateOf(false) }
+    var returns by remember { mutableStateOf(0) }
+    DisposableEffect(owner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP && latestPlayed != null) away = true
+            if (event == Lifecycle.Event.ON_RESUME && away) {
+                away = false
+                returns++
+            }
+        }
+        owner.lifecycle.addObserver(observer)
+        onDispose { owner.lifecycle.removeObserver(observer) }
+    }
+    val latestNumbers by rememberUpdatedState(episodeNumbers)
+    val latestSeason by rememberUpdatedState(selectedSeason)
+    LaunchedEffect(returns) {
+        val last = latestPlayed
+        if (returns == 0 || last == null || inputMode.inputMode != InputMode.Keyboard) return@LaunchedEffect
+        val numbers = latestNumbers
+        when (val target = DetailReturnFocusRules.target(isSeries, last.first, last.second, latestSeason, numbers)) {
+            DetailReturnFocusRules.Target.Primary -> primaryFocus.requestWhenAttached()
+            is DetailReturnFocusRules.Target.Episode -> {
+                val index = DetailReturnFocusRules.lazyIndex(listState.layoutInfo.totalItemsCount, numbers.size, target.position)
+                if (listState.layoutInfo.visibleItemsInfo.none { it.index == index }) listState.scrollToItem(index)
+                rowFocus(numbers[target.position]).requestWhenAttached()
+            }
+        }
     }
 }
