@@ -1,0 +1,7 @@
+title|season|episode|pos_s|dur_s|last
+Criminal Minds|1|16|292|2693|2026-12-13 09:49:26
+Joker|0|0|200|7309|2026-12-13 09:47:56
+Örümcek-Adam: Yepyeni Bir Gün|0|0|2197|8700|2026-12-13 09:46:38
+Criminal Minds|1|15|2558|2566|2026-12-12 19:08:02
+Odyssey|0|0|10355|10355|2026-12-12 12:22:47
+Criminal Minds|1|14|2692|2692|2026-12-12 12:15:18

@@ -1,0 +1,41 @@
+# 1.4.0 yayın adayı — logcat özeti (release APK, LDPlayer, tek oturum)
+# Ham logcat repoya konmadı (eklenti console satırları site adresleri içerir). Aralık: 12-13 09:42:53.415 .. 12-13 09:51:41.035; uygulama süreci 11502
+
+## Çökme / doğrulama / ANR (tüm süreçler)
+grep -c 'FATAL'              0
+grep -c 'VerifyError'        0
+grep -c 'ANR in'             0
+grep -c 'Application Not Responding' 0
+
+## Play etiketlerinde adres (grep -cE 'https?://')
+PlayPluginNet        satır=1173  adres=0
+PlayMatch            satır=55    adres=0
+PlayCs               satır=3     adres=0
+PlayAddon            satır=1     adres=0
+PlayProbe            satır=7     adres=0
+PlaybackController   satır=11    adres=0
+PlaySubs             satır=0     adres=0
+PlayTorrent          satır=0     adres=0
+PlayAudio            satır=0     adres=0
+TMDB anahtarı:  6 api_key=***
+
+## PlayPlugin 'akış' parmak izi satırları (StreamLog.fingerprint, PluginStreamProvider.kt:156, Log.d — release'te de yazılıyor)
+benzersiz satır: 76
+maskeli (<uzunluk> ya da #özet içeren): 65
+HİÇ maskelenmemiş (yol parçaları ≤12 karakter, sorgu yok) — tam akış adresi günlüğe düşüyor: 11
+  (yol burada '/…' ile kısaltıldı; logcat'te tamamı yazıyor)
+  4KHDHub: akış https://pixeldrain.dev/…
+  Imu: akış https://ha.vixolity.com/…
+  Imu: akış https://ha.vixolity.com/…
+  Movix VF: akış https://free.finepulfe.xyz/…
+  Movix VF: akış https://free.finepulfe.xyz/…
+  Movix VF: akış https://free.finepulfe.xyz/…
+  Purstream: akış https://free.finepulfe.xyz/…
+  Purstream: akış https://free.finepulfe.xyz/…
+  Purstream: akış https://free.finepulfe.xyz/…
+  🌸 PersianStremio: akış https://cinamatic.top/…
+  🧲 Torrentio: akış magnet:   ← yalnızca şema, karma yazılmıyor (sızıntı değil) → gerçek maskesiz adres: 10
+
+## Eklentilerin kendi console.log çıktısı (PlayPlugin '[log] [Eklenti]')
+adresli satır: 192; imzalı/medya akış adresi (X-Amz-Signature|m3u8|mp4|mkv|token=|verify=|r2.cloudflarestorage): 0
+(site/arama/API sayfa adresleri; üçüncü taraf eklenti metni, Play yalnızca TMDB anahtarını maskeler)

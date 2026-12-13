@@ -1,0 +1,4 @@
+  Stack #6: type=standard mode=pinned
+  isSleeping=false
+  mBounds=Rect(1081, 669 - 1576, 876)
+    mResumedActivity: ActivityRecord{78e81f1 u0 com.kaan.play/.ui.player.PlayerActivity t8}

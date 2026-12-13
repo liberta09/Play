@@ -265,3 +265,26 @@ Kullanıcı kararı 2026-12-12: otomatik altyazı senkronu yapılır, yalnızca 
 **İŞ 2:** commit 212a357, 6 satır (5 dosya) yalnızca ana makine yazar; satırların başka anlamı değişmedi.
 **Konumlar:** testlerden sonra Joker 186217, Örümcek-Adam 2030831, CM S1 B16 240049 ms'ye geri yüklendi; test ofsetleri silindi, gece modu kapalı (`senkron-23_*`).
 **Arayüz düzeltmesi (cihazda görüldü):** dinleme başlayınca odak −0,5'e kaçıyordu; artık durum değişince bölüm düğmesine (İptal / Geri al / Otomatik eşitle) gider.
+
+## Yayın adayı (2026-12-13)
+
+**APK:** `release/Play-1.4.0.apk` (`.\gradlew assembleRelease`, R8, `build.gradle.kts` görevi; `release/` git'e girmez). 68 068 076 bayt. SHA-256 `206f94a13f494be11260df62d50fc5ae89e93901067cc5dba8d89c6bfed10313`; `Play-1.4.0-SHA256.txt` ile `sha256sum -c` → OK. `aapt2 dump badging`: `com.kaan.play`, versionCode 52, versionName 1.4.0; manifestte `debuggable` yok. `apksigner verify`: v2 imzalı, sertifika `CN=Play, O=Play, C=TR` (yayın anahtarı). Kod 2f1586b'den beri değişmedi (yalnızca CHANGELOG + bu belge).
+
+**Kurulum:** LDPlayer'a `adb install -r` (kaldırma yok, veri korundu). "Neler yeni" penceresini göstermek için yalnızca DataStore `last_whats_new_version` değeri aynı uzunlukta `1.4.0` → `1.3.4` yapıldı (başka bayt değişmedi); "Anladım" sonrası değer yeniden `1.4.0`.
+
+| # | Test | Sonuç | Kanıt |
+|---|---|---|---|
+| 1 | "Neler yeni" 6 madde (Sürüm 1.4.0) | Geçti: 6 madde, taşma yok | `yayin-01_neler_yeni.png` |
+| 2 | Örümcek-Adam, "Devam et"ten, 60 sn + Geri | Geçti: 34:48'den devam (önce "112 dk kaldı"), Türkçe altyazılı oynadı; sonra "109 dk kaldı", DB 2197 sn | `yayin-03a/03b/03c_*`, `yayin-03_watch_history.txt` |
+| 3 | Joker, "Devam et"ten, 60 sn + Geri | Geçti: 3:19 / 2:01:49'da oynuyordu; DB 200 sn (kart yukarı yuvarlayarak yine "119 dk kaldı") | `yayin-03e_joker_60s.png`, `yayin-03_watch_history.txt` |
+| 4 | Criminal Minds S1 B16, "Devam et"ten, 60 sn + Geri | Geçti: 4:51 / 44:53, Bölümler/Sonraki bölüm düğmeleri var; DB 292 sn | `yayin-03g_criminal_60s.png`, `yayin-03h_devam_et_sonra.png` |
+| 5 | Canlı: BBC News HD, 60 sn + Geri | Geçti: yayın 60. sn'de akıyor, Geri ana ekrana döndü | `yayin-03j_bbc_60s.png` |
+| 6 | Parçalar: Gece modu + Uyku zamanlayıcısı | Geçti: Ses altında Gece modu anahtarı, Hız altında Uyku zamanlayıcısı (Kapalı/15/30…); İptal ile çıkıldı | `yayin-04_parcalar_gece_uyku.png` |
+| 7 | Altyazı > Senkron: "Otomatik eşitle" | Geçti: düğme var; Tamam ile çıkıldı (değer 0,0 sn, değişmedi) | `yayin-05_altyazi_senkron_otomatik_esitle.png` |
+| 8 | PiP gir/çık | Geçti: oynarken Ana ekran → `mode=pinned`; pencereye dokunup büyütünce kesintisiz tam ekran (36:28); Geri sonrası son uygulamalarda yalnızca Play + başlatıcı (boş oynatıcı görevi yok) | `yayin-06a/06c_*`, `yayin-06_dumpsys_pip.txt`, `yayin-06_recents_pip_sonrasi.txt` |
+| 9 | Avatar → Play Özeti | Geçti: "Varsayılan · 2026 Play Özeti" satırı, özet açıldı (11 saat, 1 film / 3 dizi / 19 bölüm) | `yayin-07b_play_ozeti.png` |
+| 10 | logcat (tüm oturum 09:42:53–09:51:41): FATAL / VerifyError / ANR | Geçti: 0 / 0 / 0 | `yayin-logcat_ozet.txt` |
+| 11 | logcat: tam akış adresi yok | **Kaldı (önceden var olan):** `PlayPluginNet`, `PlayMatch`, `PlayCs`, `PlayAddon`, `PlayProbe`, `PlaybackController` satırlarında adres 0. Ama `PlayPlugin` "‹eklenti›: akış ‹parmak izi›" satırı (`PluginStreamProvider.kt:156`, `Log.d`, release'te ayıklanmıyor) `StreamLog.fingerprint` ile yazılıyor; bu yalnızca 12 karakterden uzun yol parçalarını ve sorgu değerlerini maskeliyor. 76 benzersiz satırın **10'unda** yol kısa ve sorgusuz olduğu için akış adresi **tam** düşüyor (ör. Movix VF / Purstream `…/master.m3u8`). Satır 95d2bbc'den (2026-10-22) beri var, v1.3.3'te de aynı. Eklentilerin kendi `console.log` çıktısında (192 adresli satır) imzalı/medya akış adresi 0, TMDB anahtarı `api_key=***`. Bu turda kod değişmediği için düzeltilmedi | `yayin-logcat_ozet.txt` |
+
+**Konumlar:** üç içerik 60'ar sn oynatıldığı için kayıtlı konumlar doğal olarak ilerledi (bozulma yok, sahte bitiş yok); geri yüklenmedi.
+**Ham logcat repoda yok:** eklenti console satırları üçüncü taraf site adresleri içerdiği için yalnızca maskeli özet eklendi.
