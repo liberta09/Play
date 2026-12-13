@@ -1,0 +1,67 @@
+# Örümcek-Adam (release), oynarken Play uid'sinin TCP trafiği iptables REJECT ile reddedildi (23:21:02-23:21:51), cihaz çevrimiçi.
+# Filtre: PlayMatch/FATAL/VerifyError/ANR. Başka satırlardaki olası adresler <ADRES> ile maskelendi; kurtarma satırı ham hâliyle (maskeleme gerekmedi).
+12-12 23:20:20.871 D/AndroidRuntime(13349): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 23:20:20.913 D/AndroidRuntime(13349): Calling main entry com.android.commands.input.Input
+12-12 23:20:20.934 D/AndroidRuntime(13349): Shutting down VM
+12-12 23:20:24.756 D/PlayMatch(13143): kaynak başlatılıyor: 4KHDHub (ddl2.cloudserver-1692956213.workers.dev) başlangıç=32.5 dk
+12-12 23:20:26.411 D/PlayMatch(13143): oynatıcı hatası: 4KHDHub (faz=Starting) ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED (3003)
+12-12 23:20:26.411 D/PlayMatch(13143): oynatıcı hatası: 4KHDHub (ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED (3003)) faz=Starting
+12-12 23:20:29.913 D/PlayMatch(13143): kaynak başlatılıyor: 4KHDHub (dlhubcloud.laper993604546.workers.dev) başlangıç=32.5 dk
+12-12 23:20:33.480 I/PlayMatch(13143): ses parçaları: audio/eac3 6k dil=hi destek=evet seçili=hayır; audio/eac3 6k dil=ta destek=evet seçili=hayır; audio/eac3 6k dil=te destek=evet seçili=hayır; audio/eac3 6k dil=en destek=evet seçili=evet
+12-12 23:20:33.499 I/PlayMatch(13143): Video çözücü: decoder=OMX.qcom.video.decoder.hevc tür=donanım süre=32ms
+12-12 23:20:33.504 I/PlayMatch(13143): Ses çözücü: decoder=ffmpegLavc63.1.101-eac3 süre=9ms
+12-12 23:20:35.881 D/PlayMatch(13143): ilk kare: 4KHDHub (faz=Starting)
+12-12 23:20:35.920 D/PlayMatch(13143): süre kontrolü kaynak=4KHDHub (dlhubcloud.laper993604546.workers.dev) süre=145.0 dk beklenen=145 dk tür=Movie -> Ok
+12-12 23:20:45.882 D/PlayMatch(13143): kaynak araması oynatmaya öncelik için durduruluyor (ilk kareden 10000ms sonra)
+12-12 23:20:51.145 D/AndroidRuntime(13594): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 23:20:51.191 D/AndroidRuntime(13594): Calling main entry com.android.commands.uiautomator.Launcher
+12-12 23:20:52.448 D/AndroidRuntime(13594): Shutting down VM
+12-12 23:21:03.415 D/AndroidRuntime(13633): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-12 23:21:03.451 D/AndroidRuntime(13633): Calling main entry com.android.commands.am.Am
+12-12 23:21:03.459 D/AndroidRuntime(13633): Shutting down VM
+12-12 23:21:03.501 D/AndroidRuntime(13663): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-12 23:21:03.539 D/AndroidRuntime(13663): Calling main entry com.android.commands.am.Am
+12-12 23:21:03.547 D/AndroidRuntime(13663): Shutting down VM
+12-12 23:21:21.666 W/PlayMatch(13143): Ağ veya HLS canlı pencere hatası yakalandı (ERROR_CODE_IO_NETWORK_CONNECTION_FAILED): akış tazeleniyor pos=1993172 deneme=1
+12-12 23:21:21.670 D/PlayMatch(13143): takılma-ayrıntı kaynak=4KHDHub bitHızı=bilinmiyor bantTahmini=16.44 Mbps tampon=0.0 sn
+12-12 23:21:29.671 W/PlayMatch(13143): Seek sonrası 8 saniye tamponlama aşıldı: veri akmıyor, akış otomatik kurtarılıyor pos=1993172 buffered=1993172
+12-12 23:21:31.712 W/PlayMatch(13143): Ağ veya HLS canlı pencere hatası yakalandı (ERROR_CODE_IO_NETWORK_CONNECTION_FAILED): akış tazeleniyor pos=1993172 deneme=2
+12-12 23:21:31.713 D/PlayMatch(13143): takılma-ayrıntı kaynak=4KHDHub bitHızı=bilinmiyor bantTahmini=16.44 Mbps tampon=0.0 sn
+12-12 23:21:37.671 D/PlayMatch(13143): Seek sonrası watchdog vazgeçti: deneme sınırı aşıldı
+12-12 23:21:41.773 W/PlayMatch(13143): Ağ veya HLS canlı pencere hatası yakalandı (ERROR_CODE_IO_NETWORK_CONNECTION_FAILED): akış tazeleniyor pos=1993172 deneme=3
+12-12 23:21:41.773 D/PlayMatch(13143): takılma-ayrıntı kaynak=4KHDHub bitHızı=bilinmiyor bantTahmini=16.44 Mbps tampon=0.0 sn
+12-12 23:21:49.774 D/PlayMatch(13143): Seek sonrası watchdog vazgeçti: deneme sınırı aşıldı
+12-12 23:21:51.874 D/PlayMatch(13143): oynatıcı hatası: 4KHDHub (faz=Playing) ERROR_CODE_IO_NETWORK_CONNECTION_FAILED (2001)
+12-12 23:21:51.874 D/PlayMatch(13143): oynatıcı hatası: 4KHDHub (ERROR_CODE_IO_NETWORK_CONNECTION_FAILED (2001)) faz=Playing
+12-12 23:21:51.877 D/PlayMatch(13143): oynatirken kurtarma karari: RetrySame eklenti=4KHDHub host=dlhubcloud.laper993604546.workers.dev (gecis=0)
+12-12 23:21:51.877 D/PlayMatch(13143): kaynak başlatılıyor: 4KHDHub (dlhubcloud.laper993604546.workers.dev) başlangıç=33.2 dk
+12-12 23:21:51.882 D/PlayMatch(13143): kaynak yoklama uyarısı (Network), oynatıcıya devrediliyor: 4KHDHub
+12-12 23:21:52.079 D/AndroidRuntime(13723): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-12 23:21:52.116 D/AndroidRuntime(13723): Calling main entry com.android.commands.am.Am
+12-12 23:21:52.124 D/AndroidRuntime(13723): Shutting down VM
+12-12 23:21:52.148 D/AndroidRuntime(13750): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-12 23:21:52.183 D/AndroidRuntime(13750): Calling main entry com.android.commands.am.Am
+12-12 23:21:52.190 D/AndroidRuntime(13750): Shutting down VM
+12-12 23:22:05.389 D/PlayMatch(13143): kaynak başlatılıyor: Movix VF (free.finepulfe.xyz) başlangıç=33.2 dk
+12-12 23:22:05.673 D/PlayMatch(13143): kaynak boyutu çok küçük (sahte kaynak): macdn.aoneroom.com (824720B)
+12-12 23:22:05.803 I/PlayMatch(13143): ses parçaları: audio/mp4a-latm 0k dil=fr destek=evet seçili=hayır; audio/mp4a-latm 0k dil=en destek=evet seçili=evet
+12-12 23:22:06.222 I/PlayMatch(13143): Video çözücü: decoder=OMX.google.h264.decoder tür=yazılım süre=20ms
+12-12 23:22:06.248 I/PlayMatch(13143): Ses çözücü: decoder=OMX.google.aac.decoder süre=16ms
+12-12 23:22:06.742 D/PlayMatch(13143): ilk kare: Movix VF (faz=Starting)
+12-12 23:22:06.788 D/PlayMatch(13143): süre kontrolü kaynak=Movix VF (free.finepulfe.xyz) süre=145.0 dk beklenen=145 dk tür=Movie -> Ok
+12-12 23:22:38.411 D/AndroidRuntime(13800): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 23:22:38.448 D/AndroidRuntime(13800): Calling main entry com.android.commands.input.Input
+12-12 23:22:38.478 D/AndroidRuntime(13800): Shutting down VM
+12-12 23:22:40.958 D/AndroidRuntime(13843): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 23:22:41.000 D/AndroidRuntime(13843): Calling main entry com.android.commands.input.Input
+12-12 23:22:41.014 D/AndroidRuntime(13843): Shutting down VM
+12-12 23:22:41.173 D/PlayMatch(13143): takılma kaynak=Movix VF sayı=0 toplam=0.0 sn oynama=0 dk
+12-12 23:22:41.173 D/PlayMatch(13143): takılma-ayrıntı kaynak=Movix VF bitHızı=5.50 Mbps bantTahmini=92.89 Mbps tampon=15.4 sn
+12-12 23:22:43.175 D/AndroidRuntime(13873): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 23:22:43.208 D/AndroidRuntime(13873): Calling main entry com.android.commands.input.Input
+12-12 23:22:43.225 D/AndroidRuntime(13873): Shutting down VM
+12-12 23:22:46.423 D/AndroidRuntime(13906): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 23:22:46.457 D/AndroidRuntime(13906): Calling main entry com.android.commands.uiautomator.Launcher
+12-12 23:22:47.493 D/AndroidRuntime(13906): Shutting down VM
+
+# Sayım: FATAL=0 VerifyError=0 ANR=0

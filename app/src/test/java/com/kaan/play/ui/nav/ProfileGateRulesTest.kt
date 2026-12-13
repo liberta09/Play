@@ -27,4 +27,16 @@ class ProfileGateRulesTest {
         assertFalse(shouldShowProfileGate(profileCount = 1, hasActive = true, rememberLast = true))
         assertFalse(shouldShowProfileGate(profileCount = 3, hasActive = true, rememberLast = true))
     }
+
+    @Test
+    fun ozetSatiriAcilisKapisindaGorunmez() {
+        assertFalse(showSummaryEntry(ProfileGateOrigin.Launch, hasActive = true))
+        assertFalse(showSummaryEntry(ProfileGateOrigin.Launch, hasActive = false))
+    }
+
+    @Test
+    fun ozetSatiriYalnizcaUygulamaIcindeVeEtkinProfilleGorunur() {
+        assertTrue(showSummaryEntry(ProfileGateOrigin.InApp, hasActive = true))
+        assertFalse(showSummaryEntry(ProfileGateOrigin.InApp, hasActive = false))
+    }
 }

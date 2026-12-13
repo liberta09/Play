@@ -1,0 +1,88 @@
+12-12 18:44:58.880  7725  7725 D PlayMatch: sahte bitiş: kaynak=🧲 Torrentio (?) başlangıç=200.0 dk süre=145.0 dk elle=false yol=onDuration -> reddedildi, kayıt yok
+12-12 18:44:58.881  7725  7725 D PlayMatch: kaynak başlatılıyor: 4KHDHub (sunucu) başlangıç=200.0 dk
+12-12 18:44:59.084  7725  7725 D PlayMatch: STATE_ENDED sahte: başlangıç=200.0 dk süre=145.0 dk oynanan=201 ms -> kayıt yok, kapanış yok
+12-12 18:45:01.688  7725  7725 D PlayMatch: oynatıcı hatası: 4KHDHub (faz=Starting) ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED (3003)
+12-12 18:45:01.688  7725  7725 D PlayMatch: oynatıcı hatası: 4KHDHub (ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED (3003)) faz=Starting
+12-12 18:45:01.689  7725  7725 D PlayMatch: kaynak başlatılıyor: 4KHDHub (sunucu) başlangıç=200.0 dk
+12-12 18:45:03.102  7725  7725 D PlayMatch: kaynak yoklama uyarısı (Http), oynatıcıya devrediliyor: 4KHDHub
+12-12 18:45:06.956  7725  7725 D PlayMatch: sahte bitiş: kaynak=4KHDHub (sunucu) başlangıç=200.0 dk süre=145.0 dk elle=false yol=onDuration -> reddedildi, kayıt yok
+12-12 18:45:06.956  7725  7725 D PlayMatch: kaynak başlatılıyor: 4KHDHub (sunucu) başlangıç=200.0 dk
+12-12 18:45:07.025  7725  7725 D PlayMatch: STATE_ENDED sahte: başlangıç=200.0 dk süre=145.0 dk oynanan=68 ms -> kayıt yok, kapanış yok
+12-12 18:45:13.930  7725  7725 D PlayMatch: oynatıcı hatası: 4KHDHub (faz=Starting) ERROR_CODE_IO_UNSPECIFIED (2000)
+12-12 18:45:13.930  7725  7725 D PlayMatch: oynatıcı hatası: 4KHDHub (ERROR_CODE_IO_UNSPECIFIED (2000)) faz=Starting
+12-12 18:45:13.932  7725  7725 D PlayMatch: kaynak başlatılıyor: 4KHDHub (sunucu) başlangıç=200.0 dk
+12-12 18:45:15.390  7725  7725 D PlayMatch: kaynak yoklamada elendi (NotMedia): 4KHDHub (sunucu)
+12-12 18:45:15.395  7725  7725 D PlayMatch: kaynak başlatılıyor: 4KHDHub (sunucu) başlangıç=200.0 dk
+12-12 18:45:18.970  7725  7725 D PlayMatch: oynatıcı hatası: 4KHDHub (faz=Starting) ERROR_CODE_IO_UNSPECIFIED (2000)
+12-12 18:45:18.970  7725  7725 D PlayMatch: oynatıcı hatası: 4KHDHub (ERROR_CODE_IO_UNSPECIFIED (2000)) faz=Starting
+12-12 18:45:18.971  7725  7725 D PlayMatch: kaynak başlatılıyor: 4KHDHub (sunucu) başlangıç=200.0 dk
+12-12 18:45:25.931  7725  7725 D PlayMatch: oynatıcı hatası: 4KHDHub (faz=Starting) ERROR_CODE_IO_UNSPECIFIED (2000)
+12-12 18:45:25.931  7725  7725 D PlayMatch: oynatıcı hatası: 4KHDHub (ERROR_CODE_IO_UNSPECIFIED (2000)) faz=Starting
+12-12 18:45:25.933  7725  7725 D PlayMatch: kaynak başlatılıyor: 4KHDHub (sunucu) başlangıç=200.0 dk
+12-12 18:45:27.263  7725  7725 D PlayMatch: ilk kare: 4KHDHub (faz=Starting)
+12-12 18:45:27.305  7725  7725 D PlayMatch: sahte bitiş: kaynak=4KHDHub (sunucu) başlangıç=200.0 dk süre=145.0 dk elle=false yol=onDuration -> reddedildi, kayıt yok
+12-12 18:45:27.306  7725  7725 D PlayMatch: kaynak başlatılıyor: 4KHDHub (sunucu) başlangıç=200.0 dk
+12-12 18:45:31.448  7725  7725 D PlayMatch: ilk kare: 4KHDHub (faz=Starting)
+12-12 18:45:32.487  7725  7725 D PlayMatch: sahte bitiş: kaynak=4KHDHub (sunucu) başlangıç=200.0 dk süre=145.0 dk elle=false yol=onDuration -> reddedildi, kayıt yok
+12-12 18:45:32.488  7725  7725 D PlayMatch: kaynak başlatılıyor: 4KHDHub (sunucu) başlangıç=200.0 dk
+12-12 18:45:37.977  7725  7725 D PlayMatch: oynatıcı hatası: 4KHDHub (faz=Starting) ERROR_CODE_IO_UNSPECIFIED (2000)
+12-12 18:45:37.977  7725  7725 D PlayMatch: oynatıcı hatası: 4KHDHub (ERROR_CODE_IO_UNSPECIFIED (2000)) faz=Starting
+12-12 18:45:37.978  7725  7725 D PlayMatch: kaynak başlatılıyor: 4KHDHub (sunucu) başlangıç=200.0 dk
+12-12 18:45:39.286  7725  7725 D PlayMatch: kaynak yoklama uyarısı (Http), oynatıcıya devrediliyor: 4KHDHub
+12-12 18:45:49.293  7725  7725 D PlayMatch: kaynak başlatılıyor: 4KHDHub (sunucu) başlangıç=200.0 dk
+12-12 18:45:50.591  7725  7725 D PlayMatch: oynatıcı hatası: 4KHDHub (faz=Starting) ERROR_CODE_IO_UNSPECIFIED (2000)
+12-12 18:45:50.591  7725  7725 D PlayMatch: oynatıcı hatası: 4KHDHub (ERROR_CODE_IO_UNSPECIFIED (2000)) faz=Starting
+12-12 18:45:50.593  7725  7725 D PlayMatch: kaynak başlatılıyor: 4KHDHub (sunucu) başlangıç=200.0 dk
+12-12 18:45:51.803  7725  7725 D PlayMatch: kaynak yoklama uyarısı (Http), oynatıcıya devrediliyor: 4KHDHub
+12-12 18:46:01.812  7725  7725 D PlayMatch: kaynak başlatılıyor: MoviesDrive (sunucu) başlangıç=200.0 dk
+12-12 18:46:02.934  7725  7725 D PlayMatch: kaynak yoklama uyarısı (Http), oynatıcıya devrediliyor: MoviesDrive
+12-12 18:46:12.944  7725  7725 D PlayMatch: kaynak başlatılıyor: Jinbe (sunucu) başlangıç=200.0 dk
+12-12 18:46:14.306  7725  7725 D PlayMatch: oynatıcı hatası: Jinbe (faz=Starting) ERROR_CODE_IO_UNSPECIFIED (2000)
+12-12 18:46:14.306  7725  7725 D PlayMatch: oynatıcı hatası: Jinbe (ERROR_CODE_IO_UNSPECIFIED (2000)) faz=Starting
+12-12 18:46:14.308  7725  7725 D PlayMatch: kaynak başlatılıyor: 🧲 Torrentio (?) başlangıç=200.0 dk
+12-12 18:46:29.267  7725  7725 D PlayMatch: sahte bitiş: kaynak=🧲 Torrentio (?) başlangıç=200.0 dk süre=145.0 dk elle=false yol=onDuration -> reddedildi, kayıt yok
+12-12 18:46:29.268  7725  7725 D PlayMatch: kaynak başlatılıyor: 🧲 Torrentio (?) başlangıç=200.0 dk
+12-12 18:46:29.269  7725  7725 D PlayMatch: ilk kare olayı yok sayıldı (eski kaynaktan kalma): 🧲 Torrentio
+12-12 18:46:29.271  7725  7725 D PlayMatch: takılma-ayrıntı kaynak=🧲 Torrentio bitHızı=bilinmiyor bantTahmini=5.66 Mbps tampon=0.0 sn
+12-12 18:47:05.288  7725  7725 D PlayMatch: oynatıcı hatası: 🧲 Torrentio (faz=Starting) ERROR_CODE_PARSING_CONTAINER_MALFORMED (3001)
+12-12 18:47:05.288  7725  7725 D PlayMatch: oynatıcı hatası: 🧲 Torrentio (ERROR_CODE_PARSING_CONTAINER_MALFORMED (3001)) faz=Starting
+12-12 18:47:05.289  7725  7725 D PlayMatch: kaynak başlatılıyor: 🧲 Torrentio (?) başlangıç=200.0 dk
+12-12 18:47:45.295  7725  7725 D PlayMatch: kaynak başlatılıyor: 🧲 Torrentio (?) başlangıç=200.0 dk
+12-12 18:48:24.425  7725  7725 D PlayMatch: sahte bitiş: kaynak=🧲 Torrentio (?) başlangıç=200.0 dk süre=145.0 dk elle=false yol=onDuration -> reddedildi, kayıt yok
+12-12 18:48:24.425  7725  7725 D PlayMatch: kaynak başlatılıyor: 🧲 Torrentio (?) başlangıç=200.0 dk
+12-12 18:48:24.430  7725  7725 D PlayMatch: ilk kare olayı yok sayıldı (eski kaynaktan kalma): 🧲 Torrentio
+12-12 18:48:24.431  7725  7725 D PlayMatch: takılma-ayrıntı kaynak=🧲 Torrentio bitHızı=bilinmiyor bantTahmini=123.79 Mbps tampon=0.0 sn
+12-12 18:48:34.762  7725  7725 D PlayMatch: sahte bitiş: kaynak=🧲 Torrentio (?) başlangıç=200.0 dk süre=145.0 dk elle=false yol=onDuration -> reddedildi, kayıt yok
+12-12 18:48:34.763  7725  7725 D PlayMatch: kaynak başlatılıyor: 🧲 Torrentio (?) başlangıç=200.0 dk
+12-12 18:48:34.763  7725  7725 D PlayMatch: ilk kare olayı yok sayıldı (eski kaynaktan kalma): 🧲 Torrentio
+12-12 18:48:34.764  7725  7725 D PlayMatch: takılma-ayrıntı kaynak=🧲 Torrentio bitHızı=bilinmiyor bantTahmini=4.62 Mbps tampon=0.0 sn
+12-12 18:48:56.659  7725  7725 D PlayMatch: sahte bitiş: kaynak=🧲 Torrentio (?) başlangıç=200.0 dk süre=145.0 dk elle=false yol=onDuration -> reddedildi, kayıt yok
+12-12 18:48:56.660  7725  7725 D PlayMatch: kaynak başlatılıyor: 🧲 Torrentio (?) başlangıç=200.0 dk
+12-12 18:48:56.661  7725  7725 D PlayMatch: ilk kare olayı yok sayıldı (eski kaynaktan kalma): 🧲 Torrentio
+12-12 18:48:56.662  7725  7725 D PlayMatch: takılma-ayrıntı kaynak=🧲 Torrentio bitHızı=bilinmiyor bantTahmini=200.76 Mbps tampon=0.0 sn
+12-12 18:49:13.460  7725  7725 D PlayMatch: sahte bitiş: kaynak=🧲 Torrentio (?) başlangıç=200.0 dk süre=145.0 dk elle=false yol=onDuration -> reddedildi, kayıt yok
+12-12 18:49:13.461  7725  7725 D PlayMatch: kaynak başlatılıyor: 🧲 Torrentio (?) başlangıç=200.0 dk
+12-12 18:49:13.464  7725  7725 D PlayMatch: ilk kare olayı yok sayıldı (eski kaynaktan kalma): 🧲 Torrentio
+12-12 18:49:13.465  7725  7725 D PlayMatch: takılma-ayrıntı kaynak=🧲 Torrentio bitHızı=bilinmiyor bantTahmini=261.71 Mbps tampon=0.0 sn
+12-12 18:49:37.756  7725  7725 D PlayMatch: sahte bitiş: kaynak=🧲 Torrentio (?) başlangıç=200.0 dk süre=145.0 dk elle=false yol=onDuration -> reddedildi, kayıt yok
+12-12 18:49:37.757  7725  7725 D PlayMatch: kaynak başlatılıyor: 🧲 Torrentio (?) başlangıç=200.0 dk
+12-12 18:49:37.761  7725  7725 D PlayMatch: ilk kare olayı yok sayıldı (eski kaynaktan kalma): 🧲 Torrentio
+12-12 18:49:37.761  7725  7725 D PlayMatch: takılma-ayrıntı kaynak=🧲 Torrentio bitHızı=24.20 Mbps bantTahmini=11.53 Mbps tampon=0.0 sn
+12-12 18:49:59.078  7725  7725 D PlayMatch: sahte bitiş: kaynak=🧲 Torrentio (?) başlangıç=200.0 dk süre=145.0 dk elle=false yol=onDuration -> reddedildi, kayıt yok
+12-12 18:49:59.079  7725  7725 D PlayMatch: kaynak başlatılıyor: 🧲 Torrentio (?) başlangıç=200.0 dk
+12-12 18:49:59.081  7725  7725 D PlayMatch: ilk kare olayı yok sayıldı (eski kaynaktan kalma): 🧲 Torrentio
+12-12 18:49:59.082  7725  7725 D PlayMatch: takılma-ayrıntı kaynak=🧲 Torrentio bitHızı=bilinmiyor bantTahmini=716.43 Mbps tampon=0.0 sn
+12-12 18:50:17.800  7725  7725 D PlayMatch: sahte bitiş: kaynak=🧲 Torrentio (?) başlangıç=200.0 dk süre=145.0 dk elle=false yol=onDuration -> reddedildi, kayıt yok
+12-12 18:50:17.800  7725  7725 D PlayMatch: kaynak başlatılıyor: 🧲 Torrentio (?) başlangıç=200.0 dk
+12-12 18:50:17.802  7725  7725 D PlayMatch: ilk kare olayı yok sayıldı (eski kaynaktan kalma): 🧲 Torrentio
+12-12 18:50:17.802  7725  7725 D PlayMatch: takılma-ayrıntı kaynak=🧲 Torrentio bitHızı=bilinmiyor bantTahmini=336.15 Mbps tampon=0.0 sn
+12-12 18:50:57.805  7725  7725 D PlayMatch: kaynak başlatılıyor: 🧲 Torrentio (?) başlangıç=200.0 dk
+12-12 18:51:18.066  7725  7725 W PlayMatch: Ağ veya HLS canlı pencere hatası yakalandı (ERROR_CODE_IO_BAD_HTTP_STATUS): akış tazeleniyor pos=12000000 deneme=1
+12-12 18:51:26.069  7725  7725 W PlayMatch: Seek sonrası 8 saniye tamponlama aşıldı: veri akmıyor, akış otomatik kurtarılıyor pos=12000000 buffered=12000000
+12-12 18:51:34.072  7725  7725 D PlayMatch: Seek sonrası watchdog vazgeçti: deneme sınırı aşıldı
+12-12 18:51:37.813  7725  7725 D PlayMatch: kaynak başlatılıyor: 🧲 Torrentio (?) başlangıç=200.0 dk
+12-12 18:51:58.009  7725  7725 W PlayMatch: Ağ veya HLS canlı pencere hatası yakalandı (ERROR_CODE_IO_BAD_HTTP_STATUS): akış tazeleniyor pos=12000000 deneme=1
+12-12 18:52:06.013  7725  7725 W PlayMatch: Seek sonrası 8 saniye tamponlama aşıldı: veri akmıyor, akış otomatik kurtarılıyor pos=12000000 buffered=12000000
+12-12 18:52:14.015  7725  7725 D PlayMatch: Seek sonrası watchdog vazgeçti: deneme sınırı aşıldı
+12-12 18:52:15.267  7725  7725 W PlayMatch: Ağ veya HLS canlı pencere hatası yakalandı (ERROR_CODE_IO_BAD_HTTP_STATUS): akış tazeleniyor pos=12000000 deneme=2
+12-12 18:52:23.269  7725  7725 D PlayMatch: Seek sonrası watchdog vazgeçti: deneme sınırı aşıldı

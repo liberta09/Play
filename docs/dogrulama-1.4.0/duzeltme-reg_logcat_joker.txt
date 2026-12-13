@@ -1,0 +1,33 @@
+12-12 23:23:20.763 D/AndroidRuntime(14085): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 23:23:20.796 D/AndroidRuntime(14085): Calling main entry com.android.commands.uiautomator.Launcher
+12-12 23:23:21.874 D/AndroidRuntime(14085): Shutting down VM
+12-12 23:23:22.057 D/AndroidRuntime(14101): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 23:23:22.088 D/AndroidRuntime(14101): Calling main entry com.android.commands.input.Input
+12-12 23:23:22.105 D/AndroidRuntime(14101): Shutting down VM
+12-12 23:23:25.837 D/PlayMatch(13936): kaynak başlatılıyor: 4KHDHub (index.videocontentscdn.workers.dev) başlangıç=2.1 dk
+12-12 23:23:27.131 D/PlayMatch(13936): kaynak yoklama uyarısı (Http), oynatıcıya devrediliyor: 4KHDHub
+12-12 23:23:40.646 D/PlayMatch(13936): kaynak başlatılıyor: DesiFlix (fyvio.songoku.qzz.io) başlangıç=2.1 dk
+12-12 23:23:52.377 D/PlayMatch(13936): kaynak boyutu çok küçük (sahte kaynak): macdn.aoneroom.com (824720B)
+12-12 23:23:55.652 D/PlayMatch(13936): kaynak başlatılıyor: Reanime (fetch8.flixcloud.cc) başlangıç=2.1 dk
+12-12 23:23:56.186 D/PlayMatch(13936): kaynak yoklama uyarısı (Http), oynatıcıya devrediliyor: Reanime
+12-12 23:24:06.190 D/PlayMatch(13936): kaynak başlatılıyor: 🌸 PersianStremio (cinamatic.top) başlangıç=2.1 dk
+12-12 23:24:07.634 D/PlayMatch(13936): kaynak yoklamada elendi (NotMedia): 🌸 PersianStremio (cinamatic.top)
+12-12 23:24:07.636 D/PlayMatch(13936): kaynak başlatılıyor: 🌸 PersianStremio (nairobi.saymyname.website) başlangıç=2.1 dk
+12-12 23:24:07.919 W/PlayMatch(13936): Ağ veya HLS canlı pencere hatası yakalandı (ERROR_CODE_IO_BAD_HTTP_STATUS): akış tazeleniyor pos=125971 deneme=1
+12-12 23:24:07.996 D/PlayMatch(13936): kaynak yoklama uyarısı (Http), oynatıcıya devrediliyor: 🌸 PersianStremio
+12-12 23:24:18.004 D/PlayMatch(13936): kaynak başlatılıyor: 🏰 Castle (img1.hscow.com) başlangıç=2.1 dk
+12-12 23:24:18.800 I/PlayMatch(13936): ses parçaları: audio/mp4a-latm 2k dil=und destek=evet seçili=evet
+12-12 23:24:18.834 I/PlayMatch(13936): Video çözücü: decoder=OMX.google.h264.decoder tür=yazılım süre=35ms
+12-12 23:24:18.859 I/PlayMatch(13936): Ses çözücü: decoder=OMX.google.aac.decoder süre=8ms
+12-12 23:24:19.072 D/PlayMatch(13936): ilk kare: 🏰 Castle (faz=Starting)
+12-12 23:24:19.094 D/PlayMatch(13936): süre kontrolü kaynak=🏰 Castle (img1.hscow.com) süre=121.8 dk beklenen=122 dk tür=Movie -> Ok
+12-12 23:25:19.285 D/AndroidRuntime(14483): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 23:25:19.322 D/AndroidRuntime(14483): Calling main entry com.android.commands.input.Input
+12-12 23:25:19.351 D/AndroidRuntime(14483): Shutting down VM
+12-12 23:25:21.228 D/AndroidRuntime(14498): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 23:25:21.262 D/AndroidRuntime(14498): Calling main entry com.android.commands.input.Input
+12-12 23:25:21.280 D/AndroidRuntime(14498): Shutting down VM
+12-12 23:25:21.442 D/PlayMatch(13936): takılma kaynak=🏰 Castle sayı=0 toplam=0.0 sn oynama=1 dk
+12-12 23:25:21.442 D/PlayMatch(13936): takılma-ayrıntı kaynak=🏰 Castle bitHızı=bilinmiyor bantTahmini=94.82 Mbps tampon=22.4 sn
+
+# Sayım: FATAL=0 VerifyError=0 ANR=0

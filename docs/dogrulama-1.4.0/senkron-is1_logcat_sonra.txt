@@ -1,0 +1,9 @@
+12-12 23:43:52.820 D/PlayMatch(16486): kaynak başlatılıyor: DesiFlix (fyvio.songoku.qzz.io) başlangıç=33.8 dk
+12-12 23:44:06.603 D/PlayMatch(16486): kaynak boyutu çok küçük (sahte kaynak): macdn.aoneroom.com (824720B)
+12-12 23:44:07.827 D/PlayMatch(16486): kaynak başlatılıyor: Reanime (fetch8.flixcloud.cc) başlangıç=33.8 dk
+12-12 23:44:08.240 D/PlayMatch(16486): kaynak yoklama uyarısı (Http), oynatıcıya devrediliyor: Reanime
+12-12 23:44:20.474 W/PlayMatch(16486): Ağ veya HLS canlı pencere hatası yakalandı (ERROR_CODE_IO_BAD_HTTP_STATUS): akış tazeleniyor pos=2030831 deneme=1
+12-12 23:44:21.747 D/PlayMatch(16486): kaynak başlatılıyor: MoviesDrive (ddl2.cloudserver-1692962369.workers.dev) başlangıç=33.8 dk
+12-12 23:44:23.497 D/PlayMatch(16486): oynatıcı hatası: MoviesDrive (faz=Starting) ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED (3003)
+12-12 23:44:23.497 D/PlayMatch(16486): oynatıcı hatası: MoviesDrive (ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED (3003)) faz=Starting
+12-12 23:44:23.499 D/PlayMatch(16486): kaynak başlatılıyor: MoviesDrive (ddl2.cloudserver-1692961842.workers.dev) başlangıç=33.8 dk

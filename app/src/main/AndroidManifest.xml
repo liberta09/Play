@@ -24,6 +24,14 @@
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <uses-feature android:name="android.software.leanback" android:required="false" />
 
+    <!-- Play Özeti: paylaşım hedefi var mı (yoksa Paylaş düğmesi gizlenir; Android 11+ paket görünürlüğü). -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.SEND" />
+            <data android:mimeType="image/png" />
+        </intent>
+    </queries>
+
     <application
         android:name=".PlayApp"
         android:allowBackup="false"
@@ -90,6 +98,7 @@
             android:name=".ui.player.PlayerActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|navigation|uiMode"
             android:exported="false"
+            android:supportsPictureInPicture="true"
             android:screenOrientation="sensorLandscape" />
 
         <!-- Reklamsız web görünümü; Ayarlar > Eklentiler > Web siteleri'nden adres verilerek açılır. -->

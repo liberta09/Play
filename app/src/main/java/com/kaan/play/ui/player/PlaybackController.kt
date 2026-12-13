@@ -20,6 +20,7 @@ import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.HttpDataSource
+import com.kaan.play.data.subtitle.SpeechActivitySource
 import com.kaan.play.data.torrent.TorrentDiag
 import androidx.media3.datasource.ResolvingDataSource
 import androidx.media3.datasource.cache.Cache
@@ -164,8 +165,34 @@ class PlaybackController(
 
     private val bandwidthMeter = DefaultBandwidthMeter.getSingletonInstance(context)
 
+    /** "Gece modu" ses işlemcisi: ses hattında hep durur, kapalıyken baytları olduğu gibi geçirir. */
+    private val nightModeProcessor = NightModeAudioProcessor()
+
+    /** Gece modu açık mı (Parçalar > Ses); oynarken değiştirilebilir, yeniden hazırlama gerekmez. */
+    var nightMode: Boolean by mutableStateOf(false)
+        private set
+
+    /** Gece modu kullanıcı tarafından değişince (kalıcı kayıt için etkinlik bağlar). */
+    var onNightModeChanged: ((Boolean) -> Unit)? = null
+
+    fun applyNightMode(enabled: Boolean, fromUser: Boolean = false) {
+        nightModeProcessor.enabled = enabled
+        nightMode = enabled
+        if (fromUser) onNightModeChanged?.invoke(enabled)
+    }
+
+    /** Oturumluk uyku zamanlayıcısı (Parçalar paneli + üst çubuk rozeti). */
+    val sleepTimer = SleepTimer()
+
+    /** Otomatik altyazı eşitlemesinin konuşma dinleyicisi: ses hattında hep durur, sesi değiştirmez; yalnızca istenince ölçer. */
+    private val speechTap = SpeechActivityTap()
+
+    override fun speechActivity(): SpeechActivitySource = speechTap
+
+    override fun isPlaying(): Boolean = player.isPlaying
+
     val player: ExoPlayer = run {
-        val renderersFactory = PlayRenderersFactory(context)
+        val renderersFactory = PlayRenderersFactory(context, nightModeProcessor, speechTap)
             .setEnableDecoderFallback(true)
 
         // [ADIM 4] TV Box RAM sınırı (b7dab38) + Telefon 4K yüksek bit hızı uyumu (PlayerBufferConfig)
@@ -336,6 +363,9 @@ class PlaybackController(
 
     /** Videonun süresi öğrenildi (ms; canlı yayında çağrılmaz): içerik doğrulaması süreyi TMDB süresiyle karşılaştırır. */
     var onDurationKnown: ((Long) -> Unit)? = null
+
+    /** Elle ya da atlama düğmesiyle yapılan sarmanın hedefi (ms); sahte bitiş kuralı "sona sarıldı mı"yı buradan öğrenir. */
+    var onExplicitSeek: ((Long) -> Unit)? = null
 
     init {
         player.addListener(object : Player.Listener {
@@ -640,7 +670,9 @@ class PlaybackController(
         watchdogReprepareCount = 0
         startSeekWatchdog()
         val duration = player.duration.takeIf { it != C.TIME_UNSET } ?: Long.MAX_VALUE
-        player.seekTo((player.currentPosition + deltaMs).coerceIn(0L, duration))
+        val target = (player.currentPosition + deltaMs).coerceIn(0L, duration)
+        onExplicitSeek?.invoke(target)
+        player.seekTo(target)
     }
 
     fun seekTo(positionMs: Long) {
@@ -649,6 +681,7 @@ class PlaybackController(
         cancelSeekWatchdog()
         watchdogReprepareCount = 0
         startSeekWatchdog()
+        onExplicitSeek?.invoke(positionMs.coerceAtLeast(0L))
         player.seekTo(positionMs.coerceAtLeast(0L))
     }
 

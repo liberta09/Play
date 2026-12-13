@@ -1,0 +1,16 @@
+adb install -r app/build/outputs/apk/release/Play-1.4.0.apk -> Performing Streamed Install Success
+SHA-256: 53843e412e53542ac79bac07ea809692ac9391765b15ac10d0a83e933d3f8494
+Boyut: 68067588 bayt (önceki 597bc31 APK: 68053012 bayt; fark +14576 bayt)
+    versionCode=52 minSdk=24 targetSdk=37
+    versionName=1.4.0
+    lastUpdateTime=2026-12-12 23:59:38
+    pkgFlags=[ HAS_CODE ALLOW_CLEAR_USER_DATA LARGE_HEAP ]
+(pkgFlags'ta DEBUGGABLE yok: release)
+
+--- Son APK (odak düzeltmesi + karar logu, 2026-12-13 00:13) ---
+adb install -r Play-1.4.0.apk -> Performing Streamed Install / Success
+SHA-256: 786bcb84efdb1f4463fe56b12920549340ab9d87436241b5b49da0fd03f15585
+Boyut: 68068076 bayt (597bc31 APK: 68053012 bayt; fark +15064 bayt)
+Cihazdaki base.apk sha256sum: 786bcb84efdb1f4463fe56b12920549340ab9d87436241b5b49da0fd03f15585 (aynı; 2026-12-13 08:58 LDPlayer yeniden açıldıktan sonra doğrulandı)
+versionCode=52 versionName=1.4.0 flags=[ HAS_CODE ALLOW_CLEAR_USER_DATA LARGE_HEAP ] (DEBUGGABLE yok)
+Not: senkron-01/02/03 ve İŞ 1 kanıtları önceki APK (53843e41…) ile; diğerleri son APK ile.

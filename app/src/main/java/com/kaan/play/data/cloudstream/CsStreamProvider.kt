@@ -58,7 +58,7 @@ class CsStreamProvider(
                         if (streams.isNotEmpty()) break
                     }
                     if (streams.isEmpty()) {
-                        Log.w(TAG, "${plugin.name}: canlı kanal için akış bulunamadı (${request.dataUrl})")
+                        Log.w(TAG, "${plugin.name}: canlı kanal için akış bulunamadı (${com.kaan.play.data.stream.StreamLog.hostOf(request.dataUrl.orEmpty())})")
                         send(StreamResult.Failed(source, FailureReason.Network))
                     } else {
                         send(StreamResult.Found(source, streams))

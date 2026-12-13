@@ -1,0 +1,14 @@
+ilk kare: 12-12 22:57:02.523
+60 sn sonra:     mResumedActivity: ActivityRecord{2e8c88 u0 com.kaan.play/.ui.player.PlayerActivity t13}
+FATAL: 0  VerifyError: 0  ANR: 0
+---
+12-12 22:56:57.676  1597  7846 I ActivityManager: START u0 {cmp=com.kaan.play/.ui.player.PlayerActivity (has extras)} from uid 10211
+12-12 22:57:01.400  9820  9820 D PlayMatch: kaynak başlatılıyor: DiziBOX TV (dbx.molystream.org) başlangıç=1.8 dk
+12-12 22:57:02.226  9820  9820 I PlayMatch: ses parçaları: audio/mp4a-latm 2k dil=und destek=evet seçili=evet
+12-12 22:57:02.248  9820  9820 I PlayMatch: Video çözücü: decoder=OMX.google.h264.decoder tür=yazılım süre=21ms
+12-12 22:57:02.255  9820  9820 I PlayMatch: Ses çözücü: decoder=OMX.google.aac.decoder süre=6ms
+12-12 22:57:02.523  9820  9820 D PlayMatch: ilk kare: DiziBOX TV (faz=Starting)
+12-12 22:57:02.993  9820  9820 D PlayMatch: süre kontrolü kaynak=DiziBOX TV (dbx.molystream.org) süre=44.6 dk beklenen=43 dk tür=Tv -> Ok
+12-12 22:57:12.524  9820  9820 D PlayMatch: kaynak araması oynatmaya öncelik için durduruluyor (ilk kareden 10000ms sonra)
+12-12 22:58:06.618  9820  9820 D PlayMatch: takılma kaynak=DiziBOX TV sayı=0 toplam=0.0 sn oynama=1 dk
+12-12 22:58:06.618  9820  9820 D PlayMatch: takılma-ayrıntı kaynak=DiziBOX TV bitHızı=2.80 Mbps bantTahmini=23.73 Mbps tampon=16.3 sn

@@ -45,6 +45,8 @@ import com.kaan.play.i18n.AppLanguage
 import com.kaan.play.data.player.TurkishAudioTrackRules
 import com.kaan.play.data.player.TurkishAudioVerifier
 import com.kaan.play.data.player.TurkishVerifyDecision
+import com.kaan.play.data.player.SleepTimerOption
+import com.kaan.play.data.player.SleepTimerRules
 import com.kaan.play.data.provider.LiveCatalogRules
 import com.kaan.play.data.settings.SettingsRepository
 import com.kaan.play.data.settings.ThemeMode
@@ -146,6 +148,20 @@ class PlayerActivity : AppCompatActivity() {
     private var leaving = false
     private var finishedForAdvance = false
 
+    /** Resim içinde resim (yalnızca dokunmatik cihaz; Ayarlar > Oynatıcı anahtarı). PiP'te oynatıcı ekranı yerine yalnızca video + altyazı. */
+    private var pip: PictureInPicture? = null
+    private var inPip by mutableStateOf(false)
+    private var pipEnabled = SettingsRepository.DEFAULT_PIP_ENABLED
+    private var pipVisited by mutableStateOf(false)
+    private var sleepStopped = false
+    private var launchingOtherActivity = false
+
+    /** PiP'ten büyütülüp Geri ile kapanırken uygulamanın ana görevine (oynatıcıyı açan ekrana) dönülür; pencere kapatılınca dönülmez. */
+    private var returnToAppOnFinish = true
+
+    /** Bu yüklemenin sayaçları (başlangıç konumu, gerçekten oynanan süre, sona sarma): sahte bitiş kuralı [PlaybackEndRules]. */
+    private val loadTracker = PlaybackLoadTracker(SystemClock::elapsedRealtime)
+
     /** Bölümler paneli: tek aktif kaynak araması; yeni seçim öncekini iptal eder. */
     private var episodeJob: Job? = null
 
@@ -205,7 +221,16 @@ class PlayerActivity : AppCompatActivity() {
             return
         }
         session = parsed
+        if (BuildConfig.DEBUG) {
+            // Test: oturumun başlangıç konumunu zorla (ör. sahte bitiş için filmin süresinden uzun). Yayın derlemesinde okunmaz.
+            val forcedStartMs = incomingIntent.getLongExtra("play_test_start_ms", -1L)
+            if (forcedStartMs >= 0L) {
+                session = session.copy(startPositionMs = forcedStartMs)
+                android.util.Log.i("PlayerActivity", "play_test_start_ms: $forcedStartMs")
+            }
+        }
         activeTarget = parsed.target
+        closePreviousPlayer()
         orientationManuallyChosen = savedInstanceState?.getBoolean("play_orientation_manual",
             VideoOrientationPolicy.wasManuallyChosen(parsed.orientationManuallyChosen, parsed.portraitMode))
             ?: VideoOrientationPolicy.wasManuallyChosen(parsed.orientationManuallyChosen, parsed.portraitMode)
@@ -273,6 +298,8 @@ class PlayerActivity : AppCompatActivity() {
             torrentUrl = container.torrentServer::urlFor,
             bigBuffer = bigBuffer,
         )
+        setUpNightModeAndSleepTimer()
+        setUpPictureInPicture()
         skips = SkipController(
             scope = lifecycleScope,
             request = { session.target.request },
@@ -282,12 +309,19 @@ class PlayerActivity : AppCompatActivity() {
             startPositionMs = session.startPositionMs,
         )
         skips.attach(controller.player)
+        controller.onExplicitSeek = { target ->
+            loadTracker.onSeek(target, controller.durationMs())
+            if (BuildConfig.DEBUG) android.util.Log.d("PlayMatch", "sarma: hedef=%.1f dk".format(java.util.Locale.ROOT, target / 60_000.0))
+        }
         controller.player.addListener(object : Player.Listener {
             override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) {
                 followVideoOrientation(videoSize)
             }
 
             override fun onIsPlayingChanged(isPlaying: Boolean) {
+                loadTracker.onIsPlayingChanged(isPlaying)
+                if (isPlaying) sleepStopped = false
+                updatePip()
                 if (!isPlaying) saveProgress() // duraklatma
                 broadcastPartyControlIfHost()
             }
@@ -304,7 +338,17 @@ class PlayerActivity : AppCompatActivity() {
 
             override fun onPlaybackStateChanged(state: Int) {
                 if (state == Player.STATE_ENDED) {
+                    // Oynamadan biten yükleme (kaldığı yer kaynağın süresini aşıyor): kayıt, kapanış, sonraki bölüm, uyku yok.
+                    if (isPrematureEnd()) {
+                        onPrematureEnd()
+                        return
+                    }
                     saveProgress() // konum süreye eşitlenir: izlendi
+                    // Uyku zamanlayıcısı "Bölüm/Film sonunda": sonraki bölüme geçilmez, oynatıcı bittiği yerde durur.
+                    if (SleepTimerRules.blocksAutoNext(controller.sleepTimer.state)) {
+                        onSleepTimerExpired()
+                        return
+                    }
                     // Dizide sonraki bölüm varsa geçişi kart üstlenir (kapanmaz); yoksa eskisi gibi kapan.
                     if (!autoNext.onEnded()) finish()
                 }
@@ -562,7 +606,12 @@ class PlayerActivity : AppCompatActivity() {
             }
             lifecycleScope.launch {
                 val item = container.downloads.mediaItem(offline.downloadId)
-                if (item == null) controller.markUnavailable() else controller.loadDownloaded(item, session.startPositionMs)
+                if (item == null) {
+                    controller.markUnavailable()
+                } else {
+                    loadTracker.reset(session.startPositionMs)
+                    controller.loadDownloaded(item, session.startPositionMs)
+                }
             }
         }
 
@@ -583,11 +632,16 @@ class PlayerActivity : AppCompatActivity() {
                     currentPartySession!!.room.tmdbId == (activeTarget ?: session.target).request.tmdbId
                 val isHost = isPartyActive && currentPartySession!!.isHost
                 val isGuest = isPartyActive && !currentPartySession!!.isHost
-                PlayerScreen(
+                val baseTarget = activeTarget ?: session.target
+                // PiP'ten dönünce yaş etiketi ve "kaldığın yerden" bildirimi yeniden gösterilmez.
+                val shownTarget = androidx.compose.runtime.remember(baseTarget, pipVisited) {
+                    if (pipVisited) baseTarget.copy(ageRating = null, ageRatingRegion = null) else baseTarget
+                }
+                if (inPip) PipPlayerView(controller, subtitles) else PlayerScreen(
                     controller = controller,
                     subtitles = subtitles,
-                    target = activeTarget ?: session.target,
-                    showResumeNotice = session.autoResumed && session.startPositionMs > 0,
+                    target = shownTarget,
+                    showResumeNotice = session.autoResumed && session.startPositionMs > 0 && !pipVisited,
                     canSwitchSource = offline == null,
                     levels = levels,
                     autoNext = autoNext,
@@ -623,9 +677,9 @@ class PlayerActivity : AppCompatActivity() {
                         container.appScope.launch { container.settings.setSlowConnectionMode(true) }
                     },
                     onDismissSlowPrompt = { slowConnectionPromptVisible = false },
-                    ageRating = resolvedAgeRating?.rating,
-                    ageRatingRegion = resolvedAgeRating?.region,
-                    onLockedChanged = { playbackLocked = it },
+                    ageRating = resolvedAgeRating?.rating?.takeUnless { pipVisited },
+                    ageRatingRegion = resolvedAgeRating?.region?.takeUnless { pipVisited },
+                    onLockedChanged = { playbackLocked = it; updatePip() },
                     watchPartySession = if (isPartyActive) currentPartySession else null,
                     isWatchPartyHost = isHost,
                     isWatchPartyGuest = isGuest,
@@ -669,7 +723,11 @@ class PlayerActivity : AppCompatActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 while (true) {
                     delay(AUTO_NEXT_TICK_MS)
-                    autoNext.tick(
+                    updatePip()
+                    // Sahte bitişte (kaynak değişimi bekleniyor) konum yanlış kaynağın sonudur: kart, geçiş ve uyku sayacı işlemez.
+                    if (controller.ui.ended && isPrematureEnd()) continue
+                    tickSleepTimer()
+                    if (!SleepTimerRules.blocksAutoNext(controller.sleepTimer.state)) autoNext.tick(
                         nowMs = SystemClock.elapsedRealtime(),
                         positionMs = controller.positionMs(),
                         durationMs = controller.durationMs(),
@@ -775,6 +833,11 @@ class PlayerActivity : AppCompatActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        launchingOtherActivity = false
+    }
+
     override fun onStart() {
         super.onStart()
         // Dönüşte (ör. başka uygulamadan) kontroller açık gelir; oynatma kullanıcıya bırakılır.
@@ -791,6 +854,11 @@ class PlayerActivity : AppCompatActivity() {
     override fun onStop() {
         super.onStop()
         if (!::controller.isInitialized) return
+        // PiP penceresinde oynarken durmaz; pencere kapatılınca [onPictureInPictureModeChanged] duraklatıp kaydeder.
+        if (inPip || isInPipModeSafe()) {
+            if (PipRules.pauseOnScreenOff(inPip = true, screenOn = isScreenOn())) pauseForScreenOff()
+            return
+        }
         controller.player.pause()
         saveProgress()
         if (::subtitles.isInitialized) {
@@ -801,7 +869,14 @@ class PlayerActivity : AppCompatActivity() {
     /** Çıkışta pencere parlaklığı bırakılır; sistem değeri geçerli olur. */
     override fun finish() {
         levels?.restoreBrightness()
-        super.finish()
+        // PiP oynatıcıyı ayrı bir göreve taşır: kapanınca son uygulamalarda boş "Play" kaydı kalmasın.
+        // Başka bir oynatıcı bu görevde açılıyorsa (sonraki bölüm) görev kaldırılmaz.
+        if (pipVisited && isTaskRoot && !launchingOtherActivity) {
+            if (returnToAppOnFinish) bringAppTaskToFront()
+            finishAndRemoveTask()
+        } else {
+            super.finish()
+        }
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
@@ -825,6 +900,8 @@ class PlayerActivity : AppCompatActivity() {
             LiveZapListHolder.remove(liveZapKey)
         }
         levels?.restoreBrightness()
+        pip?.unregister()
+        if (activePlayer?.get() === this) activePlayer = null
         if (::controller.isInitialized) {
             controller.release()
             val container = (application as PlayApp).container
@@ -876,7 +953,7 @@ class PlayerActivity : AppCompatActivity() {
             onSourceFailure = { stream, detail -> container.sourceHealth.recordFailure(stream.source, stream.url, detail) },
             load = ::loadStream,
             pausePlayback = controller::pause,
-            position = { controller.positionMs() },
+            position = ::resumePositionMs,
             clock = SystemClock::elapsedRealtime,
             sourceProbe = { stream ->
                 container.sourceProbe.probe(stream.url, stream.headers, timeoutMs = 1_500L)
@@ -1183,6 +1260,7 @@ class PlayerActivity : AppCompatActivity() {
         if (stream.dubbed) subtitles.suppressAuto() else subtitles.resumeAuto()
         subtitles.setStream(stream)
         if (previous != null) saveProgress()
+        loadTracker.reset(startMs, controller.player.isPlaying)
         controller.load(stream, startMs)
     }
 
@@ -1579,6 +1657,7 @@ class PlayerActivity : AppCompatActivity() {
     private fun advanceTo(next: NextPlayback, markWatched: Boolean = true) {
         if (leaving) return
         leaving = true
+        updatePip()
         lifecycleScope.launch {
             val container = appContainer
             val saved = container.library.progress(next.target)
@@ -1610,9 +1689,60 @@ class PlayerActivity : AppCompatActivity() {
             if (markWatched) finishedForAdvance = true
             saveProgress() // markWatched ise bu bölüm izlendi
             if (currentStream?.url?.let(TorrentLinks::isMagnet) == true) container.torrentEngine.closeActive()
+            SleepTimerHandoff.stash(controller.sleepTimer.state, SystemClock.elapsedRealtime())
             startActivity(nextSession.copy(portraitMode = portraitPlayback, orientationManuallyChosen = orientationManuallyChosen).toIntent(this@PlayerActivity))
             noTransition(open = false)
             finish()
+        }
+    }
+
+    /** Gece modu (kalıcı ayar) ve uyku zamanlayıcısı (oturumluk) bu oynatıcıya bağlanır. */
+    private fun setUpNightModeAndSleepTimer() {
+        val container = appContainer
+        controller.applyNightMode(runBlocking { container.settings.nightMode.first() })
+        controller.onNightModeChanged = { enabled -> container.appScope.launch { container.settings.setNightMode(enabled) } }
+        val timer = controller.sleepTimer
+        val request = session.target.request
+        timer.isSeries = AutoNextRules.canShowNextEpisodeButton(request.type, request.season, request.episode, request.addonType, 1L)
+        timer.isLive = LiveCatalogRules.isLiveRequest(request)
+        SleepTimerHandoff.take(SystemClock.elapsedRealtime())?.let(timer::restore)
+        timer.onSelected = { option ->
+            controller.player.volume = 1f
+            // "Bölüm sonunda": açık bir sonraki bölüm kartı kapanır; sayaç zaten bu seçenekte işlemez (AutoNext değişmedi).
+            if (option == SleepTimerOption.EndOfItem && ::autoNext.isInitialized && autoNext.phase != AutoNextPhase.Hidden) autoNext.cancel()
+        }
+        if (BuildConfig.DEBUG) {
+            val testSeconds = intent.getIntExtra("play_sleep_test_seconds", 0)
+            if (testSeconds > 0) {
+                intent.removeExtra("play_sleep_test_seconds")
+                timer.startTestSeconds(testSeconds)
+                android.util.Log.i("PlayerActivity", "play_sleep_test_seconds: $testSeconds sn")
+            }
+        }
+    }
+
+    /** Yarım saniyede bir: uyku zamanlayıcısı sayar, son 10 sn'de sesi kısar, süre dolunca duraklatır. */
+    private fun tickSleepTimer() {
+        val timer = controller.sleepTimer
+        val result = timer.tick(SystemClock.elapsedRealtime(), controller.positionMs(), controller.durationMs(), controller.ui.isPlaying)
+        if (!timer.state.active) return
+        controller.player.volume = result.volume
+        if (result.expired) onSleepTimerExpired()
+    }
+
+    /** Uyku zamanlayıcısı doldu: oynatma duraklar (oynatıcı kapanmaz), konum kaydedilir, ses eski seviyesine döner. */
+    private fun onSleepTimerExpired() {
+        // "Sonunda" seçeneği bittiğinde bu bölümün otomatik geçişi kalıcı olarak iptal edilir (zamanlayıcı temizlenince
+        // sayaç yeniden işlese bile biten bölümden sonrakine atlanmasın).
+        if (SleepTimerRules.blocksAutoNext(controller.sleepTimer.state) && ::autoNext.isInitialized) autoNext.cancel()
+        controller.sleepTimer.clear()
+        sleepStopped = true
+        if (controller.player.playWhenReady) controller.pause()
+        saveProgress()
+        Toast.makeText(this, R.string.sleep_timer_stopped, Toast.LENGTH_LONG).show()
+        lifecycleScope.launch {
+            delay(SLEEP_VOLUME_RESTORE_DELAY_MS) // duraklatma ses çıkışına ulaşsın; sonra ses geri gelir
+            controller.player.volume = 1f
         }
     }
 
@@ -1674,10 +1804,166 @@ class PlayerActivity : AppCompatActivity() {
         if (session.target.request.addonType in listOf("tv", "channel")) return
         val duration = controller.durationMs()
         if (duration <= 0 || controller.ui.error != null) return
+        // Tek koruma (tüm kayıt yolları): sahte bitiş, süreyi aşan konum ya da süreyi aşan başlangıç konumu yazılmaz.
+        if (!loadTracker.mayRecord(duration, controller.positionMs(), controller.ui.ended)) return
         val position = if (controller.ui.ended || finishedForAdvance) duration else controller.positionMs()
         val container = (application as PlayApp).container
         // Etkinlik kapanırken de tamamlansın diye uygulama kapsamında.
         container.appScope.launch { container.library.saveProgress(session.target, position, duration) }
+    }
+
+    // ---- resim içinde resim ----
+
+    private fun setUpPictureInPicture() {
+        val helper = PictureInPicture(this, controller)
+        if (!helper.supported) return
+        pip = helper
+        helper.onScreenOff = {
+            if (PipRules.pauseOnScreenOff(inPip || isInPipModeSafe(), screenOn = false)) pauseForScreenOff()
+        }
+        helper.register()
+        val settings = appContainer.settings
+        pipEnabled = runBlocking { settings.pipEnabled.first() }
+        lifecycleScope.launch { settings.pipEnabled.collect { pipEnabled = it; updatePip() } }
+    }
+
+    private fun canEnterPip(): Boolean {
+        val helper = pip ?: return false
+        val phase = coordinator?.phase
+        return PipRules.canEnter(
+            supported = helper.supported,
+            enabled = pipEnabled,
+            playing = controller.player.playWhenReady && !controller.ui.ended,
+            hasError = controller.ui.error != null,
+            sourceBusy = phase == SourcePhase.Resolving || phase == SourcePhase.Failed,
+            locked = playbackLocked,
+            sleepStopped = sleepStopped,
+            leaving = leaving || isFinishing || launchingOtherActivity,
+        )
+    }
+
+    private fun updatePip() {
+        if (!::controller.isInitialized) return
+        pip?.update(canEnterPip())
+    }
+
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (::controller.isInitialized && !launchingOtherActivity) pip?.enterOnUserLeave(canEnterPip())
+    }
+
+    /** Bu etkinlikten başka bir etkinlik açılırken (dosyadan altyazı seçici, sonraki bölüm) kendiliğinden PiP'e girilmez. */
+    @Deprecated("Activity API")
+    @Suppress("DEPRECATION")
+    override fun startActivityForResult(intent: android.content.Intent, requestCode: Int, options: Bundle?) {
+        launchingOtherActivity = true
+        updatePip()
+        super.startActivityForResult(intent, requestCode, options)
+    }
+
+    override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: android.content.res.Configuration) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+        inPip = isInPictureInPictureMode
+        if (isInPictureInPictureMode) {
+            pipVisited = true
+            return
+        }
+        if (lifecycle.currentState == Lifecycle.State.CREATED) {
+            // Pencere kapatıldı: oynatma durur, konum ve altyazı ayarları kaydedilir, oynatıcı kapanır.
+            if (::controller.isInitialized) {
+                controller.pause()
+                saveProgress()
+            }
+            if (::subtitles.isInitialized) subtitles.flush()
+            returnToAppOnFinish = false
+            finish()
+        } else {
+            // Büyütüldü: oynatma kesilmeden tam ekran (oynatıcı ekranı kontroller açık kurulur).
+            enterImmersive()
+        }
+    }
+
+    /** PiP'te ekran kapandı: oynatma durur, konum ve altyazı ayarları kaydedilir; pencere açık kalır, ekran açılınca kendiliğinden oynamaz. */
+    private fun pauseForScreenOff() {
+        if (!::controller.isInitialized) return
+        controller.pause()
+        saveProgress()
+        if (::subtitles.isInitialized) subtitles.flush()
+        android.util.Log.i("PlayPip", "ekran kapandı: PiP'te duraklatıldı")
+    }
+
+    private fun isScreenOn(): Boolean =
+        (getSystemService(POWER_SERVICE) as? android.os.PowerManager)?.isInteractive ?: true
+
+    private fun isInPipModeSafe(): Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInPictureInPictureMode
+
+    /** Uygulamanın ana görevini (oynatıcıyı açan detay/ana sayfa) öne getirir; PiP oynatıcıyı ayrı göreve taşıdığı için gerekir. */
+    private fun bringAppTaskToFront() {
+        runCatching {
+            val am = getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager
+            am.appTasks.firstOrNull { task -> task.taskInfo?.id.let { it != null && it != taskId } }?.moveToFront()
+        }.onFailure { android.util.Log.w("PlayPip", "uygulama görevi öne getirilemedi: ${it.message}") }
+    }
+
+    /** Yeni bir oynatıcı açılırken (ör. PiP açıkken uygulamadan başka içerik) eskisi kaydedilip kapanır: iki oynatıcı olmaz. */
+    private fun closePreviousPlayer() {
+        val previous = activePlayer?.get()
+        activePlayer = java.lang.ref.WeakReference(this)
+        if (previous == null || previous === this || previous.isFinishing || previous.leaving) return
+        previous.closeForNewPlayer()
+    }
+
+    private fun closeForNewPlayer() {
+        if (::controller.isInitialized) {
+            controller.pause()
+            saveProgress()
+        }
+        if (::subtitles.isInitialized) subtitles.flush()
+        leaving = true
+        returnToAppOnFinish = false
+        finish()
+    }
+
+    /** Bu yüklemenin bitişi sahte mi (canlı yayında kural uygulanmaz; eskisi gibi). */
+    private fun isPrematureEnd(): Boolean {
+        if (LiveCatalogRules.isLiveRequest(session.target.request)) return false
+        return !loadTracker.isRealEnd(controller.durationMs())
+    }
+
+    /**
+     * Sahte bitiş: izleme kaydı yazılmaz, oynatıcı kapanmaz. Çevrimiçide kaynak koordinatörü kaynağı reddeder ve yüklemenin başlangıç
+     * konumundan önceki/sıradaki kaynağa geçer. İndirilmiş kopyada başka kaynak olmadığından eskisi gibi kapanır (kayıtsız).
+     */
+    private fun onPrematureEnd() {
+        android.util.Log.d(
+            "PlayMatch",
+            "STATE_ENDED sahte: başlangıç=%.1f dk süre=%.1f dk oynanan=${loadTracker.playedMs()} ms -> kayıt yok, kapanış yok"
+                .format(java.util.Locale.ROOT, loadTracker.startPositionMs / 60_000.0, controller.durationMs() / 60_000.0),
+        )
+        val coord = coordinator
+        val url = currentStream?.url
+        if (coord == null || url == null) {
+            android.util.Log.d("PlayMatch", "sahte bitiş (çevrimdışı): kayıt yok, oynatıcı kapanıyor")
+            finish()
+            return
+        }
+        coord.onPrematureEnd(url, loadTracker.startPositionMs, controller.durationMs())
+    }
+
+    /** Kaynak koordinatörüne verilen "kaldığı yer": oynamadan sona varan yüklemede başlangıç konumu ([PlaybackEndRules.resumePosition]). */
+    private fun resumePositionMs(): Long {
+        val result = loadTracker.resumePosition(controller.durationMs(), controller.positionMs(), controller.ui.ended)
+        if (BuildConfig.DEBUG) {
+            android.util.Log.d(
+                "PlayMatch",
+                "kaldığı yer: başlangıç=%.1f konum=%.1f süre=%.1f dk oynanan=%d ms sarıldı=%b -> %.1f dk".format(
+                    java.util.Locale.ROOT, loadTracker.startPositionMs / 60_000.0, controller.positionMs() / 60_000.0,
+                    controller.durationMs() / 60_000.0, loadTracker.playedMs(), loadTracker.userSought, result / 60_000.0,
+                ),
+            )
+        }
+        return result
     }
 
     override fun onNewIntent(intent: android.content.Intent) {
@@ -1687,6 +1973,9 @@ class PlayerActivity : AppCompatActivity() {
             finish()
             return
         }
+        // Eski oturumun konumu kendi içeriğine yazılır (yeni oturuma geçmeden önce); iki oynatıcı olmaz, aynı oynatıcı yeni içeriği açar.
+        saveProgress()
+        if (::subtitles.isInitialized) subtitles.flush()
         session = parsed
         orientationManuallyChosen = VideoOrientationPolicy.wasManuallyChosen(parsed.orientationManuallyChosen, parsed.portraitMode)
         applyPlaybackOrientation(if (orientationManuallyChosen || autoPortraitEnabled) parsed.portraitMode else false)
@@ -1855,6 +2144,9 @@ class PlayerActivity : AppCompatActivity() {
     }
 
     private companion object {
+        /** Ekrandaki (ya da PiP'teki) son oynatıcı; yenisi açılınca eskisi kapanır. */
+        var activePlayer: java.lang.ref.WeakReference<PlayerActivity>? = null
         const val AUTO_NEXT_TICK_MS = 500L
+        const val SLEEP_VOLUME_RESTORE_DELAY_MS = 400L
     }
 }

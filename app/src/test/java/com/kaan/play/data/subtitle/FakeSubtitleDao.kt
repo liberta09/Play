@@ -3,6 +3,7 @@ package com.kaan.play.data.subtitle
 import com.kaan.play.data.db.SubtitleDao
 import com.kaan.play.data.db.SubtitleLanguageEntity
 import com.kaan.play.data.db.SubtitleOffsetEntity
+import com.kaan.play.data.db.SubtitleSyncRow
 
 /** Room'un REPLACE / birincil anahtar davranışını taklit eden bellek içi altyazı DAO'su (gerçek SQLite sınaması DaoTest'te). */
 class FakeSubtitleDao : SubtitleDao {
@@ -19,6 +20,9 @@ class FakeSubtitleDao : SubtitleDao {
     }
 
     override suspend fun offset(contentKey: String, subtitleKey: String): Long? = offsets[contentKey to subtitleKey]?.offsetMs
+
+    override suspend fun sync(contentKey: String, subtitleKey: String): SubtitleSyncRow? =
+        offsets[contentKey to subtitleKey]?.let { SubtitleSyncRow(it.offsetMs, it.rate) }
 
     override suspend fun putOffset(entity: SubtitleOffsetEntity) {
         writes++

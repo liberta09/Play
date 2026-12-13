@@ -1,0 +1,17 @@
+ilk kare: 12-12 22:53:45.276
+60 sn sonra:     mResumedActivity: ActivityRecord{45c81bf u0 com.kaan.play/.ui.player.PlayerActivity t13}
+FATAL: 0  VerifyError: 0  ANR: 0
+---
+12-12 22:53:29.422  1597  7846 I ActivityManager: START u0 {cmp=com.kaan.play/.ui.player.PlayerActivity (has extras)} from uid 10211
+12-12 22:53:33.273  9820  9820 D PlayMatch: kaynak başlatılıyor: 4KHDHub (ddl2.cloudserver-1692956676.workers.dev) başlangıç=31.4 dk
+12-12 22:53:34.898  9820  9820 D PlayMatch: oynatıcı hatası: 4KHDHub (faz=Starting) ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED (3003)
+12-12 22:53:34.898  9820  9820 D PlayMatch: oynatıcı hatası: 4KHDHub (ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED (3003)) faz=Starting
+12-12 22:53:38.400  9820  9820 D PlayMatch: kaynak başlatılıyor: 4KHDHub (rapid-mountain-6995.lasafa10262985.workers.dev) başlangıç=31.4 dk
+12-12 22:53:42.279  9820  9820 I PlayMatch: ses parçaları: audio/eac3 6k dil=hi destek=evet seçili=hayır; audio/eac3 6k dil=ta destek=evet seçili=hayır; audio/eac3 6k dil=te destek=evet seçili=hayır; audio/eac3 6k dil=en destek=evet seçili=evet
+12-12 22:53:42.295  9820  9820 I PlayMatch: Video çözücü: decoder=OMX.qcom.video.decoder.hevc tür=donanım süre=51ms
+12-12 22:53:42.306  9820  9820 I PlayMatch: Ses çözücü: decoder=ffmpegLavc63.1.101-eac3 süre=10ms
+12-12 22:53:45.276  9820  9820 D PlayMatch: ilk kare: 4KHDHub (faz=Starting)
+12-12 22:53:45.285  9820  9820 D PlayMatch: süre kontrolü kaynak=4KHDHub (rapid-mountain-6995.lasafa10262985.workers.dev) süre=145.0 dk beklenen=145 dk tür=Movie -> Ok
+12-12 22:53:55.281  9820  9820 D PlayMatch: kaynak araması oynatmaya öncelik için durduruluyor (ilk kareden 10000ms sonra)
+12-12 22:54:47.072  9820  9820 D PlayMatch: takılma kaynak=4KHDHub sayı=0 toplam=0.0 sn oynama=1 dk
+12-12 22:54:47.072  9820  9820 D PlayMatch: takılma-ayrıntı kaynak=4KHDHub bitHızı=bilinmiyor bantTahmini=3.20 Mbps tampon=12.8 sn

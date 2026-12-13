@@ -1,0 +1,3 @@
+# watch_history, tmdbId=969681 (userId, profileId, tmdbId, title, positionMs, durationMs, lastWatchedAt)
+('legacy-user', '3506fdba-aa30-4151-b88f-7d88d957313e', 969681, 'Örümcek-Adam: Yepyeni Bir Gün', 456458, 8700600, 1794324047740)
+('legacy-user', 'default', 969681, 'Örümcek-Adam: Yepyeni Bir Gün', 3571098, 8702304, 1797090113967)

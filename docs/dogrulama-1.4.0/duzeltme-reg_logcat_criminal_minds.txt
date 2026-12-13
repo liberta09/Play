@@ -1,0 +1,23 @@
+12-12 23:25:35.397 D/AndroidRuntime(14707): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 23:25:35.430 D/AndroidRuntime(14707): Calling main entry com.android.commands.uiautomator.Launcher
+12-12 23:25:36.478 D/AndroidRuntime(14707): Shutting down VM
+12-12 23:25:36.670 D/AndroidRuntime(14723): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 23:25:36.703 D/AndroidRuntime(14723): Calling main entry com.android.commands.input.Input
+12-12 23:25:36.721 D/AndroidRuntime(14723): Shutting down VM
+12-12 23:25:40.457 D/PlayMatch(14547): kaynak başlatılıyor: DiziBOX TV (dbx.molystream.org) başlangıç=2.8 dk
+12-12 23:25:41.240 I/PlayMatch(14547): ses parçaları: audio/mp4a-latm 2k dil=und destek=evet seçili=evet
+12-12 23:25:41.261 I/PlayMatch(14547): Video çözücü: decoder=OMX.google.h264.decoder tür=yazılım süre=20ms
+12-12 23:25:41.274 I/PlayMatch(14547): Ses çözücü: decoder=OMX.google.aac.decoder süre=13ms
+12-12 23:25:41.465 D/PlayMatch(14547): ilk kare: DiziBOX TV (faz=Starting)
+12-12 23:25:41.960 D/PlayMatch(14547): süre kontrolü kaynak=DiziBOX TV (dbx.molystream.org) süre=44.6 dk beklenen=43 dk tür=Tv -> Ok
+12-12 23:25:51.466 D/PlayMatch(14547): kaynak araması oynatmaya öncelik için durduruluyor (ilk kareden 10000ms sonra)
+12-12 23:26:52.015 D/AndroidRuntime(14960): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 23:26:52.052 D/AndroidRuntime(14960): Calling main entry com.android.commands.input.Input
+12-12 23:26:52.089 D/AndroidRuntime(14960): Shutting down VM
+12-12 23:26:53.699 D/AndroidRuntime(14975): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 23:26:53.733 D/AndroidRuntime(14975): Calling main entry com.android.commands.input.Input
+12-12 23:26:53.751 D/AndroidRuntime(14975): Shutting down VM
+12-12 23:26:53.913 D/PlayMatch(14547): takılma kaynak=DiziBOX TV sayı=0 toplam=0.0 sn oynama=1 dk
+12-12 23:26:53.913 D/PlayMatch(14547): takılma-ayrıntı kaynak=DiziBOX TV bitHızı=2.80 Mbps bantTahmini=26.67 Mbps tampon=24.3 sn
+
+# Sayım: FATAL=0 VerifyError=0 ANR=0

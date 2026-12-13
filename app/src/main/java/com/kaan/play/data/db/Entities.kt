@@ -1,5 +1,6 @@
 package com.kaan.play.data.db
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -128,7 +129,12 @@ data class SubtitleOffsetEntity(
     val subtitleKey: String,
     val offsetMs: Long,
     val updatedAt: Long,
+    /** v9: otomatik eşitlemenin kare hızı düzeltmesi; satır `başlangıç × rate + offsetMs` anında görünür (1 = yok). */
+    @ColumnInfo(defaultValue = "1.0") val rate: Double = 1.0,
 )
+
+/** [SubtitleDao.sync] sonucu: kaydırma + hız oranı. */
+data class SubtitleSyncRow(val offsetMs: Long, val rate: Double)
 
 /** Faz 4/B: indirmenin durumu. Media3'ün durumlarından [com.kaan.play.data.download.DownloadRules.statusOf] ile türetilir. */
 enum class DownloadStatus { Queued, Downloading, Paused, Completed, Failed }

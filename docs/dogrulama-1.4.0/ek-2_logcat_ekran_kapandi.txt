@@ -1,0 +1,4 @@
+# PiP'te ekran kapandı (release 1.4.0)
+12-12 19:02:58.879 I PlayPip : ekran kapandı: PiP'te duraklatıldı   (ACTION_SCREEN_OFF alıcısı)
+12-12 19:02:59.112 I PlayPip : ekran kapandı: PiP'te duraklatıldı   (onStop + ekran kapalı)
+dumpsys power: mWakefulness=Asleep -> (10 sn) -> Awake; PiP penceresi açık (mode=pinned), menüde 'Oynat' (duraklatılmış)

@@ -1,0 +1,23 @@
+12-12 19:14:27.130  9424  9424 D PlayMatch: kaynak başlatılıyor: MoviesDrive (sunucu) başlangıç=21.9 dk
+12-12 19:14:28.619  9424  9424 D PlayMatch: oynatıcı hatası: MoviesDrive (faz=Starting) ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED (3003)
+12-12 19:14:28.619  9424  9424 D PlayMatch: oynatıcı hatası: MoviesDrive (ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED (3003)) faz=Starting
+12-12 19:14:28.619  9424  9424 D PlayMatch: kaynak başlatılıyor: 4KHDHub (sunucu) başlangıç=21.9 dk
+12-12 19:14:40.130  9424  9424 D PlayMatch: kaynak başlatılıyor: MoviesDrive (sunucu) başlangıç=21.9 dk
+12-12 19:14:41.929  9424  9424 D PlayMatch: oynatıcı hatası: MoviesDrive (faz=Starting) ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED (3003)
+12-12 19:14:41.929  9424  9424 D PlayMatch: oynatıcı hatası: MoviesDrive (ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED (3003)) faz=Starting
+12-12 19:14:41.930  9424  9424 D PlayMatch: kaynak başlatılıyor: MoviesDrive (sunucu) başlangıç=21.9 dk
+12-12 19:14:43.261  9424  9424 D PlayMatch: ilk kare: MoviesDrive (faz=Starting)
+12-12 19:15:23.373  9424  9424 D PlayMatch: kaynak başlatılıyor: MoviesDrive (sunucu) başlangıç=21.9 dk
+12-12 19:15:25.275  9424  9424 D PlayMatch: oynatıcı hatası: MoviesDrive (faz=Starting) ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED (3003)
+12-12 19:15:25.275  9424  9424 D PlayMatch: oynatıcı hatası: MoviesDrive (ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED (3003)) faz=Starting
+12-12 19:15:25.276  9424  9424 D PlayMatch: kaynak başlatılıyor: MoviesDrive (sunucu) başlangıç=21.9 dk
+12-12 19:15:26.458  9424  9424 D PlayMatch: ilk kare: MoviesDrive (faz=Starting)
+12-12 19:23:43.936  9424  9424 D PlayMatch: kaynak başlatılıyor: MoviesDrive (sunucu) başlangıç=25.1 dk
+12-12 19:23:45.488  9424  9424 D PlayMatch: oynatıcı hatası: MoviesDrive (faz=Starting) ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED (3003)
+12-12 19:23:45.488  9424  9424 D PlayMatch: oynatıcı hatası: MoviesDrive (ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED (3003)) faz=Starting
+12-12 19:23:45.488  9424  9424 D PlayMatch: kaynak başlatılıyor: Movix VF (sunucu) başlangıç=25.1 dk
+12-12 19:23:46.843  9424  9424 D PlayMatch: ilk kare: Movix VF (faz=Starting)
+12-12 19:23:56.843  9424  9424 D PlayMatch: kaynak araması oynatmaya öncelik için durduruluyor (ilk kareden 10000ms sonra)
+12-12 19:25:05.872  9424  9424 D PlayMatch: kaynak başlatılıyor: Dragon (sunucu) başlangıç=26.4 dk
+12-12 19:25:07.649  9424  9424 D PlayMatch: ilk kare: Dragon (faz=Starting)
+12-12 19:25:07.706  9424  9424 D PlayMatch: süre kontrolü kaynak=Dragon (sunucu) süre=145.0 dk beklenen=145 dk tür=Movie -> Ok

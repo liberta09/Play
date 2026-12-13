@@ -177,7 +177,7 @@
     <string name="notify_new_episode_body">Season %1$d, Episode %2$d aired</string>
     <string name="whats_new_title">What is new in Play?</string>
     <string name="whats_new_dismiss">Got it</string>
-    <string name="whats_new_message">• Sound now plays in 4K movies (including Dolby and DTS audio)\n• If a source\'s audio can\'t be played on this device, another source opens automatically\n• Audio language order: Turkish dub first, then English\n• Series no longer skip the end of an episode; the next episode opens when the current one finishes\n• Vertical videos (like Shorts) play in portrait on phones; the player has a rotate screen button</string>
+    <string name="whats_new_message">• Play Summary: your year of watching in one page (Profile)\n• Picture-in-picture: the video keeps playing in a small window on the home screen (Settings &gt; Player)\n• Night mode: lowers loud sounds and makes speech clearer (Tracks &gt; Audio)\n• Sleep timer: playback pauses gently after the time you choose (Tracks)\n• Auto-sync subtitles (Subtitles &gt; Sync)\n• Fixes: choosing a shorter source no longer closes the player and marks the title as watched; the age rating label no longer stays on screen</string>
     <!-- Dil adları her zaman kendi dillerinde yazılır. -->
     <string name="language_english" translatable="false">English</string>
     <string name="language_turkish" translatable="false">Türkçe</string>
@@ -384,6 +384,15 @@
     <string name="subtitle_sync">Sync</string>
     <string name="subtitle_sync_value">%1$s s</string>
     <string name="subtitle_sync_hint">Minus shows the subtitles earlier, plus later.</string>
+    <string name="subtitle_auto_sync">Auto sync</string>
+    <string name="subtitle_auto_sync_hint">Keep watching: it listens to the dialogue for up to 2 minutes.</string>
+    <string name="subtitle_auto_sync_listening">Listening… %1$d%%</string>
+    <string name="subtitle_auto_sync_done">Subtitles shifted by %1$s s</string>
+    <string name="subtitle_auto_sync_done_rate">Subtitles shifted by %1$s s and speed adjusted</string>
+    <string name="subtitle_auto_sync_undo">Undo</string>
+    <string name="subtitle_auto_sync_failed">Couldn\'t sync, you can adjust it manually</string>
+    <string name="subtitle_auto_sync_no_audio">The audio of this video can\'t be read, you can adjust it manually</string>
+    <string name="subtitle_sync_rate">Speed corrected</string>
     <string name="subtitle_sync_reset">Reset</string>
     <string name="subtitle_online">Online subtitles</string>
     <string name="subtitle_online_none">No online subtitles found</string>
@@ -583,6 +592,16 @@
     <string name="player_speed">Speed</string>
     <string name="player_speed_normal">Normal</string>
     <string name="player_speed_normal_with_ratio">Normal (1×)</string>
+    <string name="night_mode_title">Night mode</string>
+    <string name="night_mode_summary">Lowers loud sounds, makes speech clearer</string>
+    <string name="sleep_timer_title">Sleep timer</string>
+    <string name="sleep_timer_off">Off</string>
+    <string name="sleep_timer_minutes">%1$d min</string>
+    <string name="sleep_timer_end_of_episode">End of episode</string>
+    <string name="sleep_timer_end_of_movie">End of movie</string>
+    <string name="sleep_timer_badge_minutes">%1$d min</string>
+    <string name="sleep_timer_badge_end">End</string>
+    <string name="sleep_timer_stopped">Sleep timer paused playback</string>
     <string name="settings_auto_source">Pick the source automatically</string>
     <string name="settings_prefer_dub">Prefer Turkish dubbing</string>
     <string name="settings_auto_translate_subs">Auto-translate English if no Turkish</string>
@@ -947,6 +966,41 @@
     <string name="profile_child_toggle_title">Kids Profile</string>
     <string name="profile_child_toggle_summary">Marks this profile as a child profile.</string>
     <string name="profile_section_backup">Backup &amp; Transfer</string>
+
+    <!-- Play Özeti (yıllık izleme özeti; yalnızca yerel veriden) -->
+    <string name="summary_entry_title">%1$d Play Summary</string>
+    <string name="summary_profile_title">%1$s · %2$d Play Summary</string>
+    <string name="summary_entry_subtitle">Your year of watching, at a glance</string>
+    <string name="summary_empty_title">No summary for this year yet</string>
+    <string name="summary_empty_body">Watch a little more and your summary will appear here.</string>
+    <string name="summary_local_note">Calculated only from this profile\'s history on this device. Nothing is sent anywhere.</string>
+    <plurals name="summary_hours">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
+    <string name="summary_hours_label">of watching (approx.)</string>
+    <plurals name="summary_movies_label">
+        <item quantity="one">movie finished</item>
+        <item quantity="other">movies finished</item>
+    </plurals>
+    <plurals name="summary_series_label">
+        <item quantity="one">series</item>
+        <item quantity="other">series</item>
+    </plurals>
+    <plurals name="summary_episodes_label">
+        <item quantity="one">episode</item>
+        <item quantity="other">episodes</item>
+    </plurals>
+    <plurals name="summary_episodes_count">
+        <item quantity="one">%d episode</item>
+        <item quantity="other">%d episodes</item>
+    </plurals>
+    <string name="summary_top_series">Your most watched series</string>
+    <string name="summary_top_titles">Where your time went</string>
+    <string name="summary_top_month">Your busiest month</string>
+    <string name="summary_share">Share</string>
+    <string name="summary_share_chooser">Share your summary</string>
+    <string name="summary_share_error">Couldn\'t create the card</string>
     <string name="profile_export_json">Export Profile (Copy JSON)</string>
     <string name="profile_export_done">Backup copied to clipboard!</string>
     <string name="profile_import_json">Import from Backup (Paste JSON)</string>
@@ -1107,4 +1161,6 @@
     <string name="player_portrait_fullscreen">Portrait fullscreen</string>
     <string name="player_landscape_fullscreen">Landscape fullscreen</string>
     <string name="settings_auto_portrait_videos">Automatically play vertical videos in portrait</string>
+    <string name="settings_pip">Picture-in-picture</string>
+    <string name="settings_pip_desc">When you go to the home screen, the video keeps playing in a small window</string>
 </resources>

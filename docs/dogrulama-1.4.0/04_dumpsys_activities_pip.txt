@@ -1,0 +1,13 @@
+  Stack #26: type=standard mode=pinned
+  isSleeping=false
+  mBounds=Rect(1082, 669 - 1576, 876)
+    Task id #28
+    mBounds=Rect(1082, 669 - 1576, 876)
+    mMinWidth=-1
+    mMinHeight=-1
+    mLastNonFullscreenBounds=null
+    * TaskRecord{a1b8223 #28 A=com.kaan.play U=0 StackId=26 sz=1}
+      userId=0 effectiveUid=u0a211 mCallingUid=u0a211 mUserSetupComplete=true mCallingPackage=com.kaan.play
+      affinity=com.kaan.play
+      intent={cmp=com.kaan.play/.ui.player.PlayerActivity}
+      realActivity=com.kaan.play/.ui.player.PlayerActivity

@@ -1,0 +1,3 @@
+./gradlew testDebugUnitTest — BUILD SUCCESSFUL (2026-12-13)
+tests=1661 skipped=2 failures=0 errors=0
+SubtitleAutoSyncTest 17/17, SubtitleAutoSyncControllerTest 8/8, PlayDatabaseMigrationSqlTest (v9) geçti

@@ -63,13 +63,21 @@ class SubtitleMemory(
     }
 
     /** 0 kaydırma satırı siler; böylece tablo yalnızca gerçekten ayarlanmış değerleri tutar. */
-    suspend fun saveOffset(request: StreamRequest, subtitleUrl: String, offsetMs: Long) = safe(Unit) {
+    suspend fun saveOffset(request: StreamRequest, subtitleUrl: String, offsetMs: Long) = saveSync(request, subtitleUrl, SubtitleSync(offsetMs))
+
+    /** Kaydırma + otomatik eşitlemenin hız oranı; kayıt yoksa [SubtitleSync.NONE]. */
+    suspend fun sync(request: StreamRequest, subtitleUrl: String): SubtitleSync = safe(SubtitleSync.NONE) {
+        dao.sync(offsetKey(request), urlKey(subtitleUrl))?.let { SubtitleSync(it.offsetMs, it.rate) } ?: SubtitleSync.NONE
+    }
+
+    /** Kaydırma 0 ve hız 1 ise satır silinir. */
+    suspend fun saveSync(request: StreamRequest, subtitleUrl: String, sync: SubtitleSync) = safe(Unit) {
         val content = offsetKey(request)
         val subtitle = urlKey(subtitleUrl)
-        if (offsetMs == 0L) {
+        if (sync.isIdentity) {
             dao.clearOffset(content, subtitle)
         } else {
-            dao.putOffset(SubtitleOffsetEntity(content, subtitle, offsetMs, clock()))
+            dao.putOffset(SubtitleOffsetEntity(content, subtitle, sync.offsetMs, clock(), sync.rate))
             dao.pruneOffsets(MAX_OFFSETS)
         }
     }

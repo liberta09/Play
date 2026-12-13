@@ -1,0 +1,3 @@
+  * Recent #0: TaskRecord{9f99ec3 #7 A=com.kaan.play U=0 StackId=5 sz=1}
+  * Recent #1: TaskRecord{5fdf456 #2 I=com.ldmnq.launcher3/com.android.launcher3.Launcher U=0 StackId=0 sz=1}
+  * Recent #2: TaskRecord{560619d #1 I=com.android.settings/.FallbackHome U=0 StackId=-1 sz=0}

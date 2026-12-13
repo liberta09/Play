@@ -1,0 +1,11 @@
+12-12 12:33:41.428 I/PlayerActivity(14105): play_sleep_test_seconds: 30 sn
+12-12 12:34:11.751 D/PlayMatch(14105): ilk kare: Reanime (faz=Starting)
+12-12 12:34:11.798 D/PlayMatch(14105): süre kontrolü kaynak=(<host>) süre=23.6 dk beklenen=122 dk tür=Movie -> Mismatch
+12-12 12:34:30.968 D/PlayMatch(14105): ilk kare: 🏰 Castle (faz=Starting)
+12-12 12:34:31.000 D/PlayMatch(14105): süre kontrolü kaynak=🏰 (<host>) süre=121.8 dk beklenen=122 dk tür=Movie -> Ok
+12-12 12:34:35.491 I/PlayAudio(14105): gece modu=kapalı kanal=2 hz=44100 giriş tepe=-54.6 rms=-74.1 dBFS · çıkış tepe=-54.6 rms=-74.1 dBFS
+12-12 12:34:40.515 I/PlayAudio(14105): gece modu=kapalı kanal=2 hz=44100 giriş tepe=-19.2 rms=-39.2 dBFS · çıkış tepe=-19.2 rms=-39.2 dBFS
+12-12 12:34:45.521 I/PlayAudio(14105): gece modu=kapalı kanal=2 hz=44100 giriş tepe=-16.6 rms=-34.0 dBFS · çıkış tepe=-16.6 rms=-34.0 dBFS
+12-12 12:34:50.526 I/PlayAudio(14105): gece modu=kapalı kanal=2 hz=44100 giriş tepe=-20.2 rms=-40.9 dBFS · çıkış tepe=-20.2 rms=-40.9 dBFS
+12-12 12:34:55.555 I/PlayAudio(14105): gece modu=kapalı kanal=2 hz=44100 giriş tepe=-16.1 rms=-36.4 dBFS · çıkış tepe=-16.1 rms=-36.4 dBFS
+12-12 12:34:59.240 W/System.err(14105): java.lang.Exception: Toast callstack! strTip=Uyku zamanlayıcısı oynatmayı durdurdu

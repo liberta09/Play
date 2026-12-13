@@ -1,0 +1,3 @@
+12-13 09:16:03.805  3884  3884 I PlayMatch: altyazı otomatik eşitleme başladı satır=844 referans=konuşma (videoda 2 gömülü altyazı parçası var; ekranda gösterilmeden okunamadığı için kullanılmadı)
+12-13 09:16:16.204  3884  3884 I PlayMatch: altyazı otomatik eşitleme iptal edildi
+subtitle_offset (iptal sonrası): tv:4057:1:16 | ee34d420… | -50000 | 1.0 (değişmedi)

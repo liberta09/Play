@@ -869,4 +869,39 @@ object PlayIcons {
             }
         }
     }
+
+    /** Uyku zamanlayıcısı rozeti: hilal. */
+    val Sleep: ImageVector by lazy {
+        icon("Sleep") {
+            line {
+                moveTo(15.5f, 4f)
+                arcToRelative(8f, 8f, 0f, true, false, 4.5f, 12.5f)
+                arcToRelative(6.5f, 6.5f, 0f, false, true, -4.5f, -12.5f)
+                close()
+            }
+        }
+    }
+
+    /** Paylaş: açık kutudan yukarı çıkan ok. */
+    val Share: ImageVector by lazy {
+        icon("Share") {
+            line {
+                moveTo(12f, 3.5f); verticalLineTo(14f)
+                moveTo(8f, 7.5f); lineTo(12f, 3.5f); lineTo(16f, 7.5f)
+                moveTo(8.5f, 10.5f); horizontalLineTo(6.5f); verticalLineTo(20f); horizontalLineTo(17.5f); verticalLineTo(10.5f); horizontalLineTo(15.5f)
+            }
+        }
+    }
+
+    /** Play Özeti: yükselen üç sütun. */
+    val Summary: ImageVector by lazy {
+        icon("Summary") {
+            line {
+                moveTo(5f, 19.5f); horizontalLineTo(19f)
+                moveTo(7.5f, 16f); verticalLineTo(12f)
+                moveTo(12f, 16f); verticalLineTo(8f)
+                moveTo(16.5f, 16f); verticalLineTo(4.5f)
+            }
+        }
+    }
 }

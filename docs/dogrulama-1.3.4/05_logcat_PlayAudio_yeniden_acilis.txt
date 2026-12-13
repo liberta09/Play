@@ -1,0 +1,2 @@
+12-12 12:31:43.689 I/PlayAudio(13631): gece modu=açık kanal=8 hz=48000 giriş tepe=-10.1 rms=-35.6 dBFS · çıkış tepe=-1.0 rms=-29.2 dBFS
+12-12 12:31:48.716 I/PlayAudio(13631): gece modu=açık kanal=8 hz=48000 giriş tepe=-10.4 rms=-37.0 dBFS · çıkış tepe=-1.8 rms=-29.7 dBFS

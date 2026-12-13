@@ -1,0 +1,13 @@
+12-12 12:31:43.689 I/PlayAudio(13631): gece modu=açık kanal=8 hz=48000 giriş tepe=-10.1 rms=-35.6 dBFS · çıkış tepe=-1.0 rms=-29.2 dBFS
+12-12 12:31:48.716 I/PlayAudio(13631): gece modu=açık kanal=8 hz=48000 giriş tepe=-10.4 rms=-37.0 dBFS · çıkış tepe=-1.8 rms=-29.7 dBFS
+12-12 12:31:53.735 I/PlayAudio(13631): gece modu=açık kanal=8 hz=48000 giriş tepe=-9.7 rms=-37.5 dBFS · çıkış tepe=-4.4 rms=-30.3 dBFS
+12-12 12:31:58.763 I/PlayAudio(13631): gece modu=açık kanal=8 hz=48000 giriş tepe=-7.4 rms=-37.6 dBFS · çıkış tepe=-2.7 rms=-30.4 dBFS
+12-12 12:32:03.786 I/PlayAudio(13631): gece modu=açık kanal=8 hz=48000 giriş tepe=-5.9 rms=-38.0 dBFS · çıkış tepe=-1.0 rms=-32.6 dBFS
+12-12 12:32:08.814 I/PlayAudio(13631): gece modu=açık kanal=8 hz=48000 giriş tepe=-7.0 rms=-33.6 dBFS · çıkış tepe=-1.0 rms=-28.0 dBFS
+12-12 12:32:13.834 I/PlayAudio(13631): gece modu=açık kanal=8 hz=48000 giriş tepe=-7.0 rms=-35.5 dBFS · çıkış tepe=-2.8 rms=-28.9 dBFS
+12-12 12:32:18.857 I/PlayAudio(13631): gece modu=açık kanal=8 hz=48000 giriş tepe=-9.8 rms=-34.4 dBFS · çıkış tepe=-2.0 rms=-28.9 dBFS
+12-12 12:32:23.879 I/PlayAudio(13631): gece modu=kapalı kanal=8 hz=48000 giriş tepe=-9.5 rms=-34.4 dBFS · çıkış tepe=-1.7 rms=-32.1 dBFS
+12-12 12:32:28.916 I/PlayAudio(13631): gece modu=kapalı kanal=8 hz=48000 giriş tepe=-12.4 rms=-31.4 dBFS · çıkış tepe=-12.4 rms=-31.4 dBFS
+12-12 12:32:33.922 I/PlayAudio(13631): gece modu=kapalı kanal=8 hz=48000 giriş tepe=-10.8 rms=-33.2 dBFS · çıkış tepe=-10.8 rms=-33.2 dBFS
+12-12 12:32:38.964 I/PlayAudio(13631): gece modu=kapalı kanal=8 hz=48000 giriş tepe=-8.8 rms=-28.5 dBFS · çıkış tepe=-8.8 rms=-28.5 dBFS
+12-12 12:32:43.977 I/PlayAudio(13631): gece modu=kapalı kanal=8 hz=48000 giriş tepe=-7.2 rms=-30.5 dBFS · çıkış tepe=-7.2 rms=-30.5 dBFS

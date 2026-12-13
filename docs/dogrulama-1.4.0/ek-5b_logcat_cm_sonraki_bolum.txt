@@ -1,0 +1,13 @@
+12-12 19:06:52.341  1601  1613 I ActivityManager: START u0 {cmp=com.kaan.play/.ui.player.PlayerActivity (has extras)} from uid 10211
+12-12 19:06:55.875  9424  9424 D PlayMatch: kaynak başlatılıyor: DiziBOX TV (sunucu) başlangıç=4.6 dk
+12-12 19:06:56.911  9424  9424 D PlayMatch: ilk kare: DiziBOX TV (faz=Starting)
+12-12 19:06:57.340  9424  9424 D PlayMatch: süre kontrolü kaynak=DiziBOX TV (sunucu) süre=42.8 dk beklenen=41 dk tür=Tv -> Ok
+12-12 19:07:03.894  9424  9424 D PlayMatch: ilk kare: DiziBOX TV (faz=Playing)
+12-12 19:07:06.913  9424  9424 D PlayMatch: kaynak araması oynatmaya öncelik için durduruluyor (ilk kareden 10000ms sonra)
+12-12 19:08:10.452  1601  4331 I ActivityManager: START u0 {cmp=com.kaan.play/.ui.player.PlayerActivity (has extras)} from uid 10211
+12-12 19:08:10.539  9424  9424 D PlayMatch: kaynak başlatılıyor: DiziBOX TV (sunucu) başlangıç=0.0 dk
+12-12 19:08:10.672  9424  9424 D PlayMatch: takılma kaynak=DiziBOX TV sayı=0 toplam=0.0 sn oynama=1 dk
+12-12 19:08:10.672  9424  9424 D PlayMatch: takılma-ayrıntı kaynak=DiziBOX TV bitHızı=2.80 Mbps bantTahmini=36.56 Mbps tampon=0.0 sn
+12-12 19:08:11.460  9424  9424 D PlayMatch: ilk kare: DiziBOX TV (faz=Starting)
+12-12 19:08:11.490  9424  9424 D PlayMatch: süre kontrolü kaynak=DiziBOX TV (sunucu) süre=44.6 dk beklenen=43 dk tür=Tv -> Ok
+12-12 19:08:21.465  9424  9424 D PlayMatch: kaynak araması oynatmaya öncelik için durduruluyor (ilk kareden 10000ms sonra)

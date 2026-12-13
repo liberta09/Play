@@ -1,0 +1,5 @@
+12-12 21:57:46.409  1597  2657 I ActivityManager: START u0 {cmp=com.kaan.play/.ui.player.PlayerActivity (has extras)} from uid 10211
+12-12 21:57:46.862  3527  3527 D PlayMatch: kaynak başlatılıyor: Anthology — Canlı TV (sunucu) başlangıç=0.0 dk
+12-12 21:57:48.077  3527  3527 D PlayMatch: ilk kare: Anthology — Canlı TV (faz=Starting)
+12-12 21:58:50.729  3527  3527 D PlayMatch: takılma kaynak=Anthology — Canlı TV sayı=0 toplam=0.0 sn oynama=1 dk
+12-12 21:58:50.729  3527  3527 D PlayMatch: takılma-ayrıntı kaynak=Anthology — Canlı TV bitHızı=1.84 Mbps bantTahmini=94.83 Mbps tampon=10.3 sn

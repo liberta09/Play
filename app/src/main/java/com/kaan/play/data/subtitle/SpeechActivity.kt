@@ -1,0 +1,159 @@
+package com.kaan.play.data.subtitle
+
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.min
+import kotlin.math.sin
+
+/**
+ * 100 ms'lik bir ses dilimi (otomatik altyazı eşitlemesinin konuşma referansı). [index]: medya zamanının 100 ms'lik dilim sırası
+ * (`index * 100 ms` başlangıç); [band]: konuşma bandının (≈300–3400 Hz) ortalama gücü, [total]: tüm bandın ortalama gücü
+ * (tam ölçekli sinüs ≈ 0,5).
+ */
+data class SpeechBin(val index: Int, val band: Float, val total: Float)
+
+/** Oynatıcının ses hattından konuşma dilimlerini veren kaynak (Media3 kabuğu `SpeechActivityTap`; testlerde sahtesi). */
+interface SpeechActivitySource {
+    /** Dinlemeye başlar; önceki birikmiş dilimler atılır. */
+    fun start()
+
+    /** Dinlemeyi bırakır (ses hattı yine olduğu gibi akar). */
+    fun stop()
+
+    /** O ana kadar tamamlanan dilimleri alır ve kuyruğu boşaltır. */
+    fun drain(): List<SpeechBin>
+}
+
+/**
+ * Çözülmüş tek kanallı (kanallar ortalanmış) örneklerden 100 ms'lik konuşma bandı gücü çıkarır. Android'den bağımsızdır.
+ * Konum [reset] ile verilen medya zamanından örnek sayılarak ilerler; bir dilim, en az yarısı dolmuşsa yayımlanır.
+ * Bant: iki kademe RBJ biquad (300 Hz yüksek geçiren + 3400 Hz alçak geçiren, Q = 0,707).
+ */
+class SpeechBandMeter(private val sampleRate: Int) {
+
+    private val hp = Biquad.highPass(sampleRate, LOW_HZ)
+    private val lp = Biquad.lowPass(sampleRate, min(HIGH_HZ, sampleRate * 0.45))
+
+    /** Medya zamanında (örnek cinsinden) bir sonraki örneğin konumu. */
+    private var frame = 0L
+    private var bin = Int.MIN_VALUE
+    private var count = 0
+    private var bandSum = 0.0
+    private var totalSum = 0.0
+
+    /** [startUs]: bundan sonraki ilk örneğin medya zamanı (mikrosaniye). Süzgeç durumu ve yarım dilim sıfırlanır. */
+    fun reset(startUs: Long) {
+        frame = startUs.coerceAtLeast(0L) * sampleRate / 1_000_000L
+        bin = Int.MIN_VALUE
+        count = 0
+        bandSum = 0.0
+        totalSum = 0.0
+        hp.clear()
+        lp.clear()
+    }
+
+    /** Dinlenmeyen [frames] örnek: ölçülmeden yalnızca konum ilerler; yarım dilim atılır. */
+    fun skip(frames: Int) {
+        frame += frames
+        bin = Int.MIN_VALUE
+        count = 0
+        bandSum = 0.0
+        totalSum = 0.0
+    }
+
+    /** [samples]'ın ilk [size] örneğini işler; tamamlanan her dilim için [out] çağrılır. */
+    fun process(samples: FloatArray, size: Int, out: (SpeechBin) -> Unit) {
+        for (i in 0 until size) {
+            val s = samples[i].toDouble()
+            val b = lp.next(hp.next(s))
+            val index = (frame * 10 / sampleRate).toInt()
+            if (index != bin) {
+                flush(out)
+                bin = index
+            }
+            bandSum += b * b
+            totalSum += s * s
+            count++
+            frame++
+        }
+    }
+
+    private fun flush(out: (SpeechBin) -> Unit) {
+        if (bin != Int.MIN_VALUE && count >= sampleRate / 20) {
+            out(SpeechBin(bin, (bandSum / count).toFloat(), (totalSum / count).toFloat()))
+        }
+        count = 0
+        bandSum = 0.0
+        totalSum = 0.0
+    }
+
+    private class Biquad(
+        private val b0: Double,
+        private val b1: Double,
+        private val b2: Double,
+        private val a1: Double,
+        private val a2: Double,
+    ) {
+        private var x1 = 0.0
+        private var x2 = 0.0
+        private var y1 = 0.0
+        private var y2 = 0.0
+
+        fun next(x: Double): Double {
+            val y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2
+            x2 = x1
+            x1 = x
+            y2 = y1
+            y1 = y
+            return y
+        }
+
+        fun clear() {
+            x1 = 0.0; x2 = 0.0; y1 = 0.0; y2 = 0.0
+        }
+
+        companion object {
+            private const val Q = 0.7071
+
+            fun highPass(rate: Int, hz: Double): Biquad {
+                val w = 2 * PI * hz / rate
+                val c = cos(w)
+                val alpha = sin(w) / (2 * Q)
+                val a0 = 1 + alpha
+                return Biquad((1 + c) / 2 / a0, -(1 + c) / a0, (1 + c) / 2 / a0, -2 * c / a0, (1 - alpha) / a0)
+            }
+
+            fun lowPass(rate: Int, hz: Double): Biquad {
+                val w = 2 * PI * hz / rate
+                val c = cos(w)
+                val alpha = sin(w) / (2 * Q)
+                val a0 = 1 + alpha
+                return Biquad((1 - c) / 2 / a0, (1 - c) / a0, (1 - c) / 2 / a0, -2 * c / a0, (1 - alpha) / a0)
+            }
+        }
+    }
+
+    companion object {
+        const val LOW_HZ = 300.0
+        const val HIGH_HZ = 3400.0
+    }
+}
+
+/**
+ * Dinleme süresince gelen dilimleri toplar; bellek sınırlıdır: en çok [maxBins] farklı dilim (varsayılan 1200 = 2 dk oynatma).
+ * Geri sarılıp aynı yer yeniden çalınırsa dilim üstüne yazılır, sayılmaz.
+ */
+class SpeechCollector(val maxBins: Int = SubtitleAutoSync.MAX_BINS) {
+    private val bins = HashMap<Int, SpeechBin>()
+
+    val size: Int get() = bins.size
+    val full: Boolean get() = bins.size >= maxBins
+
+    fun add(items: List<SpeechBin>) {
+        for (item in items) {
+            if (item.index in bins || bins.size < maxBins) bins[item.index] = item
+        }
+    }
+
+    fun snapshot(): List<SpeechBin> = bins.values.sortedBy { it.index }
+}

@@ -1,0 +1,13 @@
+12-12 21:51:38.869  1597  1609 I ActivityManager: START u0 {cmp=com.kaan.play/.ui.player.PlayerActivity (has extras)} from uid 10211
+12-12 21:51:42.716  3527  3527 D PlayMatch: kaynak başlatılıyor: 4KHDHub (sunucu) başlangıç=30.4 dk
+12-12 21:51:44.354  3527  3527 D PlayMatch: oynatıcı hatası: 4KHDHub (faz=Starting) ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED (3003)
+12-12 21:51:44.354  3527  3527 D PlayMatch: oynatıcı hatası: 4KHDHub (ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED (3003)) faz=Starting
+12-12 21:51:47.857  3527  3527 D PlayMatch: kaynak başlatılıyor: 4KHDHub (sunucu) başlangıç=30.4 dk
+12-12 21:52:00.358  3527  3527 D PlayMatch: ilk kare: 4KHDHub (faz=Resolving)
+12-12 21:52:00.920  3527  3527 D PlayMatch: kaynak boyutu çok küçük (sahte kaynak): <sunucu> (824720B)
+12-12 21:52:02.674  3527  3527 D PlayMatch: kaynak başlatılıyor: Movix VF (sunucu) başlangıç=30.4 dk
+12-12 21:52:04.489  3527  3527 D PlayMatch: ilk kare: Movix VF (faz=Starting)
+12-12 21:52:04.518  3527  3527 D PlayMatch: süre kontrolü kaynak=Movix VF (sunucu) süre=145.0 dk beklenen=145 dk tür=Movie -> Ok
+12-12 21:52:14.490  3527  3527 D PlayMatch: kaynak araması oynatmaya öncelik için durduruluyor (ilk kareden 10000ms sonra)
+12-12 21:53:03.381  3527  3527 D PlayMatch: takılma kaynak=Movix VF sayı=0 toplam=0.0 sn oynama=0 dk
+12-12 21:53:03.381  3527  3527 D PlayMatch: takılma-ayrıntı kaynak=Movix VF bitHızı=5.50 Mbps bantTahmini=85.14 Mbps tampon=17.2 sn

@@ -35,6 +35,7 @@ import com.kaan.play.data.settings.SettingsRepository
 import com.kaan.play.data.settings.SkipCategory
 import com.kaan.play.data.settings.SkipPlaybackSettings
 import com.kaan.play.data.settings.SubtitleStyle
+import com.kaan.play.ui.player.PictureInPicture
 import com.kaan.play.data.subtitle.SubtitleLanguages
 import com.kaan.play.i18n.AppLanguage
 import com.kaan.play.ui.components.ChoiceDialog
@@ -77,6 +78,8 @@ fun PlayerSettingsScreen(onBack: () -> Unit) {
     val audioProbeSeconds by container.settings.audioProbeTimeoutSeconds
         .collectAsStateWithLifecycle(initialValue = SettingsRepository.DEFAULT_AUDIO_PROBE_TIMEOUT_SECONDS)
     val autoPortrait by container.settings.autoPortraitVideos.collectAsStateWithLifecycle(initialValue = true)
+    val pipEnabled by container.settings.pipEnabled.collectAsStateWithLifecycle(initialValue = SettingsRepository.DEFAULT_PIP_ENABLED)
+    val pipSupported = PictureInPicture.isSupported(androidx.compose.ui.platform.LocalContext.current)
     val autoNext by container.settings.autoNext
         .collectAsStateWithLifecycle(initialValue = SettingsRepository.DEFAULT_AUTO_NEXT)
     val autoNextSeconds by container.settings.autoNextSeconds
@@ -146,6 +149,12 @@ fun PlayerSettingsScreen(onBack: () -> Unit) {
             )
             SwitchRow(stringResource(R.string.settings_auto_portrait_videos), autoPortrait) {
                 scope.launch { container.settings.setAutoPortraitVideos(it) }
+            }
+            // Resim içinde resim: yalnızca dokunmatik cihazda (TV/kumandada anahtar görünmez).
+            if (pipSupported) {
+                SwitchRow(stringResource(R.string.settings_pip), pipEnabled, subtitle = stringResource(R.string.settings_pip_desc)) {
+                    scope.launch { container.settings.setPipEnabled(it) }
+                }
             }
             SwitchRow(stringResource(R.string.settings_always_resume), alwaysResume) {
                 scope.launch { container.settings.setAlwaysResume(it) }

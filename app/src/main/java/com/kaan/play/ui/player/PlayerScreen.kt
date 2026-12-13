@@ -976,6 +976,7 @@ fun PlayerScreen(
             Controls(
                 infoLine = infoLine,
                 speedBadge = speedBadge,
+                sleepBadge = sleepTimerBadgeText(controller.sleepTimer),
                 watchPartyBadge = wpBadge,
                 guestNotice = if (isWatchPartyGuest) stringResource(R.string.watch_party_host_controlling) else null,
                 estimatedEndText = estimatedEndText,
@@ -1109,50 +1110,7 @@ fun PlayerScreen(
             }
         }
 
-        val effectiveAgeRating = (ageRating ?: target.ageRating)?.takeIf { it.isNotBlank() }
-        val effectiveAgeRegion = (ageRatingRegion ?: target.ageRatingRegion)?.takeIf { it.isNotBlank() }
-        val ageRatingLabel = if (!isLiveBroadcast && effectiveAgeRating != null && effectiveAgeRegion != null) {
-            stringResource(R.string.player_age_rating, effectiveAgeRating, effectiveAgeRegion)
-        } else null
-        var ageRatingVisible by remember(target.request.tmdbId, target.request.season, target.request.episode) {
-            mutableStateOf(false)
-        }
-        var ageRatingShown by remember(target.request.tmdbId, target.request.season, target.request.episode) {
-            mutableStateOf(false)
-        }
-        LaunchedEffect(ui.firstFrameRendered, ageRatingLabel, isLiveBroadcast) {
-            if (!isLiveBroadcast && ui.firstFrameRendered && ageRatingLabel != null && !ageRatingShown) {
-                ageRatingShown = true
-                ageRatingVisible = true
-                delay(4_500L)
-                ageRatingVisible = false
-            }
-        }
-        AnimatedVisibility(
-            visible = ageRatingVisible && ageRatingLabel != null && !locked && !showTorrentOverlay && ui.error == null,
-            enter = fadeIn(),
-            exit = fadeOut(),
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .statusBarsPadding()
-                .padding(start = 24.dp, top = if (controlsVisible) 84.dp else 20.dp),
-        ) {
-            Surface(
-                shape = RoundedCornerShape(10.dp),
-                color = Color.Black.copy(alpha = 0.78f),
-                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
-            ) {
-                Text(
-                    text = ageRatingLabel.orEmpty(),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = Color.White,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                )
-            }
-        }
+        AgeRatingBadge(ageRating ?: target.ageRating, ageRatingRegion ?: target.ageRatingRegion, isLiveBroadcast, ui.firstFrameRendered, Triple(target.request.tmdbId, target.request.season, target.request.episode), locked || showTorrentOverlay || ui.error != null, controlsVisible)
 
         val activeNotice = coordinator?.notice ?: if (BuildConfig.DEBUG && PlayerNoticeLogic.forceNoticeForTest) {
             SourceNotice.Skipped("TEST_SIMULATED_ERROR (500)")
@@ -1297,7 +1255,7 @@ fun PlayerScreen(
     }
 
     // Senkron paneli videonun üstünde durur ve karartmaz: altyazı değişirken satırlar görünmeye devam eder.
-    if (showSync) SubtitleSyncPanel(subtitles = subtitles, onDismiss = { showSync = false })
+    if (showSync) SubtitleSyncPanel(subtitles = subtitles, onDismiss = { showSync = false }) else AutoSyncNotice(subtitles)
 
     if (showAppearance) {
         AlertDialog(
@@ -1556,6 +1514,7 @@ private fun SlowConnectionPromptCard(
 private fun Controls(
     infoLine: String?,
     speedBadge: String? = null,
+    sleepBadge: String? = null,
     watchPartyBadge: String? = null,
     guestNotice: String? = null,
     estimatedEndText: String? = null,
@@ -1598,7 +1557,7 @@ private fun Controls(
                 Icon(PlayIcons.Back, contentDescription = stringResource(R.string.common_back), tint = tint)
             }
             Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
-                if (infoLine != null || speedBadge != null || watchPartyBadge != null) {
+                if (infoLine != null || speedBadge != null || sleepBadge != null || watchPartyBadge != null) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (infoLine != null) {
                             Text(
@@ -1626,6 +1585,7 @@ private fun Controls(
                                 )
                             }
                         }
+                        if (sleepBadge != null) SleepTimerBadge(sleepBadge, Modifier.padding(start = 8.dp))
                         if (watchPartyBadge != null) {
                             if (infoLine != null || speedBadge != null) Spacer(Modifier.width(8.dp))
                             Surface(

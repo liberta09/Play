@@ -1,0 +1,6 @@
+12-12 13:46:41.592 D/PlayMatch(21708): kaynak başlatılıyor: Anthology — Canlı TV (<host>)
+12-12 13:46:42.351 I/PlayMatch(21708): ses parçaları: audio/mp4a-latm 0k dil=und destek=evet seçili=evet
+12-12 13:46:42.505 I/PlayMatch(21708): Video çözücü: decoder=OMX.google.h264.decoder tür=yazılım süre=15ms
+12-12 13:46:42.511 I/PlayMatch(21708): Ses çözücü: decoder=OMX.google.aac.decoder süre=6ms
+12-12 13:46:42.543 D/PlayMatch(21708): ilk kare: Anthology — Canlı TV (faz=Starting)
+12-12 13:46:53.552 I/PlayMatch(21708): Ses çözücü: decoder=OMX.google.aac.decoder süre=5ms

@@ -1,0 +1,6 @@
+Kayıtlı konumlar (profil default) — testlerden sonra test öncesi değerlere geri yüklendi (2026-12-13 09:26)
+Joker (475557)              positionMs=186217  (devam et kartı: "119 dk kaldı")
+Örümcek-Adam (969681)       positionMs=2030831 ("112 dk kaldı")
+Criminal Minds S1 B16       positionMs=240049  ("41 dk kaldı")
+Criminal Minds S1 B15       2558737 (dokunulmadı)
+Test sırasında yazılan altyazı ofsetleri silindi (subtitle_offset satırı: 0). Gece modu kapalı (night_mode=false).

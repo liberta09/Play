@@ -164,7 +164,7 @@
     <string name="notify_new_episode_body">%1$d. sezon %2$d. bölüm yayınlandı</string>
     <string name="whats_new_title">Bu sürümde neler yeni?</string>
     <string name="whats_new_dismiss">Anladım</string>
-    <string name="whats_new_message">• 4K filmlerde ses artık çıkıyor (Dolby ve DTS sesler dahil)\n• Sesi bu cihazda çalınamayan kaynak yerine otomatik olarak başka kaynak açılır\n• Ses dili sırası: önce Türkçe dublaj, yoksa İngilizce\n• Dizilerde bölüm sonu artık atlanmıyor; sonraki bölüm bölüm bitince açılır\n• Dikey videolar (Shorts gibi) telefonda dikey ekranda oynar; oynatıcıda ekranı döndürme düğmesi</string>
+    <string name="whats_new_message">• Play Özeti: yılının izleme özeti tek sayfada (Profil)\n• Resim içinde resim: ana ekrana geçince video küçük bir pencerede sürer (Ayarlar &gt; Oynatıcı)\n• Gece modu: yüksek sesleri kısar, konuşmaları netleştirir (Parçalar &gt; Ses)\n• Uyku zamanlayıcısı: seçtiğin süre dolunca oynatma yavaşça durur (Parçalar)\n• Altyazıyı otomatik eşitleme (Altyazı &gt; Senkron)\n• Düzeltmeler: süresi kısa kaynak seçilince oynatıcının kapanıp filmi izlendi sayması ve yaş sınıfı etiketinin ekranda kalması giderildi</string>
     <string name="about_version">Sürüm %1$s</string>
     <string name="about_telegram">Telegram topluluğu</string>
     <string name="about_telegram_title">Telegram Topluluğumuz</string>
@@ -364,6 +364,15 @@
     <string name="subtitle_sync">Senkron</string>
     <string name="subtitle_sync_value">%1$s sn</string>
     <string name="subtitle_sync_hint">Eksi altyazıyı öne alır, artı geciktirir.</string>
+    <string name="subtitle_auto_sync">Otomatik eşitle</string>
+    <string name="subtitle_auto_sync_hint">İzlemeye devam et: konuşmalar en çok 2 dakika dinlenir.</string>
+    <string name="subtitle_auto_sync_listening">Dinleniyor… %%%1$d</string>
+    <string name="subtitle_auto_sync_done">Altyazı %1$s sn kaydırıldı</string>
+    <string name="subtitle_auto_sync_done_rate">Altyazı %1$s sn kaydırıldı ve hızı ayarlandı</string>
+    <string name="subtitle_auto_sync_undo">Geri al</string>
+    <string name="subtitle_auto_sync_failed">Eşitlenemedi, elle ayarlayabilirsin</string>
+    <string name="subtitle_auto_sync_no_audio">Bu videonun sesi okunamadı, elle ayarlayabilirsin</string>
+    <string name="subtitle_sync_rate">Hız düzeltildi</string>
     <string name="subtitle_sync_reset">Sıfırla</string>
     <string name="subtitle_online">Çevrimiçi altyazılar</string>
     <string name="subtitle_online_none">Çevrimiçi altyazı bulunamadı</string>
@@ -565,6 +574,16 @@
     <string name="player_speed">Hız</string>
     <string name="player_speed_normal">Normal</string>
     <string name="player_speed_normal_with_ratio">Normal (1×)</string>
+    <string name="night_mode_title">Gece modu</string>
+    <string name="night_mode_summary">Yüksek sesleri kısar, konuşmaları netleştirir</string>
+    <string name="sleep_timer_title">Uyku zamanlayıcısı</string>
+    <string name="sleep_timer_off">Kapalı</string>
+    <string name="sleep_timer_minutes">%1$d dk</string>
+    <string name="sleep_timer_end_of_episode">Bölüm sonunda</string>
+    <string name="sleep_timer_end_of_movie">Film sonunda</string>
+    <string name="sleep_timer_badge_minutes">%1$d dk</string>
+    <string name="sleep_timer_badge_end">Sonunda</string>
+    <string name="sleep_timer_stopped">Uyku zamanlayıcısı oynatmayı durdurdu</string>
     <string name="settings_auto_source">Kaynağı otomatik seç</string>
     <string name="settings_prefer_dub">Türkçe dublajı öncele</string>
     <string name="settings_auto_translate_subs">Türkçe yoksa İngilizceyi otomatik çevir</string>
@@ -928,6 +947,41 @@
     <string name="profile_child_toggle_title">Çocuk Profili</string>
     <string name="profile_child_toggle_summary">Profil çocuk profili olarak işaretlenir.</string>
     <string name="profile_section_backup">Yedekleme ve Aktarım</string>
+
+    <!-- Play Özeti (yıllık izleme özeti; yalnızca yerel veriden) -->
+    <string name="summary_entry_title">%1$d Play Özeti</string>
+    <string name="summary_profile_title">%1$s · %2$d Play Özeti</string>
+    <string name="summary_entry_subtitle">Yılının izleme özeti tek bakışta</string>
+    <string name="summary_empty_title">Bu yıl için özet henüz yok</string>
+    <string name="summary_empty_body">Biraz daha izledikçe özetin burada görünecek.</string>
+    <string name="summary_local_note">Yalnızca bu cihazdaki bu profilin geçmişinden hesaplanır; hiçbir yere gönderilmez.</string>
+    <plurals name="summary_hours">
+        <item quantity="one">%d saat</item>
+        <item quantity="other">%d saat</item>
+    </plurals>
+    <string name="summary_hours_label">izleme (yaklaşık)</string>
+    <plurals name="summary_movies_label">
+        <item quantity="one">bitirilen film</item>
+        <item quantity="other">bitirilen film</item>
+    </plurals>
+    <plurals name="summary_series_label">
+        <item quantity="one">dizi</item>
+        <item quantity="other">dizi</item>
+    </plurals>
+    <plurals name="summary_episodes_label">
+        <item quantity="one">bölüm</item>
+        <item quantity="other">bölüm</item>
+    </plurals>
+    <plurals name="summary_episodes_count">
+        <item quantity="one">%d bölüm</item>
+        <item quantity="other">%d bölüm</item>
+    </plurals>
+    <string name="summary_top_series">En çok izlediğin dizi</string>
+    <string name="summary_top_titles">En çok vakit ayırdıkların</string>
+    <string name="summary_top_month">En çok izlediğin ay</string>
+    <string name="summary_share">Paylaş</string>
+    <string name="summary_share_chooser">Özetini paylaş</string>
+    <string name="summary_share_error">Kart oluşturulamadı</string>
     <string name="profile_export_json">Profili Dışa Aktar (JSON Kopyala)</string>
     <string name="profile_export_done">Yedek panoya kopyalandı!</string>
     <string name="profile_import_json">Yedekten İçe Aktar (JSON Yapıştır)</string>
@@ -1088,4 +1142,6 @@
     <string name="player_portrait_fullscreen">Dikey tam ekran</string>
     <string name="player_landscape_fullscreen">Yatay tam ekran</string>
     <string name="settings_auto_portrait_videos">Dikey videoları otomatik dikey oynat</string>
+    <string name="settings_pip">Resim içinde resim</string>
+    <string name="settings_pip_desc">Ana ekrana geçince video küçük bir pencerede oynamaya devam eder</string>
 </resources>

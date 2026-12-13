@@ -1,0 +1,22 @@
+12-12 23:27:17.556 D/AndroidRuntime(15143): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 23:27:17.593 D/AndroidRuntime(15143): Calling main entry com.android.commands.uiautomator.Launcher
+12-12 23:27:18.687 D/AndroidRuntime(15143): Shutting down VM
+12-12 23:27:24.124 D/AndroidRuntime(15163): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 23:27:24.157 D/AndroidRuntime(15163): Calling main entry com.android.commands.input.Input
+12-12 23:27:24.179 D/AndroidRuntime(15163): Shutting down VM
+12-12 23:27:24.658 D/PlayMatch(15026): kaynak başlatılıyor: Anthology — Canlı TV (vs-hls-push-ww-live.akamaized.net) başlangıç=0.0 dk
+12-12 23:27:25.252 I/PlayMatch(15026): ses parçaları: audio/mp4a-latm 0k dil=und destek=evet seçili=evet
+12-12 23:27:25.805 I/PlayMatch(15026): Video çözücü: decoder=OMX.google.h264.decoder tür=yazılım süre=22ms
+12-12 23:27:25.809 I/PlayMatch(15026): Ses çözücü: decoder=OMX.google.aac.decoder süre=4ms
+12-12 23:27:25.860 D/PlayMatch(15026): ilk kare: Anthology — Canlı TV (faz=Starting)
+12-12 23:27:36.860 I/PlayMatch(15026): Ses çözücü: decoder=OMX.google.aac.decoder süre=8ms
+12-12 23:28:34.533 D/AndroidRuntime(15208): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 23:28:34.576 D/AndroidRuntime(15208): Calling main entry com.android.commands.input.Input
+12-12 23:28:34.604 D/AndroidRuntime(15208): Shutting down VM
+12-12 23:28:36.116 D/AndroidRuntime(15223): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 23:28:36.154 D/AndroidRuntime(15223): Calling main entry com.android.commands.input.Input
+12-12 23:28:36.177 D/AndroidRuntime(15223): Shutting down VM
+12-12 23:28:36.444 D/PlayMatch(15026): takılma kaynak=Anthology — Canlı TV sayı=0 toplam=0.0 sn oynama=1 dk
+12-12 23:28:36.444 D/PlayMatch(15026): takılma-ayrıntı kaynak=Anthology — Canlı TV bitHızı=1.84 Mbps bantTahmini=74.70 Mbps tampon=15.8 sn
+
+# Sayım: FATAL=0 VerifyError=0 ANR=0
