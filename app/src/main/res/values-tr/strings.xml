@@ -164,7 +164,7 @@
     <string name="notify_new_episode_body">%1$d. sezon %2$d. bölüm yayınlandı</string>
     <string name="whats_new_title">Bu sürümde neler yeni?</string>
     <string name="whats_new_dismiss">Anladım</string>
-    <string name="whats_new_message">• Altyazı her zaman izlediğin içeriğe ait: oynatıcı açıkken içerik değişse de\n• İzlemeye devam et, seçtiğin altyazıyı ve senkron ayarını geri getirir\n• Altyazı otomatik eşitleme doğru kare hızını daha iyi seçer\n• Canlı TV: başlık dar ekranda artık sıkışmıyor</string>
+    <string name="whats_new_message">• Bölüm ve filmlerde izleme ilerlemesi\n• Altyazı her zaman izlediğin içeriğe ait: oynatıcı açıkken içerik değişse de\n• İzlemeye devam et, seçtiğin altyazıyı ve senkron ayarını geri getirir\n• Altyazı otomatik eşitleme doğru kare hızını daha iyi seçer\n• Canlı TV: başlık dar ekranda artık sıkışmıyor</string>
     <string name="about_version">Sürüm %1$s</string>
     <string name="about_telegram">Telegram topluluğu</string>
     <string name="about_telegram_title">Telegram Topluluğumuz</string>
@@ -1136,6 +1136,13 @@
     <string name="episodes_panel_season_format">Sezon %1$d</string>
     <string name="episodes_panel_episode_format">%1$d. Bölüm</string>
     <string name="episodes_panel_now_playing">Şimdi oynuyor</string>
+    <string name="watch_progress_completed">Tamamlandı</string>
+    <string name="watch_progress_percent">%%%1$d</string>
+    <string name="watch_progress_not_watched">İzlenmedi</string>
+    <plurals name="watch_progress_minutes_left">
+        <item quantity="one">%1$d dk kaldı</item>
+        <item quantity="other">%1$d dk kaldı</item>
+    </plurals>
     <string name="episodes_panel_searching">S%1$d B%2$d için kaynak aranıyor…</string>
     <string name="episodes_panel_source_not_found">Bu bölüm için kaynak bulunamadı</string>
     <string name="episodes_panel_list_failed">Bölüm listesi alınamadı</string>

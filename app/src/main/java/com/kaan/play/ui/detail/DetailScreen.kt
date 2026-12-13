@@ -25,6 +25,8 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import com.kaan.play.data.db.WatchHistoryEntity
+import com.kaan.play.data.library.WatchProgress
+import com.kaan.play.data.library.WatchProgressRules
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
@@ -139,6 +141,7 @@ fun DetailScreen(
     val episodes by vm.episodes.collectAsStateWithLifecycle()
     val isFavorite by vm.isFavorite.collectAsStateWithLifecycle()
     val history by vm.latestHistory.collectAsStateWithLifecycle()
+    val watchRows by vm.watchRows.collectAsStateWithLifecycle()
     val layout = rememberPlayLayout()
     val downloads by rememberContainer().downloads.rows.collectAsStateWithLifecycle(initialValue = emptyList())
     // Detay'daki indir düğmesi: kaynak listesi indirme modunda açılır (yalnızca indirilebilir doğrudan kaynaklar).
@@ -196,6 +199,7 @@ fun DetailScreen(
                 selectedSeason = season,
                 episodes = episodes,
                 history = history,
+                watchRows = watchRows,
                 onToggleFavorite = vm::toggleFavorite,
                 onSelectSeason = vm::selectSeason,
                 onRetryEpisodes = vm::retryEpisodes,
@@ -371,6 +375,8 @@ internal fun DetailContent(
     history: WatchHistoryEntity? = null,
     onPlay: (Int?, Int?) -> Unit,
     downloads: List<DownloadEntity> = emptyList(),
+    /** Bu içeriğin yerel izleme kayıtları (film: tek satır; dizi: bölümler). */
+    watchRows: List<WatchHistoryEntity> = emptyList(),
     /** Verilmezse (ör. sağlayıcı detayı) indir düğmeleri görünmez. */
     onDownload: ((Int?, Int?) -> Unit)? = null,
     listState: LazyListState = rememberLazyListState(),
@@ -386,6 +392,8 @@ internal fun DetailContent(
         val entry = downloads.of(detail, null, null)
         DownloadAction(DownloadRules.contentBadge(entry), entry) { download(null, null) }
     }
+    val episodeProgress = remember(watchRows, selectedSeason) { WatchProgressRules.season(watchRows, selectedSeason ?: 1) }
+    val movieProgress = remember(watchRows, isSeries) { if (isSeries) WatchProgress.NotWatched else WatchProgressRules.movie(watchRows) }
     val header: @Composable (Dp) -> Unit = { padding ->
         HeaderBlock(
             detail = detail,
@@ -402,6 +410,7 @@ internal fun DetailContent(
             history = history,
             episodes = (episodes as? Loadable.Ready)?.value,
             twoPane = twoPane,
+            movieProgress = movieProgress,
         )
     }
 
@@ -420,7 +429,7 @@ internal fun DetailContent(
                 trailerSection(detail.trailerKey)
                 similarSection(detail.similar, detail.summary.type, 0.dp, onOpenSimilar)
                 castSection(detail.cast, horizontalPadding = 0.dp, onOpenPerson = onOpenPerson)
-                if (isSeries) episodeSection(episodes, selectedSeason, 8.dp, onRetryEpisodes, onPlay, episodeDownload(detail, downloads, selectedSeason, onDownload))
+                if (isSeries) episodeSection(episodes, selectedSeason, 8.dp, onRetryEpisodes, onPlay, episodeDownload(detail, downloads, selectedSeason, onDownload), episodeProgress)
             }
         }
     } else {
@@ -448,7 +457,7 @@ internal fun DetailContent(
             trailerSection(detail.trailerKey)
             similarSection(detail.similar, detail.summary.type, Gutter, onOpenSimilar)
             castSection(detail.cast, horizontalPadding = Gutter, onOpenPerson = onOpenPerson)
-            if (isSeries) episodeSection(episodes, selectedSeason, Gutter, onRetryEpisodes, onPlay, episodeDownload(detail, downloads, selectedSeason, onDownload))
+            if (isSeries) episodeSection(episodes, selectedSeason, Gutter, onRetryEpisodes, onPlay, episodeDownload(detail, downloads, selectedSeason, onDownload), episodeProgress)
         }
     }
 }
@@ -489,6 +498,7 @@ private fun HeaderBlock(
     history: WatchHistoryEntity? = null,
     episodes: List<Episode>? = null,
     twoPane: Boolean = true,
+    movieProgress: WatchProgress = WatchProgress.NotWatched,
 ) {
     val media = detail.summary
     Column(Modifier.padding(horizontal = horizontalPadding), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -570,6 +580,7 @@ private fun HeaderBlock(
                 movieDownload?.let { DetailDownloadButton(it, Modifier.size(52.dp)) }
                 MoreButton(isFavorite, onToggleFavorite, onStartWatchParty)
             }
+            MovieProgressBlock(movieProgress)
         }
     }
 }
@@ -800,6 +811,7 @@ private fun LazyListScope.episodeSection(
     onRetryEpisodes: () -> Unit,
     onPlay: (Int?, Int?) -> Unit,
     downloadOf: ((Int) -> DownloadAction)? = null,
+    progressOf: Map<Int, WatchProgress> = emptyMap(),
 ) {
     when (episodes) {
         Loadable.Loading -> item { CenteredLoadingRow() }
@@ -817,7 +829,7 @@ private fun LazyListScope.episodeSection(
             }
         } else {
             items(episodes.value, key = { it.number }) { episode ->
-                EpisodeRow(episode, horizontalPadding, downloadOf?.invoke(episode.number)) { onPlay(selectedSeason ?: 1, episode.number) }
+                EpisodeRow(episode, horizontalPadding, downloadOf?.invoke(episode.number), progressOf[episode.number] ?: WatchProgress.NotWatched) { onPlay(selectedSeason ?: 1, episode.number) }
             }
         }
     }
@@ -932,7 +944,7 @@ private fun SeasonPicker(
 }
 
 @Composable
-private fun EpisodeRow(episode: Episode, horizontalPadding: Dp, download: DownloadAction?, onClick: () -> Unit) {
+private fun EpisodeRow(episode: Episode, horizontalPadding: Dp, download: DownloadAction?, progress: WatchProgress, onClick: () -> Unit) {
     // Satır (oynatır) ve sağındaki yuvarlak indir düğmesi kumandada ayrı ayrı odaklanır (Sağ tuşu düğmeye geçer).
     Row(
         modifier = Modifier
@@ -941,13 +953,13 @@ private fun EpisodeRow(episode: Episode, horizontalPadding: Dp, download: Downlo
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        EpisodeCard(episode, Modifier.weight(1f), onClick)
+        EpisodeCard(episode, Modifier.weight(1f), progress, onClick)
         download?.let { DetailDownloadButton(it, Modifier.size(48.dp)) }
     }
 }
 
 @Composable
-private fun EpisodeCard(episode: Episode, modifier: Modifier, onClick: () -> Unit) {
+private fun EpisodeCard(episode: Episode, modifier: Modifier, progress: WatchProgress, onClick: () -> Unit) {
     // TMDB adı yalnızca "1. Bölüm" gibi numaradan ibaretse ya da boşsa "1. Bölüm"; numara asla iki kez yazılmaz.
     val title = EpisodeTitles.displayName(episode.number, episode.name)
         ?.let { stringResource(R.string.detail_episode_title, episode.number, it) }
@@ -960,10 +972,9 @@ private fun EpisodeCard(episode: Episode, modifier: Modifier, onClick: () -> Uni
         border = null,
         modifier = modifier.focusRing(shape),
     ) {
+        Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(10.dp),
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -993,6 +1004,8 @@ private fun EpisodeCard(episode: Episode, modifier: Modifier, onClick: () -> Uni
                     )
                 }
             }
+        }
+        EpisodeProgressLine(progress)
         }
     }
 }

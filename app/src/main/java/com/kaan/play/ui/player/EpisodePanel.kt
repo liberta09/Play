@@ -56,6 +56,9 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.kaan.play.R
+import com.kaan.play.data.library.WatchProgress
+import com.kaan.play.ui.detail.WatchProgressBar
+import com.kaan.play.ui.detail.watchProgressLabel
 import com.kaan.play.ui.nav.PlayIcons
 import com.kaan.play.ui.tv.focusRing
 import kotlinx.coroutines.delay
@@ -210,7 +213,8 @@ fun EpisodePanel(
                     LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
                         itemsIndexed(list, key = { _, row -> "${row.season}:${row.episode}:${row.dataUrl}" }) { index, row ->
                             val shape = RoundedCornerShape(12.dp)
-                            Row(
+                            val partial = (row.progress as? WatchProgress.Partial)?.takeIf { !row.isCurrent }
+                            Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(vertical = 3.dp)
@@ -220,8 +224,8 @@ fun EpisodePanel(
                                     .focusRing(shape)
                                     .clickable { choose(row) }
                                     .padding(horizontal = 14.dp, vertical = 12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
                             ) {
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 Text(
                                     text = stringResource(R.string.episodes_panel_episode_format, row.episode),
                                     color = Color.White,
@@ -241,7 +245,22 @@ fun EpisodePanel(
                                         tint = Accent,
                                         modifier = Modifier.size(18.dp),
                                     )
+                                } else if (partial != null) {
+                                    Text(
+                                        text = watchProgressLabel(partial),
+                                        color = Accent,
+                                        style = MaterialTheme.typography.bodyMedium.copy(shadow = TextShadow),
+                                    )
                                 }
+                            }
+                            if (partial != null) {
+                                WatchProgressBar(
+                                    fraction = partial.fraction,
+                                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                                    fill = Accent,
+                                    track = Color.White.copy(alpha = 0.25f),
+                                )
+                            }
                             }
                         }
                     }
