@@ -1,0 +1,27 @@
+== SONRA (1.4.0) 2026-12-13T11:00:13+03:00
+    versionCode=52 minSdk=24 targetSdk=37
+    versionName=1.4.0
+    firstInstallTime=2026-12-13 10:55:32
+    lastUpdateTime=2026-12-13 10:59:15
+user_version
+9
+tmdbId|type|profileId|title
+475557|Movie|8f9b6e89-b7e1-4657-b9ae-5fd1c1a5984d|Joker
+id|tmdbId|type|profileId|positionMs|durationMs|title
+1|475557|Movie|8f9b6e89-b7e1-4657-b9ae-5fd1c1a5984d|3000000|7320000|Joker
+cid|name|type|notnull|dflt_value|pk
+0|contentKey|TEXT|1||1
+1|subtitleKey|TEXT|1||2
+2|offsetMs|INTEGER|1||0
+3|updatedAt|INTEGER|1||0
+4|rate|REAL|1|1.0|0
+-- profil deposu:
+[{"id":"8f9b6e89-b7e1-4657-b9ae-5fd1c1a5984d","name":"G","avatar":"space_astro","isChild":false,"pinHash":null,"isAdmin":false,"isHidden":false,"syncCode":null}]
+-- indirilen APK SHA-256 (uygulama içi):
+206f94a13f494be11260df62d50fc5ae89e93901067cc5dba8d89c6bfed10313  /data/data/com.kaan.play/cache/updates/Play-1.4.0.apk
+-- logcat (FATAL/VerifyError/ANR/AndroidRuntime E):
+FATAL EXCEPTION: 0
+VerifyError: 0
+ANR in: 0
+E AndroidRuntime: 0
+1837
