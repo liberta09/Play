@@ -113,6 +113,12 @@ object SubtitleAutoSync {
     /** 1'den farklı bir hız, ancak 1'in en iyisini bu kadar aşarsa seçilir (kısa pencerede yakın oranlar ayırt edilemez). */
     const val RATE_MARGIN = 0.04
 
+    /** 1 dışı iki hızın skorları bu kadar yakınsa ve aynı eşlemeyi veriyorlarsa kayması sıfıra en yakın olan seçilir. */
+    const val RATE_TIE = 0.02
+
+    /** ... ancak kayma sıfıra en az bu kadar yaklaşıyorsa (daha azı sabit bir senkron farkından ayırt edilemez). */
+    const val RATE_TIE_MIN_GAIN_MS = 1_000.0
+
     /** "İkinci" sayılması için eşlemenin dinlenen aralığın ortasında en az bu kadar farklı olması. */
     const val DISTINCT_MS = 1500.0
 
@@ -197,6 +203,28 @@ object SubtitleAutoSync {
             if (scores[ri][k] > scores[bestRate][bestK] + if (bestRate == 0) RATE_MARGIN else 0.0) {
                 bestRate = ri
                 bestK = k
+            }
+        }
+        // Yakın kare hızı oranları kısa pencerede ayırt edilemez: biri ötekinin oran farkını kaymayla telafi ederek pencerenin
+        // ortasında aynı eşlemeyi verir. 1 dışı hızlar arasında skoru yakın ve eşlemesi aynı olanlardan kayması sıfıra en yakını
+        // (kare hızı farkı filmin başından birikir; gerçek oranda kayma küçük kalır). Kazanç 1 sn'den azsa (filmin başlarında)
+        // sabit bir senkron farkından ayırt edilemez; skor sırası kalır.
+        if (bestRate != 0) {
+            val chosenOffset = baseOffsets[bestRate] + (bestK - steps) * BIN_MS + refine(scores[bestRate], bestK)
+            val cueAtCenter = (centerMs - chosenOffset) / RATES[bestRate]
+            val topScore = scores[bestRate][bestK]
+            var bestAbs = abs(chosenOffset)
+            for (ri in 1 until RATES.size) {
+                if (ri == bestRate) continue
+                val k = argMax(scores[ri])
+                if (scores[ri][k] < topScore - RATE_TIE) continue
+                val o = baseOffsets[ri] + (k - steps) * BIN_MS + refine(scores[ri], k)
+                if (abs(cueAtCenter * RATES[ri] + o - centerMs) > DISTINCT_MS) continue
+                if (abs(o) + RATE_TIE_MIN_GAIN_MS <= bestAbs) {
+                    bestAbs = abs(o)
+                    bestRate = ri
+                    bestK = k
+                }
             }
         }
         val rate = RATES[bestRate]

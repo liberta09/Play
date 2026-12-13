@@ -96,6 +96,24 @@ class SubtitleAutoSyncTest {
     }
 
     @Test
+    fun `yakın oranlar aynı eşlemeyi verince kayması sıfıra en yakın olan seçilir`() {
+        // Gerçek oran 25/24, kayma 0; pencere 30. dakikada. 25/23,976 de ≈ −1,9 sn kaymayla pencerenin ortasında aynı eşlemeyi
+        // verir ve skoru çok yakındır; o seçilmemeli.
+        val wrongRate = 25.0 / (24000.0 / 1001.0)
+        for (seed in listOf(11, 12, 13)) {
+            val cues = dialogue(seed, 7_200_000)
+            val truth = SubtitleSync(0L, 25.0 / 24.0)
+            val ref = SubtitleAutoSync.speechReference(speech(cues, truth, 1_800_000, 120_000, seed = seed))
+            val d = SubtitleAutoSync.analyze(cues, ref, final = true)
+            assertEquals(d.logSummary(), AutoSyncDecision.Verdict.Apply, d.verdict)
+            assertTrue(d.logSummary(), abs(d.sync!!.rate - wrongRate) > 1e-6)
+            assertEquals(d.logSummary(), 25.0 / 24.0, d.sync!!.rate, 1e-9)
+            assertEquals(d.logSummary(), 0.0, d.sync!!.offsetMs.toDouble(), 300.0)
+            assertMapping(truth, d.sync, 1_860_000)
+        }
+    }
+
+    @Test
     fun `hız 1 iken yakın oranlar seçilmez`() {
         val cues = dialogue(5, 7_200_000)
         val ref = SubtitleAutoSync.speechReference(speech(cues, SubtitleSync(2_000L), 4_000_000, 120_000))
