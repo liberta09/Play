@@ -2,6 +2,7 @@ package com.kaan.play.ui.player
 
 import android.content.Context
 import android.os.Handler
+import androidx.media3.common.audio.AudioProcessor
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.Renderer
 import androidx.media3.exoplayer.audio.AudioRendererEventListener
@@ -23,6 +24,8 @@ class PlayRenderersFactory(
     context: Context,
     /** Gece modu işlemcisi; null ise ses hattı Media3 varsayılanıdır. */
     private val nightMode: NightModeAudioProcessor? = null,
+    /** Otomatik altyazı eşitlemesinin salt-okur konuşma dinleyicisi (sesi değiştirmez); gece modundan önce durur. */
+    private val speechTap: SpeechActivityTap? = null,
 ) : DefaultRenderersFactory(context) {
 
     init {
@@ -53,11 +56,12 @@ class PlayRenderersFactory(
      * FFmpeg ve cihaz çözücüleri aynı çıkışı paylaştığı için çevrimdışı, canlı ve 4K seste de geçerlidir.
      */
     override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): AudioSink? {
-        val processor = nightMode ?: return super.buildAudioSink(context, enableFloatOutput, enableAudioTrackPlaybackParams)
+        val processors = listOfNotNull<AudioProcessor>(speechTap, nightMode)
+        if (processors.isEmpty()) return super.buildAudioSink(context, enableFloatOutput, enableAudioTrackPlaybackParams)
         return DefaultAudioSink.Builder(context)
             .setEnableFloatOutput(enableFloatOutput)
             .setEnableAudioOutputPlaybackParameters(enableAudioTrackPlaybackParams)
-            .setAudioProcessors(arrayOf(processor))
+            .setAudioProcessors(processors.toTypedArray())
             .build()
     }
 

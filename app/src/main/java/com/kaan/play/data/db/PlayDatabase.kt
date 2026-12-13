@@ -12,7 +12,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         LiveChannelActivityEntity::class, LiveChannelOrderEntity::class,
         LiveCatalogEntity::class, LiveCatalogChannelEntity::class,
     ],
-    version = 8,
+    version = 9,
     exportSchema = true,
 )
 abstract class PlayDatabase : RoomDatabase() {
@@ -26,6 +26,16 @@ abstract class PlayDatabase : RoomDatabase() {
     abstract fun liveCatalogDao(): LiveCatalogDao
 
     companion object {
+        /**
+         * 8 -> 9: `subtitle_offset` tablosuna otomatik altyazı eşitlemesinin hız oranı (`rate`, varsayılan 1.0) eklendi.
+         * Mevcut kaydırmalar aynen korunur (hız 1 = eski davranış).
+         */
+        val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `subtitle_offset` ADD COLUMN `rate` REAL NOT NULL DEFAULT 1.0")
+            }
+        }
+
         /**
          * 7 -> 8: Canlı TV kullanıcı kanal listeleri (`live_catalog` ve `live_catalog_channel`) eklendi.
          * Mevcut tüm tablolar ve kullanıcı verileri korunur.

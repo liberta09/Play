@@ -114,4 +114,48 @@ class PlayDatabaseMigrationSqlTest {
             )
         }
     }
+
+    @Test
+    fun version9AddsOnlySubtitleRateColumnAndMigration8To9MatchesSchema() {
+        val v8 = Json.parseToJsonElement(schemaFile(8).readText()).jsonObject["database"]!!.jsonObject
+        val v9 = Json.parseToJsonElement(schemaFile(9).readText()).jsonObject["database"]!!.jsonObject
+
+        val v8Entities = v8["entities"]!!.jsonArray.associateBy { it.jsonObject["tableName"]!!.jsonPrimitive.content }
+        val v9Entities = v9["entities"]!!.jsonArray.associateBy { it.jsonObject["tableName"]!!.jsonPrimitive.content }
+        assertEquals(v8Entities.keys, v9Entities.keys)
+        for ((tableName, entity) in v8Entities) {
+            if (tableName == "subtitle_offset") continue
+            assertEquals("v8 tablosu v9'da değişmemeli: $tableName", entity, v9Entities[tableName])
+        }
+
+        // subtitle_offset: eski sütunlar aynen, yalnızca `rate REAL NOT NULL DEFAULT 1.0` eklendi.
+        val oldFields = v8Entities["subtitle_offset"]!!.jsonObject["fields"]!!.jsonArray
+        val newFields = v9Entities["subtitle_offset"]!!.jsonObject["fields"]!!.jsonArray
+        assertEquals(oldFields.toList(), newFields.toList().take(oldFields.size))
+        assertEquals(oldFields.size + 1, newFields.size)
+        val rate = newFields.last().jsonObject
+        assertEquals("rate", rate["columnName"]!!.jsonPrimitive.content)
+        assertEquals("REAL", rate["affinity"]!!.jsonPrimitive.content)
+        assertEquals("true", rate["notNull"]!!.jsonPrimitive.content)
+        assertEquals("1.0", rate["defaultValue"]!!.jsonPrimitive.content)
+
+        val executedSql = mutableListOf<String>()
+        val db = Proxy.newProxyInstance(
+            SupportSQLiteDatabase::class.java.classLoader,
+            arrayOf(SupportSQLiteDatabase::class.java),
+        ) { _, method, args ->
+            when (method.name) {
+                "execSQL" -> {
+                    executedSql += args[0] as String
+                    null
+                }
+                else -> error("Beklenmeyen SupportSQLiteDatabase çağrısı: ${method.name}")
+            }
+        } as SupportSQLiteDatabase
+
+        assertEquals(8, PlayDatabase.MIGRATION_8_9.startVersion)
+        assertEquals(9, PlayDatabase.MIGRATION_8_9.endVersion)
+        PlayDatabase.MIGRATION_8_9.migrate(db)
+        assertEquals(listOf("ALTER TABLE `subtitle_offset` ADD COLUMN `rate` REAL NOT NULL DEFAULT 1.0"), executedSql)
+    }
 }

@@ -20,6 +20,7 @@ import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.HttpDataSource
+import com.kaan.play.data.subtitle.SpeechActivitySource
 import com.kaan.play.data.torrent.TorrentDiag
 import androidx.media3.datasource.ResolvingDataSource
 import androidx.media3.datasource.cache.Cache
@@ -183,8 +184,15 @@ class PlaybackController(
     /** Oturumluk uyku zamanlayıcısı (Parçalar paneli + üst çubuk rozeti). */
     val sleepTimer = SleepTimer()
 
+    /** Otomatik altyazı eşitlemesinin konuşma dinleyicisi: ses hattında hep durur, sesi değiştirmez; yalnızca istenince ölçer. */
+    private val speechTap = SpeechActivityTap()
+
+    override fun speechActivity(): SpeechActivitySource = speechTap
+
+    override fun isPlaying(): Boolean = player.isPlaying
+
     val player: ExoPlayer = run {
-        val renderersFactory = PlayRenderersFactory(context, nightModeProcessor)
+        val renderersFactory = PlayRenderersFactory(context, nightModeProcessor, speechTap)
             .setEnableDecoderFallback(true)
 
         // [ADIM 4] TV Box RAM sınırı (b7dab38) + Telefon 4K yüksek bit hızı uyumu (PlayerBufferConfig)

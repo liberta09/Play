@@ -111,6 +111,9 @@ interface SubtitleDao {
     @Query("SELECT offsetMs FROM subtitle_offset WHERE contentKey = :contentKey AND subtitleKey = :subtitleKey LIMIT 1")
     suspend fun offset(contentKey: String, subtitleKey: String): Long?
 
+    @Query("SELECT offsetMs, rate FROM subtitle_offset WHERE contentKey = :contentKey AND subtitleKey = :subtitleKey LIMIT 1")
+    suspend fun sync(contentKey: String, subtitleKey: String): SubtitleSyncRow?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun putOffset(entity: SubtitleOffsetEntity)
 

@@ -241,6 +241,7 @@ class AppContainer(context: Context) {
                 PlayDatabase.MIGRATION_5_6,
                 PlayDatabase.MIGRATION_6_7,
                 PlayDatabase.MIGRATION_7_8,
+                PlayDatabase.MIGRATION_8_9,
             )
             .addCallback(object : RoomDatabase.Callback() {
                 override fun onOpen(db: SupportSQLiteDatabase) {

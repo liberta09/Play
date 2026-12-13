@@ -187,10 +187,11 @@ class SubtitleTimeline(cues: List<SubtitleCue>) {
 
     /**
      * [positionMs] anında görünen satırlar (başlangıç sırasıyla). [offsetMs] > 0: altyazı o kadar GEÇ görünür, < 0: erken.
-     * Yani satır, oynatma konumu `başlangıç + offset` ile `bitiş + offset` arasındayken gösterilir.
+     * Yani satır, oynatma konumu `başlangıç + offset` ile `bitiş + offset` arasındayken gösterilir. [rate] (otomatik eşitlemenin
+     * kare hızı düzeltmesi) satır zamanlarını ölçekler: satır `başlangıç × rate + offset` anında görünür.
      */
-    fun activeAt(positionMs: Long, offsetMs: Long = 0L): List<SubtitleCue> {
-        val t = positionMs - offsetMs
+    fun activeAt(positionMs: Long, offsetMs: Long = 0L, rate: Double = 1.0): List<SubtitleCue> {
+        val t = if (rate == 1.0) positionMs - offsetMs else ((positionMs - offsetMs) / rate).toLong()
         // t'den büyük başlangıcı olmayan son satırı bul.
         var lo = 0
         var hi = starts.size

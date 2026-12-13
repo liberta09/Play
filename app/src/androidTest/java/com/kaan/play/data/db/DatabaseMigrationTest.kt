@@ -121,9 +121,9 @@ class DatabaseMigrationTest {
         v6Db.close()
         helper.close()
 
-        // Adım 2: Room v8 olarak MIGRATION_6_7 + MIGRATION_7_8 ile aç — Room şemayı doğrular.
+        // Adım 2: Room v9 olarak MIGRATION_6_7 + MIGRATION_7_8 + MIGRATION_8_9 ile aç — Room şemayı doğrular.
         val migrated = Room.databaseBuilder(context, PlayDatabase::class.java, dbName)
-            .addMigrations(PlayDatabase.MIGRATION_6_7, PlayDatabase.MIGRATION_7_8)
+            .addMigrations(PlayDatabase.MIGRATION_6_7, PlayDatabase.MIGRATION_7_8, PlayDatabase.MIGRATION_8_9)
             .allowMainThreadQueries()
             .build()
 

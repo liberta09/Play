@@ -25,6 +25,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -43,6 +45,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupProperties
 import com.kaan.play.R
 import com.kaan.play.data.subtitle.SubtitleGroup
 import com.kaan.play.data.subtitle.SubtitleItem
@@ -56,6 +60,7 @@ import com.kaan.play.ui.components.TextButton
 import com.kaan.play.ui.nav.PlayIcons
 import com.kaan.play.ui.tv.rememberInitialFocus
 import java.util.Locale
+import kotlinx.coroutines.delay
 
 /**
  * Oynatıcının altyazı menüsü: "Kapalı", dile göre gruplu seçenekler (videonun içindekiler, akışın, dosyadan eklenenler ve
@@ -363,6 +368,7 @@ fun SubtitleSyncPanel(subtitles: SubtitleController, onDismiss: () -> Unit) {
             ) {
                 Text(stringResource(R.string.subtitle_sync), style = MaterialTheme.typography.titleMedium)
                 Text(offsetText(subtitles.offsetMs), style = MaterialTheme.typography.titleLarge)
+                if (subtitles.rate != 1.0) SoftLine(stringResource(R.string.subtitle_sync_rate))
                 Text(
                     text = stringResource(R.string.subtitle_sync_hint),
                     style = MaterialTheme.typography.bodyMedium,
@@ -375,6 +381,7 @@ fun SubtitleSyncPanel(subtitles: SubtitleController, onDismiss: () -> Unit) {
                     StepButton(SubtitleOffset.FINE_MS, subtitles, Modifier.weight(1f))
                     StepButton(SubtitleOffset.COARSE_MS, subtitles, Modifier.weight(1f))
                 }
+                AutoSyncSection(subtitles)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                     TextButton(onClick = subtitles::resetOffset) { Text(stringResource(R.string.subtitle_sync_reset)) }
                     TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_done)) }
@@ -383,6 +390,95 @@ fun SubtitleSyncPanel(subtitles: SubtitleController, onDismiss: () -> Unit) {
         }
     }
 }
+
+/**
+ * Senkron panelindeki otomatik eşitleme bölümü: "Otomatik eşitle" düğmesi (yalnızca harici altyazıda), dinlerken ilerleme +
+ * İptal, sonuçta kısa ileti + "Geri al", hata iletisi. Panel açıkken ayrı kısa bildirim gösterilmez.
+ */
+@Composable
+private fun AutoSyncSection(subtitles: SubtitleController) {
+    val state = subtitles.autoSync
+    // Durum değişince odak bölümün düğmesinde kalsın (dinlerken İptal, sonuçta Geri al); kumandada odak kaybolmaz.
+    val action = remember { FocusRequester() }
+    val listening = state is AutoSyncState.Listening
+    LaunchedEffect(state) { subtitles.hideAutoSyncNotice() }
+    LaunchedEffect(listening, state is AutoSyncState.Applied) {
+        if (state !is AutoSyncState.Idle) runCatching { action.requestFocus() }
+    }
+    when (state) {
+        is AutoSyncState.Listening -> {
+            Text(stringResource(R.string.subtitle_auto_sync_listening, state.percent), style = MaterialTheme.typography.bodyLarge)
+            SoftLine(stringResource(R.string.subtitle_auto_sync_hint))
+            OutlinedButton(onClick = subtitles::cancelAutoSync, modifier = Modifier.fillMaxWidth().focusRequester(action)) {
+                Text(stringResource(R.string.common_cancel))
+            }
+        }
+        is AutoSyncState.Applied -> {
+            Text(autoSyncMessage(state), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+            OutlinedButton(onClick = subtitles::undoAutoSync, modifier = Modifier.fillMaxWidth().focusRequester(action)) {
+                Text(stringResource(R.string.subtitle_auto_sync_undo))
+            }
+        }
+        else -> {
+            if (state is AutoSyncState.Failed) {
+                Text(autoSyncFailure(state), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+            }
+            if (subtitles.canAutoSync) {
+                OutlinedButton(onClick = subtitles::startAutoSync, modifier = Modifier.fillMaxWidth().focusRequester(action)) {
+                    Text(stringResource(R.string.subtitle_auto_sync))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun autoSyncMessage(state: AutoSyncState.Applied): String = stringResource(
+    if (state.rateChanged) R.string.subtitle_auto_sync_done_rate else R.string.subtitle_auto_sync_done,
+    signedSeconds(state.shiftMs),
+)
+
+@Composable
+private fun autoSyncFailure(state: AutoSyncState.Failed): String = stringResource(
+    if (state.reason == AutoSyncFailure.NoAudio) R.string.subtitle_auto_sync_no_audio else R.string.subtitle_auto_sync_failed,
+)
+
+/**
+ * Senkron paneli kapalıyken otomatik eşitlemenin sonucu için kısa bildirim (ekranın üstünde, odak almaz; 8 sn sonra kapanır).
+ * "Geri al" dokunarak kullanılır; kumandada aynı düğme Senkron panelinde de durur.
+ */
+@Composable
+fun AutoSyncNotice(subtitles: SubtitleController) {
+    val state = subtitles.autoSync
+    if (!subtitles.autoSyncNotice || (state !is AutoSyncState.Applied && state !is AutoSyncState.Failed)) return
+    LaunchedEffect(state) {
+        delay(AUTO_SYNC_NOTICE_MS)
+        subtitles.hideAutoSyncNotice()
+    }
+    Popup(alignment = Alignment.TopCenter, properties = PopupProperties(focusable = false)) {
+        Surface(
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            modifier = Modifier.padding(top = 24.dp).widthIn(max = 560.dp),
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                val text = if (state is AutoSyncState.Applied) autoSyncMessage(state) else autoSyncFailure(state as AutoSyncState.Failed)
+                Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f, fill = false))
+                if (state is AutoSyncState.Applied) {
+                    TextButton(onClick = subtitles::undoAutoSync) { Text(stringResource(R.string.subtitle_auto_sync_undo)) }
+                }
+            }
+        }
+    }
+}
+
+private const val AUTO_SYNC_NOTICE_MS = 8_000L
 
 @Composable
 private fun StepButton(deltaMs: Long, subtitles: SubtitleController, modifier: Modifier) {

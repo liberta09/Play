@@ -1255,7 +1255,7 @@ fun PlayerScreen(
     }
 
     // Senkron paneli videonun üstünde durur ve karartmaz: altyazı değişirken satırlar görünmeye devam eder.
-    if (showSync) SubtitleSyncPanel(subtitles = subtitles, onDismiss = { showSync = false })
+    if (showSync) SubtitleSyncPanel(subtitles = subtitles, onDismiss = { showSync = false }) else AutoSyncNotice(subtitles)
 
     if (showAppearance) {
         AlertDialog(

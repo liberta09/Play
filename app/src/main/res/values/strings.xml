@@ -177,7 +177,7 @@
     <string name="notify_new_episode_body">Season %1$d, Episode %2$d aired</string>
     <string name="whats_new_title">What is new in Play?</string>
     <string name="whats_new_dismiss">Got it</string>
-    <string name="whats_new_message">• Play Summary: your year of watching in one page (Profile)\n• Picture-in-picture: the video keeps playing in a small window on the home screen (Settings &gt; Player)\n• Night mode: lowers loud sounds and makes speech clearer (Tracks &gt; Audio)\n• Sleep timer: playback pauses gently after the time you choose (Tracks)\n• Fixes: choosing a shorter source no longer closes the player and marks the title as watched; the age rating label no longer stays on screen</string>
+    <string name="whats_new_message">• Play Summary: your year of watching in one page (Profile)\n• Picture-in-picture: the video keeps playing in a small window on the home screen (Settings &gt; Player)\n• Night mode: lowers loud sounds and makes speech clearer (Tracks &gt; Audio)\n• Sleep timer: playback pauses gently after the time you choose (Tracks)\n• Auto-sync subtitles (Subtitles &gt; Sync)\n• Fixes: choosing a shorter source no longer closes the player and marks the title as watched; the age rating label no longer stays on screen</string>
     <!-- Dil adları her zaman kendi dillerinde yazılır. -->
     <string name="language_english" translatable="false">English</string>
     <string name="language_turkish" translatable="false">Türkçe</string>
@@ -384,6 +384,15 @@
     <string name="subtitle_sync">Sync</string>
     <string name="subtitle_sync_value">%1$s s</string>
     <string name="subtitle_sync_hint">Minus shows the subtitles earlier, plus later.</string>
+    <string name="subtitle_auto_sync">Auto sync</string>
+    <string name="subtitle_auto_sync_hint">Keep watching: it listens to the dialogue for up to 2 minutes.</string>
+    <string name="subtitle_auto_sync_listening">Listening… %1$d%%</string>
+    <string name="subtitle_auto_sync_done">Subtitles shifted by %1$s s</string>
+    <string name="subtitle_auto_sync_done_rate">Subtitles shifted by %1$s s and speed adjusted</string>
+    <string name="subtitle_auto_sync_undo">Undo</string>
+    <string name="subtitle_auto_sync_failed">Couldn\'t sync, you can adjust it manually</string>
+    <string name="subtitle_auto_sync_no_audio">The audio of this video can\'t be read, you can adjust it manually</string>
+    <string name="subtitle_sync_rate">Speed corrected</string>
     <string name="subtitle_sync_reset">Reset</string>
     <string name="subtitle_online">Online subtitles</string>
     <string name="subtitle_online_none">No online subtitles found</string>
