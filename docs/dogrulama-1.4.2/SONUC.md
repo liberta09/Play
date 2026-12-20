@@ -105,6 +105,33 @@ Logcat (18:51:01–18:57:39, tam kayıt 10 785 satır): `FATAL EXCEPTION` 0, `Ve
 - Power S01E01 düzeltme öncesi denenmedi (yalnızca S01E02'de üretildi).
 - Dallas (2012) S01E01'de kaynağın süresi 54,9 dk, TMDB 45 dk (3 kat toleransla Ok); bölümün doğru bölüm olduğu ayrıca doğrulanmadı.
 
+### Geç gelen dublaj (İş 0)
+
+**Sorun:** Power S01E02'de tek dublajlı kaynak DiziYou ~18–20 sn'de geliyor; Play 3,5 sn dublaj bekleyip altyazılı Ace ile başlıyor ve kaynak paneli açılmadıkça dublaja hiç geçmiyordu. Kullanıcı kararı: 3,5 sn'lik başlangıç beklemesi değişmez; film hemen başlar, arka planda yavaş eklentiler beklenir, dublaj gelince aynı saniyeden geçilir.
+
+**Kesin neden (logcat, düzeltme öncesi, `dublaj-gec-gelen/once-power-s01e02-logcat.txt`):** DiziYou bir Nuvio eklentisi. Nuvio eklentileri 6'şar paralel, sırayla çalışır (`PluginStreamProvider.MAX_PARALLEL`; CloudStream eklentileri de ayrı bir 6'lık kapıyla). Arama 19:14:03'te başladı, Ace'in ilk karesi 19:14:08.634, `SourceCoordinator.stopSourceDiscoveryForPlayback` ilk kareden **10 sn** (`PLAYBACK_DISCOVERY_GRACE_MS`) sonra, 19:14:18.637'de aramayı iptal etti. O anda Nuvio sırası "DiziDad"a gelmişti; **DiziYou'nun isteği hiç başlamadı** (logda `DiziYou: istek` yok), CloudStream tarafında da sırası gelmemiş eklentiler `JobCancellationException` ile kesildi. Yani sonuç geliyor da kullanılmıyor değil; içerik/süre denetimi, SlowHostMemory, kara liste, isTooHeavy, MAX_AUTO_DUB_SWITCHES ya da ses parçası koşulu engel değil. Eklenti başına zaman aşımı (en az 25 sn) da değil: istek hiç açılmıyor. Kaynak paneli `ensureSources` ile aramayı yeniden başlattığı için panelde DiziYou geliyordu.
+
+**Düzeltme:** `ui/player/DiscoveryWindowRules.kt` (yeni, Android'siz): ilk kareden sonra arama penceresi, dublaj önceliği ve otomatik dublaj geçişi mümkünken (ayar açık, elle kaynak/ses seçilmedi, canlı/çevrimdışı/Watch Party konuğu değil) ve dublaj ya da Türkçe ses çalmıyorken **30 sn**, aksi halde bugünkü gibi 10 sn. Pencere oturumun ilk karesinden sayılır; dublaj çalmaya başlayınca (10 sn geçtiyse hemen) ya da 30 sn dolunca arama kapanır. `SourceCoordinator.stopSourceDiscoveryForPlayback` kurala saniyede bir sorar. Yeni istek açılmaz; yalnızca zaten süren aramanın kuyruktaki eklentileri iptal edilmeden yanıt verir. Geç gelen dublaja geçiş mevcut `maybeSuggestDub` yolu, `ses kararı: neden=otomatik-dublaj-gecisi …` satırı yazılır. Kaynak paneli aramayı bugünkü gibi yeniden başlatır.
+
+**Birim testleri:** `DiscoveryWindowRulesTest` (7: dublaj çalıyor → 10 sn'de kapat; geç dublaj başladı → hemen kapat; altyazılı + süre var → açık; 30 sn doldu → kapat; dublaj önceliği kapalı → bugünkü 10 sn; otomatik geçiş mümkün değil → 10 sn; pencere değerleri) ve `SourceCoordinatorTest`'e 2 senaryo (dublaj ilk kareden ~18 sn sonra gelir → aynı konumdan geçiş, dublajın ilk karesiyle arama kapanır; yalnızca altyazılı → arama 30. sn'de kapanır, panel yeniden başlatabilir). Eski `firstRenderedFrameCancelsBackgroundDiscoveryAndPanelCanRestartIt` (dublaj önceliği kapalı, 10 sn) değişmeden geçiyor.
+
+**Cihaz (debug, kaynak paneline hiç dokunulmadan, varsayılan ayarlar, `play_tmdb_id` yolu, 90 sn):**
+
+| Deneme | Ace ilk kare | DiziYou isteği | Dublaja geçiş | İlk kareden sonra | 90. sn |
+|---|---|---|---|---|---|
+| S01E02 #1 | 19:18:15.557 | 19:18:27.947 | 19:18:29.998 | 14,4 sn | DiziYou, değişim yok |
+| S01E02 #2 | 19:20:01.668 | 19:20:11.989 | 19:20:13.999 | 12,3 sn | DiziYou, değişim yok |
+| S01E02 #3 | 19:25:13.683 | 19:25:25.186 | 19:25:27.257 | 13,6 sn | DiziYou, değişim yok |
+| S01E01 #1 | 19:23:12.457 | 19:23:23.410 | 19:23:25.359 | 12,9 sn | DiziYou, değişim yok |
+| S01E01 #2 | 19:27:04.166 | 19:27:15.512 | 19:27:17.601 | 13,4 sn | DiziYou, değişim yok |
+| S01E01 #3 | 19:28:54.421 | 19:29:06.683 | 19:29:08.656 | 14,2 sn | DiziYou, değişim yok |
+
+Her denemede sıra aynı: `kaynak araması dublaj için açık tutuluyor (ilk kareden en çok 30000ms)` → `ses kararı: neden=otomatik-dublaj-gecisi, eski=altyazılı/Ace, yeni=dublajlı/DiziYou` → `kaynak başlatılıyor: DiziYou … başlangıç=0.2 dk` (Ace'in o anki konumu; aynı saniyeden) → DiziYou ilk kare → `kaynak araması … durduruluyor (… dublaj çalıyor)` → `Türkçe ses etiketle doğrulanamadı; etiketsiz parça var, kaynak ve ses korunuyor`. Sonrasında 90. saniyeye kadar `kaynak başlatılıyor` ya da `ses kararı` yok. Kayıtlar `dublaj-gec-gelen/power-s01e0{1,2}-{1,2,3}-logcat.txt`, ekranlar `…-25sn.png` / `…-90sn.png`.
+
+**Dublajı hızlı gelen içerik (Örümcek-Adam, 2002):** Imu, gömülü Türkçe ses (`dil=tr`) seçili başladı, arama bugünkü gibi ilk kareden 10 000 ms sonra kapandı (`… durduruluyor (ilk kareden 10000ms sonra, dublaj çalıyor)`), kaynak değişimi yok (`orumcek-adam-logcat.txt`, `orumcek-adam-60sn.png`).
+
+**Doğrulanamayanlar:** ses dili kulakla doğrulanmadı ("Türkçe" = dublajlı DiziYou kaynağının ve tek `und` parçasının 90 sn değişmemesi). Cihazın bilinen açılış sorunu yüzünden bazı denemelerde ilk `am start` boş ekranda kaldı (uygulama süreci başlamadı), betik yeniden açtı; sayılan denemeler başarılı açılışlardır. Denemeler Power S01E01/E02 için izleme geçmişi yazdı.
+
 ## Altyazı kodlaması
 
 **Sorun:** bazı Türkçe altyazılarda harfler bozuk çıkıyor ("Ä°htiyaÃ§ sahibi Ã§ocuklara…").

@@ -1,0 +1,79 @@
+12-20 19:25:09.965 D/PlayCs  ( 9258): DiziYou: Success (1 MainAPI)
+12-20 19:25:11.438 D/PlayMatch( 9258): Akış sonucu (Ace): toplam=1 kabul=1 başlık='Power'
+12-20 19:25:12.437 D/PlayMatch( 9258): kaynak başlatılıyor: Ace (<sunucu>) başlangıç=0.0 dk
+12-20 19:25:12.835 D/PlayMatch( 9258): Akış sonucu (DiziBOX TV): toplam=1 kabul=1 başlık='Power'
+12-20 19:25:13.233 I/PlayMatch( 9258): HLS yapısı: varyant=2 [404p 727945bps kodek=avc1.64001e,mp4a.40.2 sesGrubu=-; 404p 62295bps kodek=avc1.64001e sesGrubu=-] ses=0 [] muxedAudio=-
+12-20 19:25:13.248 I/PlayMatch( 9258): ses parçaları: audio/mp4a-latm 0k dil=und destek=evet seçili=evet etiketler=[und/-]
+12-20 19:25:13.249 D/PlayMatch( 9258): etiketsiz ses parçası sabitlendi: und/- (parça=1)
+12-20 19:25:13.620 I/PlayMatch( 9258): Video çözücü: decoder=OMX.google.h264.decoder tür=yazılım süre=19ms
+12-20 19:25:13.620 I/PlayMatch( 9258): video biçimi: 720x404 bitrate=727945 konum=0ms
+12-20 19:25:13.627 I/PlayMatch( 9258): Ses çözücü: decoder=OMX.google.aac.decoder süre=6ms
+12-20 19:25:13.627 I/PlayMatch( 9258): ses biçimi: dil=und etiket=- kanal=2 bitrate=-1 tür=audio/mp4a-latm konum=0ms
+12-20 19:25:13.683 D/PlayMatch( 9258): ilk kare: Ace (faz=Starting)
+12-20 19:25:13.685 D/PlayMatch( 9258): kaynak araması dublaj için açık tutuluyor (ilk kareden en çok 30000ms)
+12-20 19:25:13.708 D/PlayMatch( 9258): süre kontrolü kaynak=Ace (<sunucu>) süre=58.3 dk beklenen=58 dk tür=Tv -> Ok
+12-20 19:25:14.869 D/PlayMatch( 9258): Akış sonucu (Rayleigh): toplam=1 kabul=1 başlık='Power'
+12-20 19:25:14.996 D/PlayMatch( 9258): Akış sonucu (Noland): toplam=1 kabul=1 başlık='Power'
+12-20 19:25:16.448 D/PlayMatch( 9258): Akış sonucu (CanliDizi): toplam=1 kabul=1 başlık='Power'
+12-20 19:25:16.939 D/PlayMatch( 9258): Akış sonucu (Jinbe): toplam=2 kabul=2 başlık='Power'
+12-20 19:25:18.130 D/PlayMatch( 9258): Akış sonucu (Urouge): toplam=1 kabul=1 başlık='Power'
+12-20 19:25:21.178 D/PlayMatch( 9258): Akış sonucu (DiziAbi): toplam=1 kabul=1 başlık='Power'
+12-20 19:25:22.910 D/PlayMatch( 9258): Akış sonucu (Dizibox): toplam=2 kabul=2 başlık='Power'
+12-20 19:25:24.827 D/PlayMatch( 9258): Akış sonucu (DiziLife): toplam=1 kabul=1 başlık='Power'
+12-20 19:25:25.186 D/PlayPlugin( 9258): DiziYou: istek tmdbId=54650 tür=tv sezon=1 bölüm=2
+12-20 19:25:27.247 D/PlayPlugin( 9258): DiziYou: eklenti 2 akış döndürdü, listeye 2 girdi
+12-20 19:25:27.248 D/PlayPlugin( 9258): DiziYou: akış <adres>
+12-20 19:25:27.248 D/PlayPlugin( 9258): DiziYou: akış <adres>
+12-20 19:25:27.248 D/PlayMatch( 9258): Akış sonucu (DiziYou): toplam=2 kabul=2 başlık='Power'
+12-20 19:25:27.257 D/PlayMatch( 9258): otomatik dublaj gecisi: eski=Ace (<sunucu>) yeni=DiziYou (<sunucu>) (gecis=1)
+12-20 19:25:27.257 D/PlayMatch( 9258): ses kararı: neden=otomatik-dublaj-gecisi, eski=altyazılı/Ace, yeni=dublajlı/DiziYou
+12-20 19:25:27.257 D/PlayMatch( 9258): kaldığı yer: başlangıç=0.0 konum=0.2 süre=58.3 dk oynanan=13547 ms sarıldı=false -> 0.2 dk
+12-20 19:25:27.257 D/PlayMatch( 9258): kaynak başlatılıyor: DiziYou (<sunucu>) başlangıç=0.2 dk
+12-20 19:25:27.523 I/PlayMatch( 9258): HLS yapısı: varyant=1 [-1p -1bps kodek=? sesGrubu=-] ses=0 [] muxedAudio=-
+12-20 19:25:27.872 I/PlayMatch( 9258): ses parçaları: audio/mp4a-latm 2k dil=und destek=evet seçili=evet etiketler=[und/-]
+12-20 19:25:27.902 I/PlayMatch( 9258): Video çözücü: decoder=OMX.google.h264.decoder tür=yazılım süre=15ms
+12-20 19:25:27.903 I/PlayMatch( 9258): video biçimi: 1280x720 bitrate=-1 konum=13517ms
+12-20 19:25:27.903 I/PlayMatch( 9258): ses biçimi: dil=und etiket=- kanal=2 bitrate=-1 tür=audio/mp4a-latm konum=13517ms
+12-20 19:25:28.124 D/PlayMatch( 9258): ilk kare: DiziYou (faz=Starting)
+12-20 19:25:28.132 D/PlayMatch( 9258): kaynak araması oynatmaya öncelik için durduruluyor (ilk kareden 14449ms sonra, dublaj çalıyor)
+12-20 19:25:28.151 D/PlayCs  ( 9258): Dizibaba: search hata JobCancellationException: StandaloneCoroutine was cancelled
+12-20 19:25:28.151 D/PlayCs  ( 9258): kotlinx.coroutines.JobCancellationException: StandaloneCoroutine was cancelled; job=StandaloneCoroutine{Cancelling}@39461fa
+12-20 19:25:28.152 D/PlayCs  ( 9258): CanliTV: search hata JobCancellationException: StandaloneCoroutine was cancelled
+12-20 19:25:28.152 D/PlayCs  ( 9258): kotlinx.coroutines.JobCancellationException: StandaloneCoroutine was cancelled; job=StandaloneCoroutine{Cancelling}@39461fa
+12-20 19:25:28.152 D/PlayCs  ( 9258): Dizibaba/Dizibaba: hata JobCancellationException: StandaloneCoroutine was cancelled (6964 ms)
+12-20 19:25:28.152 D/PlayCs  ( 9258): Dizibaba: streams hata JobCancellationException: StandaloneCoroutine was cancelled
+12-20 19:25:28.152 D/PlayCs  ( 9258): CanliTV/CanliTV: hata JobCancellationException: StandaloneCoroutine was cancelled (13470 ms)
+12-20 19:25:28.152 D/PlayCs  ( 9258): CanliTV: streams hata JobCancellationException: StandaloneCoroutine was cancelled
+12-20 19:25:28.153 D/PlayCs  ( 9258): Dizifon: search hata JobCancellationException: StandaloneCoroutine was cancelled
+12-20 19:25:28.153 D/PlayCs  ( 9258): kotlinx.coroutines.JobCancellationException: StandaloneCoroutine was cancelled; job=StandaloneCoroutine{Cancelling}@39461fa
+12-20 19:25:28.153 D/PlayCs  ( 9258): Dizifon/Dizifon: hata JobCancellationException: StandaloneCoroutine was cancelled (3236 ms)
+12-20 19:25:28.154 D/PlayCs  ( 9258): Dizifon: streams hata JobCancellationException: StandaloneCoroutine was cancelled
+12-20 19:25:28.154 D/PlayCs  ( 9258): DiziDad: load hata JobCancellationException: StandaloneCoroutine was cancelled
+12-20 19:25:28.154 D/PlayCs  ( 9258): kotlinx.coroutines.JobCancellationException: StandaloneCoroutine was cancelled; job=StandaloneCoroutine{Cancelling}@39461fa
+12-20 19:25:28.154 D/PlayCs  ( 9258): DiziDad/DiziDad: hata JobCancellationException: StandaloneCoroutine was cancelled (1926 ms)
+12-20 19:25:28.154 D/PlayCs  ( 9258): DiziDad: streams hata JobCancellationException: StandaloneCoroutine was cancelled
+12-20 19:25:28.155 D/PlayCs  ( 9258): DiziFilmIzle/DiziFilmIzle: hata JobCancellationException: StandaloneCoroutine was cancelled (544 ms)
+12-20 19:25:28.155 D/PlayCs  ( 9258): DiziFilmIzle: streams hata JobCancellationException: StandaloneCoroutine was cancelled
+12-20 19:25:28.162 D/PlayCs  ( 9258): Dizigom: streams hata JobCancellationException: StandaloneCoroutine was cancelled
+12-20 19:25:28.162 D/PlayCs  ( 9258): DiziYou: streams hata JobCancellationException: StandaloneCoroutine was cancelled
+12-20 19:25:28.163 D/PlayCs  ( 9258): DiziLife: streams hata JobCancellationException: StandaloneCoroutine was cancelled
+12-20 19:25:28.163 D/PlayCs  ( 9258): Dizikorea3: streams hata JobCancellationException: StandaloneCoroutine was cancelled
+12-20 19:25:28.166 D/PlayCs  ( 9258): DMAX: streams hata JobCancellationException: StandaloneCoroutine was cancelled
+12-20 19:25:28.166 D/PlayCs  ( 9258): FullHDFilm: streams hata JobCancellationException: StandaloneCoroutine was cancelled
+12-20 19:25:28.170 D/PlayCs  ( 9258): FullHDFilmizlesene: streams hata JobCancellationException: StandaloneCoroutine was cancelled
+12-20 19:25:28.170 D/PlayCs  ( 9258): KanalD: streams hata JobCancellationException: StandaloneCoroutine was cancelled
+12-20 19:25:28.171 D/PlayCs  ( 9258): TrDiziIzle: streams hata JobCancellationException: StandaloneCoroutine was cancelled
+12-20 19:25:28.171 D/PlayCs  ( 9258): Toruko: streams hata JobCancellationException: StandaloneCoroutine was cancelled
+12-20 19:25:28.172 D/PlayCs  ( 9258): KoreanTurk: streams hata JobCancellationException: StandaloneCoroutine was cancelled
+12-20 19:25:28.172 D/PlayCs  ( 9258): TLCtr: streams hata JobCancellationException: StandaloneCoroutine was cancelled
+12-20 19:25:28.176 D/PlayCs  ( 9258): VenusFilmizle: streams hata JobCancellationException: StandaloneCoroutine was cancelled
+12-20 19:25:28.209 D/PlayCs  ( 9258): DiziboxIzle/DiziboxIzle: hata JobCancellationException: StandaloneCoroutine was cancelled (6440 ms)
+12-20 19:25:28.209 D/PlayCs  ( 9258): DiziboxIzle: streams hata JobCancellationException: StandaloneCoroutine was cancelled
+12-20 19:25:28.215 E/PlayPlugin( 9258): kotlinx.coroutines.JobCancellationException: StandaloneCoroutine was cancelled; job=StandaloneCoroutine{Cancelling}@39461fa
+12-20 19:25:28.216 E/PlayPlugin( 9258): kotlinx.coroutines.JobCancellationException: StandaloneCoroutine was cancelled; job=StandaloneCoroutine{Cancelling}@39461fa
+12-20 19:25:28.216 E/PlayPlugin( 9258): kotlinx.coroutines.JobCancellationException: StandaloneCoroutine was cancelled; job=StandaloneCoroutine{Cancelling}@39461fa
+12-20 19:25:28.216 E/PlayPlugin( 9258): kotlinx.coroutines.JobCancellationException: StandaloneCoroutine was cancelled; job=StandaloneCoroutine{Cancelling}@39461fa
+12-20 19:25:28.216 E/PlayPlugin( 9258): kotlinx.coroutines.JobCancellationException: StandaloneCoroutine was cancelled; job=StandaloneCoroutine{Cancelling}@39461fa
+12-20 19:25:28.217 E/PlayPlugin( 9258): kotlinx.coroutines.JobCancellationException: StandaloneCoroutine was cancelled; job=StandaloneCoroutine{Cancelling}@39461fa
+12-20 19:25:28.218 D/PlayMatch( 9258): süre kontrolü kaynak=DiziYou (<sunucu>) süre=58.6 dk beklenen=58 dk tür=Tv -> Ok
+12-20 19:25:35.579 D/PlayMatch( 9258): Türkçe ses etiketle doğrulanamadı; etiketsiz parça var, kaynak ve ses korunuyor
