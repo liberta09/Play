@@ -1,0 +1,20 @@
+12-20 18:44:32.641 I/PlayMatch( 2302): altyazı kodlaması=utf8
+12-20 18:44:34.467 D/PlayMatch( 2302): Akış sonucu (Ace): toplam=1 kabul=1 başlık='Dallas'
+12-20 18:44:35.340 D/PlayMatch( 2302): kaynak başlatılıyor: Ace (<sunucu>) başlangıç=0.0 dk
+12-20 18:44:35.407 D/PlayMatch( 2302): Akış sonucu (Enel): toplam=1 kabul=1 başlık='Dallas'
+12-20 18:44:36.448 I/PlayMatch( 2302): HLS yapısı: varyant=2 [720p 1655715bps kodek=avc1.4d4028,mp4a.40.2 sesGrubu=-; 720p 155617bps kodek=avc1.4d4028 sesGrubu=-] ses=0 [] muxedAudio=-
+12-20 18:44:36.459 D/PlayMatch( 2302): Akış sonucu (Rayleigh): toplam=1 kabul=1 başlık='Dallas'
+12-20 18:44:36.485 I/PlayMatch( 2302): ses parçaları: audio/mp4a-latm 0k dil=und destek=evet seçili=evet etiketler=[und/-]
+12-20 18:44:36.490 D/PlayMatch( 2302): etiketsiz ses parçası sabitlendi: und/- (parça=1)
+12-20 18:44:37.426 I/PlayMatch( 2302): Video çözücü: decoder=OMX.google.h264.decoder tür=yazılım süre=51ms
+12-20 18:44:37.427 I/PlayMatch( 2302): video biçimi: 1280x720 bitrate=1655715 konum=0ms
+12-20 18:44:37.462 I/PlayMatch( 2302): Ses çözücü: decoder=OMX.google.aac.decoder süre=25ms
+12-20 18:44:37.462 I/PlayMatch( 2302): ses biçimi: dil=und etiket=- kanal=2 bitrate=-1 tür=audio/mp4a-latm konum=0ms
+12-20 18:44:37.494 D/PlayMatch( 2302): ilk kare: Ace (faz=Starting)
+12-20 18:44:38.258 D/PlayMatch( 2302): süre kontrolü kaynak=Ace (<sunucu>) süre=54.9 dk beklenen=45 dk tür=Tv -> Ok
+12-20 18:44:38.452 D/PlayMatch( 2302): Akış sonucu (Roger): toplam=1 kabul=1 başlık='Dallas'
+12-20 18:44:43.344 D/PlayMatch( 2302): Akış sonucu (Dizibox): toplam=2 kabul=2 başlık='Dallas'
+12-20 18:44:45.111 D/PlayMatch( 2302): Akış sonucu (Dizilla): toplam=1 kabul=1 başlık='Dallas'
+12-20 18:44:45.937 D/PlayMatch( 2302): Akış sonucu (DiziRoll): toplam=1 kabul=1 başlık='Dallas'
+12-20 18:44:46.074 D/PlayMatch( 2302): Akış sonucu (Dizist): toplam=1 kabul=1 başlık='Dallas'
+12-20 18:44:47.503 D/PlayMatch( 2302): kaynak araması oynatmaya öncelik için durduruluyor (ilk kareden 10000ms sonra)

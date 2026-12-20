@@ -51,6 +51,60 @@ Bilgisayarda yerel sahte sunucu (iki addon + Range destekli medya, `adb reverse`
 
 **Doğrulanamayanlar:** gerçek Türkçe dublajlı Power kaynağı bu cihazda bulunamadığı için düzeltme yalnızca sahte sunucuyla doğrulandı. Test dosyalarındaki "Türkçe" ses, etiketsiz bir sinüs parçasıdır; kulakla dil doğrulaması yapılmadı, doğrulama oynayan parçanın (`dil=und`, dublajlı kaynak) logcat'te değişmemesidir.
 
+### Gerçek kaynak
+
+Kullanıcı LDPlayer'a Power'ı Türkçe dublajlı açan depoları (BigBullApp: bir Nuvio eklenti deposu, bir CloudStream deposu) kurdu ve sorunun sürdüğünü bildirdi. Kayıtlar `dublaj-gercek/` altında (adresler ve ana makine adları `<adres>` / `<sunucu>` ile değiştirildi).
+
+**Kurulu sürüm:** versionCode 53 / 1.4.1, release imzalı (DEBUGGABLE yok), 20.12 16:00'da güncellenmiş. Cihazdaki APK'nın SHA-256'sı yerelde 15:44'te derlenen `Play-1.4.1.apk` ile aynı (3b32d46'nın kodu; 0bbca40 yalnızca belge ve görsel ekler, kod olarak eşleşir). Üzerine `ozellik/1.4.2` debug derlemesi `adb install -r` ile kuruldu (aynı imza; eklentiler ve ayarlar duruyor).
+
+**Yeniden üretme (düzeltme öncesi, Power S01E02, varsayılan ayarlar):**
+
+- Varsayılan açılış (2 deneme, `once-1-…`, `once-2-…`): ilk gelen kaynak Ace (altyazılı, tek etiketsiz `und` parça, sabitlendi) ~5 sn'de başlıyor, Türkçe altyazı açılıyor. Dublajlı tek kaynak **DiziYou** (Nuvio eklentisi; iki akış döndürür, biri özgün, biri dublajlı) arama başladıktan ~18–20 sn sonra yanıt veriyor; kaynak araması ilk kareden 10 sn sonra durduğu için bu pencerede hiç gelmiyor. 90+ sn boyunca kaynak ya da ses değişimi yok; ses baştan İngilizce.
+- Oynarken **Kaynak paneli** açılınca arama sürüyor, DiziYou gelince panel açıkken otomatik geçiş oluyor: `ses kararı: neden=otomatik-dublaj-gecisi, eski=altyazılı/Ace, yeni=dublajlı/DiziYou`, ardından `Türkçe ses etiketle doğrulanamadı; etiketsiz parça var, kaynak ve ses korunuyor`. Panel İptal ile kapatılınca dublaj 3 dk'dan uzun korundu (`once-1-…`).
+- **Hata (3. deneme, `once-3-panel-uygula-HATA-logcat.txt`):** panelde hiçbir kaynağa dokunmadan **Uygula**'ya basıldı. DiziYou'nun ilk karesi 18:23:50.741, Uygula 18:23:53, `kaynak başlatılıyor: Ace … başlangıç=0.9 dk` 18:23:53.697 — dublaj **2,96 sn** çaldı, sonra İngilizceye (Ace) dönüldü; bu geçiş için **"ses kararı" satırı yok**. Uygula anındaki panelde Ace "Altyazılı" işaretliydi, arkada DiziYou Dublajlı çalıyordu (`once-3-uygula-aninda-panel-Ace-isaretli.png`; altyazı sütunu ise canlı güncellenip "Altyazı yok" olmuştu).
+
+**Kesin neden:** (b) KAYNAK değişti, yol = Kaynak panelinin Uygula'sı (`SourceCoordinator.pick`). Ses doğrulama, oynarken hata, takılma, sahte bitiş, açılmadı, süre denetimi yollarının hiçbiri değil; aynı kaynakta parça değişimi ya da HLS varyantı değişimi de yok (DiziYou: tek varyant, tek `und` parça; dublaj listesinin 878 parçasının tamamı dublaj klasöründen, kesinti yok). `SourcePanel` açıldığı andaki çalan kaynağı (`staged = current`, Ace) "seçili" olarak saklıyordu; panel açıkken otomatik dublaj geçişi çalanı DiziYou yapınca Uygula `staged.url != current.url` gördü ve kullanıcı seçmediği Ace'i `pick` ile açtı. `pick` karar satırı yazmıyordu ve bu "seçimi" kaynak hafızasına da (sonraki açılışlarda öncelik) kaydediyordu.
+
+**Düzeltme:**
+
+- `ui/player/SourcePanelRules.kt` (yeni, Android'siz): panelde işaretli görünen kaynak = kullanıcı bir satıra dokunduysa o, dokunmadıysa **şu an çalan** (canlı); Uygula kaynağı yalnızca kullanıcı bir satıra dokunduysa ve o satır çalandan farklıysa değiştirir. `PlayerPanels.SourcePanel` bu kurala bağlandı (`userPick`); `PlayerScreen.kt` değişmedi.
+- `SourceCoordinator.pick` (elle seçim) artık `ses kararı: neden=elle-secim, eski=…, yeni=…` yazar.
+- Birim testi `SourcePanelRulesTest` (5): dokunulmamış panel çalanı izler; dokunmadan Uygula otomatik geçilen dublajı korur; başka satır seçilince uygulanır (hiçbir şey çalmıyorken de); çalan satır seçilince hiçbir şey olmaz.
+
+**Düzeltme sonrası (aynı akış: aç → ~34 sn'de Kaynak paneli → DiziYou dublaj gelip geçince dokunmadan Uygula → 90 sn izle):**
+
+| Deneme | Uygula | Sonuç |
+|---|---|---|
+| S01E02 #1 | 18:28:46 | DiziYou dublaj 18:28:43'ten kayıt sonuna (~95 sn) korundu, başka geçiş yok (`sonra-e2-fix-1-logcat.txt`, `sonra-e2-1-uygula-aninda-panel.png`: Ace işaretli değil, `sonra-e2-1-90sn.png`) |
+| S01E02 #2 | 18:31:32 | ilk kaynak DiziBOX TV (altyazılı) → DiziYou dublaj; korundu (`sonra-e2-fix-2-logcat.txt`) |
+| S01E02 #3 | 18:34:11 | Ace → DiziYou dublaj; korundu (`sonra-e2-fix-3-logcat.txt`) |
+| S01E01 #1–#3 | 18:36:54 / 18:39:23 / 18:42:02 | Ace → DiziYou dublaj (süre 58,0 dk, Ok); üçünde de korundu (`sonra-e1-fix-*-logcat.txt`, `sonra-e1-1-90sn.png`) |
+
+Altı denemenin hiçbirinde Uygula'dan sonra `kaynak başlatılıyor` ya da `ses kararı` satırı yok. Elle seçim: panelde başka bir satıra dokunup Uygula → `ses kararı: neden=elle-secim, eski=dublajlı/DiziYou, yeni=altyazılı/Ace` (Power S01E01, konsolda görüldü; bu kayıt sonraki denemenin `logcat -c`'si yüzünden tampondan silindi) ve Dallas'ta yeniden: `ses kararı: neden=elle-secim, eski=altyazılı/Ace, yeni=altyazılı/Enel` (`sonra-elle-secim-logcat.txt`, `sonra-elle-secim-panel.png`).
+
+**Dallas:** Dallas (2012) S01E01 açıldı, Ace kaynağı 3 sn'de ilk kareyi verdi, 100 sn oynadı (`sonra-dallas2012-1-logcat.txt`, `dallas-2012-s01e01-100sn.png`). Altyazı eşitlemesine dokunulmadı.
+
+**Birim testleri:** `testDebugUnitTest` 1756 test, 0 hata (2 atlandı).
+
+**Release (R8) regresyonu, düzeltme sonrası (4cea097):** `assembleRelease` ile derlenen `Play-1.4.1.apk` (sürüm numarası artırılmadı) `install -r` ile kuruldu, içerikler arayüzden açıldı, her biri 60 sn, sonra Geri.
+
+| İçerik | 60. saniye | Geri | Ekran |
+|---|---|---|---|
+| Örümcek-Adam (2002) | Imu 1920×1040, Dublajlı (gömülü ses), 1:31 | Ara | `dublaj-gercek/regresyon/orumcek-60sn.png`, `orumcek-geri.png` |
+| Joker (2019) | Imu 1920×1040, kaldığı yerden, 7:05 | Ara | `joker-60sn.png`, `joker-geri.png` |
+| Criminal Minds S1 B1 | Ace 1920×1080, 4:10 | Detay | `criminal-60sn.png`, `criminal-geri.png` |
+| BBC News HD (Canlı TV) | canlı yayın görüntüsü | Canlı TV | `bbc-60sn.png`, `bbc-geri.png` |
+
+Logcat (18:51:01–18:57:39, tam kayıt 10 785 satır): `FATAL EXCEPTION` 0, `VerifyError` 0, `ANR in` 0, crash tamponu boş; uygulama süreci (pid 3479) baştan sona aynı. Süzülmüş kayıt `dublaj-gercek/regresyon/logcat.txt`.
+
+**Doğrulanamayanlar / açık kalanlar:**
+
+- Denemeler kullanıcının verisinde iz bıraktı: Power S01E01/S01E02 ve Dallas (2012) S01E01 için izleme geçmişi; düzeltme öncesi hatalı Uygula ve elle seçim denemeleri kaynak hafızasına (Power için Ace, Dallas için Enel) yazıldı. Silinmedi.
+- Ses dili kulakla doğrulanamadı; "Türkçe kaldı" = dublajlı DiziYou kaynağının ve tek `und` parçasının logcat'te 90 sn değişmemesi. DiziYou'nun dublaj akışının içeriğinin baştan sona Türkçe olduğu ayrıca doğrulanmadı.
+- **Varsayılan açılışta ses Türkçe başlamıyor:** DiziYou ~18–20 sn'de yanıt verdiği için otomatik başlangıç altyazılıyla yapılıyor ve dublaj ancak Kaynak paneli açılıp arama sürünce geliyor. Bu turda değiştirilmedi. İlgili not: `StartPolicy.DUB_WAIT_MS` kodda 3,5 sn (v1.1.20'de 8 sn'den indirilmiş); CLAUDE.md'deki 2026-10-23 kararı 8 sn diyor. 8 sn de DiziYou için yetmezdi.
+- Power S01E01 düzeltme öncesi denenmedi (yalnızca S01E02'de üretildi).
+- Dallas (2012) S01E01'de kaynağın süresi 54,9 dk, TMDB 45 dk (3 kat toleransla Ok); bölümün doğru bölüm olduğu ayrıca doğrulanmadı.
+
 ## Altyazı kodlaması
 
 **Sorun:** bazı Türkçe altyazılarda harfler bozuk çıkıyor ("Ä°htiyaÃ§ sahibi Ã§ocuklara…").

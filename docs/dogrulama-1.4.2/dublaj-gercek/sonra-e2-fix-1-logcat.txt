@@ -1,0 +1,47 @@
+12-20 18:27:58.501 D/PlayMatch(28632): Akış sonucu (Ace): toplam=1 kabul=1 başlık='Power'
+12-20 18:27:58.539 D/PlayMatch(28632): kaynak başlatılıyor: Ace (<sunucu>) başlangıç=0.0 dk
+12-20 18:27:59.113 D/PlayMatch(28632): Akış sonucu (DiziBOX TV): toplam=1 kabul=1 başlık='Power'
+12-20 18:27:59.307 I/PlayMatch(28632): HLS yapısı: varyant=2 [404p 727945bps kodek=avc1.64001e,mp4a.40.2 sesGrubu=-; 404p 62295bps kodek=avc1.64001e sesGrubu=-] ses=0 [] muxedAudio=-
+12-20 18:27:59.327 I/PlayMatch(28632): ses parçaları: audio/mp4a-latm 0k dil=und destek=evet seçili=evet etiketler=[und/-]
+12-20 18:27:59.328 D/PlayMatch(28632): etiketsiz ses parçası sabitlendi: und/- (parça=1)
+12-20 18:27:59.729 I/PlayMatch(28632): Video çözücü: decoder=OMX.google.h264.decoder tür=yazılım süre=49ms
+12-20 18:27:59.730 I/PlayMatch(28632): video biçimi: 720x404 bitrate=727945 konum=0ms
+12-20 18:27:59.735 I/PlayMatch(28632): Ses çözücü: decoder=OMX.google.aac.decoder süre=4ms
+12-20 18:27:59.735 I/PlayMatch(28632): ses biçimi: dil=und etiket=- kanal=2 bitrate=-1 tür=audio/mp4a-latm konum=0ms
+12-20 18:27:59.808 D/PlayMatch(28632): ilk kare: Ace (faz=Starting)
+12-20 18:27:59.873 D/PlayMatch(28632): süre kontrolü kaynak=Ace (<sunucu>) süre=58.3 dk beklenen=58 dk tür=Tv -> Ok
+12-20 18:28:00.188 D/PlayMatch(28632): Akış sonucu (Jinbe): toplam=2 kabul=2 başlık='Power'
+12-20 18:28:01.319 D/PlayMatch(28632): Akış sonucu (Noland): toplam=1 kabul=1 başlık='Power'
+12-20 18:28:01.439 D/PlayMatch(28632): Akış sonucu (Rayleigh): toplam=1 kabul=1 başlık='Power'
+12-20 18:28:02.109 D/PlayMatch(28632): Akış sonucu (CanliDizi): toplam=1 kabul=1 başlık='Power'
+12-20 18:28:03.587 D/PlayMatch(28632): Akış sonucu (Urouge): toplam=1 kabul=1 başlık='Power'
+12-20 18:28:05.986 D/PlayMatch(28632): Akış sonucu (DiziAbi): toplam=1 kabul=1 başlık='Power'
+12-20 18:28:09.183 D/PlayMatch(28632): Akış sonucu (Dizibox): toplam=2 kabul=2 başlık='Power'
+12-20 18:28:09.810 D/PlayMatch(28632): kaynak araması oynatmaya öncelik için durduruluyor (ilk kareden 10000ms sonra)
+12-20 18:28:28.158 D/PlayMatch(28632): Akış sonucu (DiziBOX TV): toplam=1 kabul=1 başlık='Power'
+12-20 18:28:28.196 D/PlayMatch(28632): Akış sonucu (Ace): toplam=1 kabul=1 başlık='Power'
+12-20 18:28:29.217 D/PlayMatch(28632): Akış sonucu (Jinbe): toplam=2 kabul=2 başlık='Power'
+12-20 18:28:30.071 D/PlayMatch(28632): Akış sonucu (Noland): toplam=1 kabul=1 başlık='Power'
+12-20 18:28:30.294 D/PlayMatch(28632): Akış sonucu (Rayleigh): toplam=1 kabul=1 başlık='Power'
+12-20 18:28:32.712 D/PlayMatch(28632): Akış sonucu (CanliDizi): toplam=1 kabul=1 başlık='Power'
+12-20 18:28:33.150 D/PlayMatch(28632): Akış sonucu (Urouge): toplam=1 kabul=1 başlık='Power'
+12-20 18:28:35.120 D/PlayMatch(28632): Akış sonucu (DiziAbi): toplam=1 kabul=1 başlık='Power'
+12-20 18:28:35.961 D/PlayMatch(28632): Akış sonucu (Dizibox): toplam=2 kabul=2 başlık='Power'
+12-20 18:28:40.416 D/PlayMatch(28632): Akış sonucu (DiziLife): toplam=1 kabul=1 başlık='Power'
+12-20 18:28:42.428 D/PlayMatch(28632): Akış sonucu (BigBullApp Premium): toplam=2 kabul=2 başlık='Power'
+12-20 18:28:42.554 D/PlayMatch(28632): Akış sonucu (DiziYou): toplam=2 kabul=2 başlık='Power'
+12-20 18:28:42.655 D/PlayMatch(28632): otomatik dublaj gecisi: eski=Ace (<sunucu>) yeni=DiziYou (<sunucu>) (gecis=1)
+12-20 18:28:42.655 D/PlayMatch(28632): ses kararı: neden=otomatik-dublaj-gecisi, eski=altyazılı/Ace, yeni=dublajlı/DiziYou
+12-20 18:28:42.656 D/PlayMatch(28632): kaldığı yer: başlangıç=0.0 konum=0.7 süre=58.3 dk oynanan=42781 ms sarıldı=false -> 0.7 dk
+12-20 18:28:42.656 D/PlayMatch(28632): kaynak başlatılıyor: DiziYou (<sunucu>) başlangıç=0.7 dk
+12-20 18:28:42.971 I/PlayMatch(28632): HLS yapısı: varyant=1 [-1p -1bps kodek=? sesGrubu=-] ses=0 [] muxedAudio=-
+12-20 18:28:43.335 I/PlayMatch(28632): ses parçaları: audio/mp4a-latm 2k dil=und destek=evet seçili=evet etiketler=[und/-]
+12-20 18:28:43.433 I/PlayMatch(28632): Video çözücü: decoder=OMX.google.h264.decoder tür=yazılım süre=41ms
+12-20 18:28:43.433 I/PlayMatch(28632): video biçimi: 1280x720 bitrate=-1 konum=42741ms
+12-20 18:28:43.434 I/PlayMatch(28632): ses biçimi: dil=und etiket=- kanal=2 bitrate=-1 tür=audio/mp4a-latm konum=42741ms
+12-20 18:28:43.520 D/PlayMatch(28632): ilk kare: DiziYou (faz=Starting)
+12-20 18:28:43.596 D/PlayMatch(28632): süre kontrolü kaynak=DiziYou (<sunucu>) süre=58.6 dk beklenen=58 dk tür=Tv -> Ok
+12-20 18:28:48.781 D/PlayMatch(28632): Akış sonucu (Dragon): toplam=1 kabul=1 başlık='Power'
+12-20 18:28:50.785 D/PlayMatch(28632): Akış sonucu (TurkceDizi): toplam=1 kabul=1 başlık='Power'
+12-20 18:28:50.931 D/PlayMatch(28632): Türkçe ses etiketle doğrulanamadı; etiketsiz parça var, kaynak ve ses korunuyor
+12-20 18:28:53.533 D/PlayMatch(28632): kaynak araması oynatmaya öncelik için durduruluyor (ilk kareden 10000ms sonra)

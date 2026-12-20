@@ -1,0 +1,16 @@
+12-20 18:09:08.547 D/PlayMatch(25454): Akış sonucu (DiziYou): toplam=2 kabul=2 başlık='Power'
+12-20 18:09:08.555 D/PlayMatch(25454): otomatik dublaj gecisi: eski=Ace (<sunucu>) yeni=DiziYou (<sunucu>) (gecis=1)
+12-20 18:09:08.555 D/PlayMatch(25454): ses kararı: neden=otomatik-dublaj-gecisi, eski=altyazılı/Ace, yeni=dublajlı/DiziYou
+12-20 18:09:08.555 D/PlayMatch(25454): kaldığı yer: başlangıç=0.0 konum=3.0 süre=58.3 dk oynanan=181804 ms sarıldı=false -> 3.0 dk
+12-20 18:09:08.555 D/PlayMatch(25454): kaynak başlatılıyor: DiziYou (<sunucu>) başlangıç=3.0 dk
+12-20 18:09:08.842 I/PlayMatch(25454): HLS yapısı: varyant=1 [-1p -1bps kodek=? sesGrubu=-] ses=0 [] muxedAudio=-
+12-20 18:09:09.187 I/PlayMatch(25454): ses parçaları: audio/mp4a-latm 2k dil=und destek=evet seçili=evet etiketler=[und/-]
+12-20 18:09:09.238 I/PlayMatch(25454): Video çözücü: decoder=OMX.google.h264.decoder tür=yazılım süre=17ms
+12-20 18:09:09.238 I/PlayMatch(25454): video biçimi: 1280x720 bitrate=-1 konum=181714ms
+12-20 18:09:09.239 I/PlayMatch(25454): ses biçimi: dil=und etiket=- kanal=2 bitrate=-1 tür=audio/mp4a-latm konum=181714ms
+12-20 18:09:09.287 D/PlayMatch(25454): ilk kare: DiziYou (faz=Starting)
+12-20 18:09:09.351 D/PlayMatch(25454): süre kontrolü kaynak=DiziYou (<sunucu>) süre=58.6 dk beklenen=58 dk tür=Tv -> Ok
+12-20 18:09:12.903 D/PlayMatch(25454): Akış sonucu (Dragon): toplam=1 kabul=1 başlık='Power'
+12-20 18:09:16.308 D/PlayMatch(25454): Türkçe ses etiketle doğrulanamadı; etiketsiz parça var, kaynak ve ses korunuyor
+12-20 18:09:16.346 D/PlayMatch(25454): Akış sonucu (Dizigom): toplam=1 kabul=1 başlık='Power'
+12-20 18:09:19.291 D/PlayMatch(25454): kaynak araması oynatmaya öncelik için durduruluyor (ilk kareden 10000ms sonra)
