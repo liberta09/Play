@@ -231,6 +231,30 @@ Her düzende ardışık boyutlar en az %12 büyür (`fiveSizesGrowStrictlyByAtLe
 
 **Doğrulanamayanlar / gözlemler:** gerçek 2,39:1 kaynakla cihazda bu turda denenmedi (iki içerik de 16:9 kaynak açtı; 2,39:1 değerleri birim testten). PiP bu turda cihazda denenmedi (birim testte küçük kalıyor). Yatay 16:9'da alan tüm ekran olduğu için büyük boyutlar kontroller açıkken zaman çizelgesine binebiliyor; istenen "yatay 16:9 değişmesin" kuralı gereği eskisiyle aynı bırakıldı. Gerçek TV cihazında denenmedi.
 
+### Altyazı otomatik eşitleme (İş 2)
+
+**Değişiklikler:**
+
+- `SubtitleAutoSync.MAX_BINS` 1200 → 1800 (en çok 3 dk dinleme). `SpeechCollector` varsayılanı bu sabiti kullanır; `Coverage` penceresi `MAX_BINS`'ten hesaplandığı için kendiliğinden büyüdü. KDoc'lar (2 dk → 3 dk, ≈10 → ≈15 milyon işlem) ve `subtitle_auto_sync_hint` (TR/EN, yalnızca "2" → "3") güncellendi. Eşiklere (`MIN_SCORE`, `MIN_Z`, `MIN_RATIO`, `EARLY_*`, `RATE_*`) dokunulmadı.
+- Yeni `data/subtitle/AutoSyncAlternatives.kt` (Android'siz): son karar `Reject` olunca aynı dinlenen sesle aynı dildeki diğer harici altyazılar denenir: menü sırasıyla en çok 5, açık olan ve aynı adres hariç, gömülü parçalar hariç, dili bilinmeyen altyazıda aday yok, yüklenemeyen atlanır, toplam 8 sn (indirme + hesap). İlk `Apply` seçilir.
+- `SubtitleController`: ilk `Apply`'da altyazıya geçilir, eşleme `setSync` ile uygulanıp `subtitle_offset`'e yazılır, bildirim "Daha uyumlu altyazıya geçildi" / "Switched to a better-matching subtitle" (`AutoSyncState.Applied.switched`). "Geri al" önceki altyazıyı, satırlarını ve senkronunu geri getirir; geçilen altyazının kaydı önceki değerine döner. Elle altyazı değişimi, kaynak ve içerik değişimi aramayı iptal eder (mevcut `apply`/`setStream`/`retarget` yolları). Hiçbiri tutmazsa eskisi gibi "Eşitlenemedi, elle ayarlayabilirsin".
+- Teşhis (`PlayMatch`, `SubtitlePickLog`): her otomatik/elle seçimde tek satır "altyazı seçimi: kaynak=gömülü|eklenti|internet|dosya|çeviri dil=… sıra=n/N neden=pickSynced|hatırlanan|pickDefault|elle|otomatik-eşitleme"; her aday için "aday n/N kaynak=… sıra=…: karar=… ofset=… skor=… z=… oran=… süre=…ms"; ana sonuç satırına `süre=`. Adres, yol, belirteç ve altyazı metni yazılmaz (birim testte denetlenir).
+
+**Değişen eski test beklentileri:** `SubtitleAutoSyncControllerTest` sahte konuşma 130 sn → 190 sn ve bekleme 130 sn → 190 sn (1800 dilim dolmadan son karar verilmez; beklenen sonuçlar aynı); `SubtitleAutoSyncTest` "uzun filmde süre ve bellek sınırlı" sahte konuşma 150 sn → 200 sn (eski 1500 dilim yeni sınırı doldurmuyordu; `MAX_BINS` ve < 3 sn beklentisi aynı). İki test adındaki "2 dk" → "3 dk". Yeni: `AutoSyncAlternativesTest` (9), `SubtitlePickLogTest` (4), `SubtitleAutoSyncSwitchTest` (3: geçiş + Geri al, aday yoksa değişmez, aday denenirken elle değişim).
+
+**Hesap süresi (LDPlayer, 1800 dilim):** 72, 75, 66, 73 ms (ana altyazı), adaylarda 58, 60 ms; 1500 ms sınırının çok altında.
+
+**Cihazda (LDPlayer, debug; `altyazi-esitleme/`, loglarda sunucu adları `<sunucu>`):**
+
+| Deneme | Sonuç |
+|---|---|
+| Dallas (2012) S1 B1, Enel, harici TR altyazı (0,0 sn, ekranda uyumlu), 5. dk diyalog | Seçim satırı: `kaynak=eklenti dil=tr sıra=1/8 neden=pickDefault`. 1800 dilim, `karar=Reject ofset=-230 skor=0.143 z=3.8 oran=1.10 satır=38`; aynı dilde 1 aday (internet, sıra 3) denendi: `Reject ofset=630 skor=0.132 z=3.6 oran=1.15`. Ekranda "Eşitlenemedi", hiçbir şey değişmedi (`dallas-1-*`). |
+| Dallas, aynı altyazı +5,0 sn kaydırılmış | `Reject ofset=-200 skor=0.123 z=3.7 oran=1.12`: en iyi eşleme kaymayı 5,2 sn geri alıyor (doğru yere 0,2 sn), ama güven eşiklerin altında, **uygulanmadı**; aday yine `Reject` (`dallas-2-*`). Sonra Sıfırla ile 0'a dönüldü. |
+| Örümcek-Adam, Dragon (Türkçe dublaj gömülü ses), kaynağın TR altyazısı elle seçildi (`neden=elle`), +5,0 sn | `Reject ofset=50110 hız=0.96 skor=0.171 z=3.7 oran=1.09 satır=7`; aynı dilde başka altyazı yok (0 aday). Dublaj sesi altyazı metninin zamanlarına uymuyor; anlamlı bir deneme değil (`orumcek-dublaj-*`). |
+| Örümcek-Adam, SinemaCX (özgün ses, videoya gömülü TR yazı), aynı TR altyazı; 0,0 sn'de videodaki yazıyla birebir (`orumcek-orijinal-0sn-dogru.png`), +5,0 sn | `Reject ofset=-580 skor=0.183 z=3.4 oran=1.17 satır=50`: en iyi eşleme doğru yere 0,58 sn, ama güven eşiklerin altında, **uygulanmadı**; 0 aday (`orumcek-orijinal-*`). Sonra Sıfırla ile 0'a dönüldü. |
+
+**Doğrulanamayanlar:** "+5 sn → ≈ −5 sn (±0,5 sn) uygulanır" beklentisi iki içerikte de **karşılanmadı**: en iyi eşleme doğru bölgede (Dallas −5,2 sn, Örümcek-Adam −5,58 sn) ama skor 0,12–0,18 (< 0,2), z 3,4–3,7 (< 4), oran 1,12–1,17 (< 1,4). Eşikler talimat gereği değiştirilmedi. "Daha uyumlu altyazıya geçildi" yolu cihazda tetiklenemedi (hiçbir aday `Apply` vermedi); yalnızca birim testle doğrulandı. Gerçek seslerde güvenin sentetik testlerdeki aralığın (skor 0,54–1,0) çok altında kalması ayrı bir inceleme konusu (konuşma bandı referansı müzik/efektle karışıyor olabilir; kanıtlanmadı).
+
 ## Release (R8) regresyonu
 
 `assembleRelease` (R8 açık) ile derlenen `Play-1.4.1.apk` (sürüm numarası artırılmadı) LDPlayer'a kuruldu; debug extra'ları yayında okunmadığı için her içerik arayüzden açıldı (Ara → Detay → Oynat; Canlı TV → kanal). Her biri 60 sn oynatıldı, sonra Geri.
