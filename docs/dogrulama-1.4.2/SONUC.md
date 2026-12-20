@@ -50,3 +50,33 @@ Bilgisayarda yerel sahte sunucu (iki addon + Range destekli medya, `adb reverse`
 **Birim testleri:** `AudioLanguagePolicyTest` (23), `DubAudioRulesTest` (9), `TurkishAudioTrackRulesTest` (8), `FirstFrameGuardRulesTest` (3). `AudioLanguagePolicyTest`te iki eski beklenti değişti ve raporlanır: dublaj önceliğinde ExoPlayer dil sırası artık `["tr"]` (eskiden `["tr","en"]`), `l` testi artık `null` bekliyor (eski beklenti `[und, eng]` dosyada İngilizceye geçmeyi, yani hatanın kendisini kodluyordu).
 
 **Doğrulanamayanlar:** gerçek Türkçe dublajlı Power kaynağı bu cihazda bulunamadığı için düzeltme yalnızca sahte sunucuyla doğrulandı. Test dosyalarındaki "Türkçe" ses, etiketsiz bir sinüs parçasıdır; kulakla dil doğrulaması yapılmadı, doğrulama oynayan parçanın (`dil=und`, dublajlı kaynak) logcat'te değişmemesidir.
+
+## Altyazı kodlaması
+
+**Sorun:** bazı Türkçe altyazılarda harfler bozuk çıkıyor ("Ä°htiyaÃ§ sahibi Ã§ocuklara…").
+
+**Kök neden (kod incelemesi + kayıttaki baytlarla benzetim):**
+
+1. **Karışık dosya:** dosyanın çoğu UTF-8, birkaç satırı windows-1254. Katı UTF-8 tek bozuk satır yüzünden başarısız oluyor, dosyanın tamamı eski kod sayfasıyla çözülüyordu. Cihazdaki 3. test dosyasında eski kural (yüksek baytların ≥ ¼'ü Türkçeye özgü olmalı) 10 260 yüksek bayttan yalnızca 240'ını Türkçe bulduğu için **windows-1252** seçerdi; UTF-8 satırların hepsi "Ä°htiyaÃ§" çıkardı (eski kod Python'da aynı kuralla benzetildi, cihazda eski APK ile denenmedi).
+2. **Çift kodlama:** UTF-8 metin bir kez windows-1252 sanılıp yeniden UTF-8 kaydedilmiş. Dosya geçerli UTF-8 olduğu için bozuk metin olduğu gibi gösteriliyordu.
+
+**Düzeltme** (yalnızca `SubtitleCharset.kt` + yeni saf yardımcı `SubtitleTextRepair.kt`; `SubtitleLoader` çağrısı aynı):
+
+- BOM/UTF-16 aynı. Katı UTF-8 tutmazsa: yüksek baytlı dizilerin ≥ %90'ı (en az 5) geçerli çok baytlı UTF-8 ise satır satır çözülür, bozuk satırlar mevcut eski kod sayfası kuralıyla (bozuk satırların birleşik baytları ve dil ipucuyla). Aksi halde eski davranış.
+- UTF-8 çıkan metinde (BOM'lu, katı ya da karışık) çift kodlama örüntüleri (`Ã§ Ã¶ Ã¼ Ä± Ä° ÅŸ Åž ÄŸ Äž Ã‡ Ã– Ãœ`) en az 5 ve gerçek Türkçe harflerden sıksa her satır windows-1252'ye (Latin-1 denetim karakterleri dahil) geri çevrilip UTF-8 çözülür; çözülemeyen satır olduğu gibi kalır; örüntü sayısı azalmazsa hiçbir şey değişmez. Fransızca/Almanca dokunulmaz.
+- Günlük: `PlayMatch altyazı kodlaması=utf8|utf8-karisik|onarildi|<kod sayfası>` (adres/metin yok).
+
+**Cihazda (LDPlayer, sahte addon akışının dört Türkçe harici altyazısı, Kaynak ve altyazı panelinden tek tek seçildi):**
+
+| Dosya | Günlük | Ekran |
+|---|---|---|
+| 1 temiz UTF-8 | `altyazı kodlaması=utf8` | `altyazi-kodlama/1-utf8.png` |
+| 2 temiz windows-1254 | `altyazı kodlaması=windows-1254` | `altyazi-kodlama/2-windows-1254.png` |
+| 3 UTF-8 + her 10. replik windows-1254 | `altyazı kodlaması=utf8-karisik` | `altyazi-kodlama/3-utf8-karisik-1254-satiri.png` (windows-1254 replik ekranda) |
+| 4 tamamen çift kodlanmış | `altyazı kodlaması=onarildi` | `altyazi-kodlama/4-cift-kodlama-onarildi.png` |
+
+Dördünde de "İhtiyaç sahibi çocuklara destek olmak için kilisemizde bir görevdeydi..." ve "Şu ağaç, Ölü Ürün: ığdır, ŞEKER, Çağ." doğru görünüyor. Kayıt `altyazi-kodlama/logcat.txt`.
+
+**Birim testleri:** mevcut `SubtitleCharsetTest` (10) **değiştirilmeden** geçiyor; yeni `SubtitleCharsetRepairTest` (11): temiz UTF-8 TR, temiz windows-1254, tek windows-1254 satırlı UTF-8 (ipucusuz/tur/eng), tamamen çift kodlanmış (istenen cümle), Latin-1 üzerinden çift kodlama, onarım eşikleri ve onarılamayan satır, Fransızca + Almanca UTF-8/windows-1252, Kiril windows-1251, BOM'lu UTF-8, UTF-16LE (BOM'lu/BOM'suz), BOM'lu çift kodlama, geçerli/geçersiz dizi sayımı.
+
+**Doğrulanamayanlar:** bildirilen gerçek bozuk dosya elimde yok; düzeltme ürettiğim test dosyalarıyla doğrulandı.
