@@ -7,12 +7,14 @@
 - Düzeltme: bazı Türkçe altyazılarda harfler bozuk çıkıyordu ("Ã§", "Ä°"). Karışık kodlanmış dosyalar satır satır çözülür, çift kodlanmış metin onarılır.
 - Yeni: altyazı boyu artık ekrana göre ayarlanır; geniş videoda ve dikey ekranda küçülmez, uzun satırlar taşmaz. Yeni "Çok büyük" boyutu (eski "Çok büyük" artık "Daha büyük"), daha belirgin "Kalın" ve "Tümü büyük harf" seçeneği (Türkçe harflerle: i → İ, ı → I). Beş boyut her ekranda belirgin biçimde büyür; dikey ekranda ve geniş videoda altyazı videonun altındaki siyah boşluğa da yerleşebilir.
 - Değişiklik: altyazı otomatik eşitlemesi konuşmaları en çok 3 dakika dinler. Açık altyazı eşlenemezse aynı dildeki diğer altyazılar (en çok 5) aynı sesle denenir; uyan bulunursa ona geçilir ("Daha uyumlu altyazıya geçildi", "Geri al" ile önceki altyazıya dönülür).
+- Yeni: `play://open?type=movie|tv&tmdb=<id>` bağlantısı Play'de içeriğin Detay sayfasını açar (dizide `&s=<sezon>&e=<bölüm>` ile o sezon seçilir, bölüm görünür). Oynatmaz; profil seçimi ve PIN önce gelir.
 
 ### English
 - Fix: a Turkish-dubbed source switched to English or to a subtitled source when its audio track had no language label. Unlabeled audio is no longer treated as "not Turkish"; automatic switches try dubbed sources first. If playback moved to a dubbed source while the Sources panel was open, pressing Apply without touching a source no longer switches back to the old (subtitled) source. If the dubbed source arrives late, playback starts right away and switches to Turkish dub from the same second when it arrives (the search stays open up to 30 s after playback starts).
 - Fix: letters in some Turkish subtitles were garbled ("Ã§", "Ä°"). Files with mixed encodings are decoded line by line and double-encoded text is repaired.
 - New: subtitle size now follows the screen, so it no longer shrinks on wide videos or in portrait, and long lines no longer overflow. New "Huge" size, a more visible "Bold", and an "All caps" option (with Turkish letter rules). The five sizes now grow clearly on every screen; in portrait and on wide videos the subtitle can also use the black bar below the video.
 - Change: subtitle auto-sync now listens to the dialogue for up to 3 minutes. If the open subtitle cannot be matched, other subtitles in the same language (up to 5) are tried against the same audio; if one fits, playback switches to it ("Switched to a better-matching subtitle", "Undo" returns to the previous subtitle).
+- New: the `play://open?type=movie|tv&tmdb=<id>` link opens the title's Detail page in Play (for series, `&s=<season>&e=<episode>` selects that season and shows the episode). It does not start playback; profile selection and PIN come first.
 
 ## [1.4.1] — 2026-12-13
 

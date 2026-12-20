@@ -255,6 +255,28 @@ Her düzende ardışık boyutlar en az %12 büyür (`fiveSizesGrowStrictlyByAtLe
 
 **Doğrulanamayanlar:** "+5 sn → ≈ −5 sn (±0,5 sn) uygulanır" beklentisi iki içerikte de **karşılanmadı**: en iyi eşleme doğru bölgede (Dallas −5,2 sn, Örümcek-Adam −5,58 sn) ama skor 0,12–0,18 (< 0,2), z 3,4–3,7 (< 4), oran 1,12–1,17 (< 1,4). Eşikler talimat gereği değiştirilmedi. "Daha uyumlu altyazıya geçildi" yolu cihazda tetiklenemedi (hiçbir aday `Apply` vermedi); yalnızca birim testle doğrulandı. Gerçek seslerde güvenin sentetik testlerdeki aralığın (skor 0,54–1,0) çok altında kalması ayrı bir inceleme konusu (konuşma bandı referansı müzik/efektle karışıyor olabilir; kanıtlanmadı).
 
+### Play bağlantısı (İş 3)
+
+**Değişiklikler:** `data/link/OpenLinkParser.kt` (Android'siz; `OpenLinkParserTest` 14 test: geçerli film/dizi/dizi s-e, s'siz e, e'siz s, filmde s/e yok sayılır, negatif/sıfır/harfli/boş/taşan kimlik, bilinmeyen tür, eksik tmdb, "MOVIE", ek parametre, tekrarlanan parametre, başka şema/host, günlük satırı, olmayan sezon). Manifest'e ayrı intent-filter (`play`/`open`; `add` ve `party` filtrelerine dokunulmadı). `MainActivity.handleLink` → `AppContainer.pendingOpenLink`; `PlayRoot` bildirimdeki Detay yolunun aynı koşuluyla (profil kapısı, PIN, profil kurulumu bitince) `openDetail`. Sezon/bölüm `pendingDetailEpisode` → `ui/detail/LinkTargetEffects.kt` (sezon dizide varsa seçilir; bölüm satırı bir üst satıra kaydırılarak görünür yapılır, kumanda kipinde odaklanır). Yeni gezinti altyapısı yok, `PlayerScreen.kt`'ye dokunulmadı. Belge: `docs/play-baglantilari.md`.
+
+**Cihazda (LDPlayer, debug; `play-baglantisi/`; `am start -a VIEW -d …`):**
+
+| Bağlantı | Uygulama kapalı | Uygulama açık |
+|---|---|---|
+| `type=movie&tmdb=475557` | Joker Detay'ı, oynatma yok (`joker-kapali.png`) | Joker Detay'ı (`joker-acik.png`) |
+| `type=tv&tmdb=4057` | — | Criminal Minds Detay'ı, 1. Sezon (`cm-acik.png`) |
+| `type=tv&tmdb=4057&s=3&e=5` | 3. Sezon seçili, 5. bölüm tam görünür (`cm-s3e5-kapali.png`, yukarı kaydırınca `-yukari`, `-sezon` "3. Sezon") | 5. bölüm görünür (`cm-s3e5-acik.png`) |
+| `type=tv&tmdb=4057&s=99&e=1` | 1. Sezon (`cm-s99e1-kapali.png`) | 1. Sezon (`cm-s99e1-acik.png`) |
+| `type=film&tmdb=abc` | Ana sayfa, normal açılış (`gecersiz-kapali.png`) | Bulunduğu ekranda kalır (`gecersiz-acik.png`) |
+
+Günlük: geçerli bağlantılarda yalnızca `PlayLink open type=movie tmdb=475557` / `type=tv tmdb=4057`; geçersizde `PlayLink open geçersiz bağlantı`. FATAL yok.
+
+**Profil kapısı:** "Son profili hatırla" geçici olarak kapatıldı (`kapi-ayar-kapali.png`), uygulama kapalıyken Joker bağlantısı açıldı: önce profil seçici geldi, Detay açılmadı (`kapi-1-secici.png`); profil seçilince Joker Detay'ı açıldı (`kapi-2-secimden-sonra.png`). Ayar yeniden açıldı (`kapi-ayar-geri-acik.png`).
+
+**Mevcut bağlantılar:** `play://party?code=ABC123` katılma onay penceresi (`party-acik.png`), `play://add?repo=https://example.com/repo.json` ekleme onay penceresi (`add-acik.png`); ikisi de Geri ile kapatıldı, hiçbir şey eklenmedi/katılınmadı.
+
+**Doğrulanamayanlar:** PIN'li profil cihazda denenmedi: geçici PIN'li profil oluşturmak istendi ama LDPlayer'da adb ile metin alanına yazı güvenilir girilmedi (karakterler düştü), profil oluşturulmadan iptal edildi. Bağlantı, seçici ve PIN ekranıyla aynı kapı koşulunu (`gateDecided && !profileGate && !showProfileSetup`) bekler; PIN seçicinin içinde sorulduğu için seçici aşılmadan Detay açılmaz (seçici adımı yukarıda cihazda görüldü). "Son profili hatırla" açıkken uygulama normal açılışta da seçici göstermez; bağlantı bunu değiştirmez. Çocuk profili için Detay'da ayrı bir içerik kısıtlaması yok; bağlantı aynı Detay yolunu kullanır. Kumandada bölüm satırına odak cihazda denenmedi (dokunmatik kipte yalnızca kaydırma yapılır).
+
 ## Release (R8) regresyonu
 
 `assembleRelease` (R8 açık) ile derlenen `Play-1.4.1.apk` (sürüm numarası artırılmadı) LDPlayer'a kuruldu; debug extra'ları yayında okunmadığı için her içerik arayüzden açıldı (Ara → Detay → Oynat; Canlı TV → kanal). Her biri 60 sn oynatıldı, sonra Geri.
