@@ -293,3 +293,20 @@ Günlük: geçerli bağlantılarda yalnızca `PlayLink open type=movie tmdb=4755
 **Birim testleri:** `testDebugUnitTest` 1751 test, 0 hata (2 atlandı).
 
 **Not:** BBC News HD için ilk dokunuş kartın kenarına denk geldi ve oynatıcı açılmadı; ikinci denemede kanal adına dokunularak açıldı (uygulama hatası değil).
+
+## Release (R8) regresyonu — tur sonu (İş 0–3 sonrası)
+
+`assembleRelease` (R8 açık) ile bu turun son kodundan (`e1f38b5`) derlenen `Play-1.4.1.apk` (sürüm numarası artırılmadı, aynı imza, `install -r`; DEBUGGABLE yok) LDPlayer'a kuruldu. Filmler ve dizi yeni `play://open` bağlantısıyla Detay'a açılıp Oynat'a basıldı (bağlantı release'te de çalıştı); BBC News HD Canlı TV'den açıldı. Her biri 60 sn oynatıldı, sonra Geri.
+
+| İçerik | 60. saniye | Geri | Ekran |
+|---|---|---|---|
+| Örümcek-Adam (2002) | Imu 1920×1040, Dublajlı (gömülü ses), kaldığı yerden 34:00 | Detay (%28) | `regresyon-son/orumcek-60sn.png`, `-geri.png` |
+| Joker (2019) | Imu 1920×1040, Dublajlı (gömülü ses), 9:56 | Detay (%8) | `regresyon-son/joker-60sn.png`, `-geri.png` |
+| Criminal Minds S1 B1 (`s=1&e=1`) | Enel 1920×1080, 8:55 | Detay, 1. bölüm görünür (%22) | `regresyon-son/criminal-detay.png`, `-60sn.png`, `-geri.png` |
+| BBC News HD (Canlı TV) | canlı yayın görüntüsü | Canlı TV | `regresyon-son/bbc-60sn.png`, `-geri.png` |
+
+**Logcat** (20:42:52–20:48:32, tam kayıt 11 373 satır): `FATAL EXCEPTION` 0, `VerifyError` 0, `ANR in` 0; uygulama süreci (pid 28361) baştan sona aynı. Crash tamponunda tek satır var: pid 28897 `cmd` (adb'nin `am start` için çalıştırdığı sistem aracı) SIGSEGV; Play süreci değil. Süzülmüş kayıt `regresyon-son/logcat.txt` (PlayLink satırları ve iki `ses kararı` satırı; adres yok).
+
+**Not:** Criminal Minds'ta oynarken geç gelen dublaj kaynağına otomatik geçildi (20:46:10, `otomatik-dublaj-gecisi`), 9 sn sonra Türkçe ses olmadığı etiketle kanıtlanınca altyazılı kaynağa dönüldü (`turkce-ses-yok-kanitli-…`); İş 0 ve dublaj ilkesiyle uyumlu, oynatma kesilmedi.
+
+**Birim testleri:** `testDebugUnitTest` 1798 test, 0 hata (2 atlandı).

@@ -1,0 +1,9 @@
+12-20 20:42:52.157 I/ActivityManager( 1606): Start proc 28361:com.kaan.play/u0a211 for activity com.kaan.play/.MainActivity
+12-20 20:42:52.462 I/PlayLink(28361): PlayLink open type=movie tmdb=557
+12-20 20:42:52.729 I/ActivityManager( 1606): Displayed com.kaan.play/.MainActivity: +628ms
+12-20 20:43:21.644 I/ActivityManager( 1606): Start proc 28737:com.android.chrome:sandboxed_process0/u0i68 for webview_service com.kaan.play/org.chromium.content.app.SandboxedProcessService0
+12-20 20:44:17.242 I/PlayLink(28361): PlayLink open type=movie tmdb=475557
+12-20 20:44:36.128 I/ActivityManager( 1606): Start proc 29093:com.android.chrome:sandboxed_process1/u0i69 for webview_service com.kaan.play/org.chromium.content.app.SandboxedProcessService1
+12-20 20:45:34.300 I/PlayLink(28361): PlayLink open type=tv tmdb=4057
+12-20 20:46:10.279 D/PlayMatch(28361): ses kararı: neden=otomatik-dublaj-gecisi, eski=altyazılı/Enel, yeni=dublajlı/DiziMom
+12-20 20:46:19.187 D/PlayMatch(28361): ses kararı: neden=turkce-ses-yok-kanitli-NotFoundOpeningFastAlternative, eski=dublajlı/DiziMom, yeni=altyazılı/Enel
