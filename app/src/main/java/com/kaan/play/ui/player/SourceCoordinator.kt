@@ -1206,6 +1206,7 @@ class SourceCoordinator(
     /** Panelde "Uygula" ile seçilen kaynak: kaldığı saniyeden geçilir, açılmazsa önceki kaynağa dönülür. */
     fun pick(stream: PlayableStream) {
         if (stream.url == current?.url && phase == SourcePhase.Playing) return
+        logSourceDecision("elle-secim", current?.takeIf { phase == SourcePhase.Playing || phase == SourcePhase.Starting }, stream)
         userPicked = true
         dubSuggestion = null
         notice = null
