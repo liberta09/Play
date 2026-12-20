@@ -195,6 +195,42 @@ Görünüm başına durumun `WeakHashMap`'e taşınmasından sonra gömülü alt
 
 **Doğrulanamayanlar:** Joker kaynağı (Castle) 2,39:1 değil 1328×720 (~1,84:1) idi; gerçek sinemaskop denemesi Criminal Minds'ın 2,35:1 kaynağıyla yapıldı. Gerçek TV cihazında denenmedi (D-pad LDPlayer'da tuş olaylarıyla). Ayrı bulgu (değiştirilmedi): videonun içindeki altyazılarda yarı saydam arka plan kutusu görünmüyor (önceden de böyleydi).
 
+### Altyazı boyutu (İş 1)
+
+**Sorun:** 1.4.2'nin ilk boyut düzeltmesinde tavan videonun kutusuna (alan yüksekliği × 0,12) bağlıydı. Dikey 1080×2400 telefonda 16:9 video kutusu 608 px olduğu için Büyük, Daha büyük ve Çok büyük aynı 73 px'te kalıyordu (üç boyut tek boyut). 2,39:1 videoda yatayda da Daha büyük ile Çok büyük aynıydı (80,3 px).
+
+**Değişiklikler:**
+
+- `data/settings/SubtitleSizing.kt` (Android'siz): taban = kesir × pencerenin kısa kenarı (eskisiyle aynı). Tavan artık boyuta göre kademeli: en büyük boyutun tavanı min(alan yüksekliği × 0,12, alan genişliği / (22 × 0,5)), her küçük boyutun tavanı bir öncekinin 1/1,125'i. Böylece tavana takılan boyutlar da en az %12,5 arayla büyür. Satır başına en az karakter 28 → 22 (satırlar sarılır, taşmaz).
+- Yeni `SubtitleArea.bounds` (Android'siz): altyazı alanı videonun kutusudur; videonun altındaki siyah boşluk kontrol bandından (140 dp) büyükse alan ekranın altından 140 dp yukarıya kadar uzar (zaman çizelgesi ve düğmelerin üstünde kalır). Ekranın dışına taşmaz.
+- Yeni `ui/player/SubtitleAreaLayout.kt`: `SubtitleView`'ı video çerçevesinden `PlayerView`'ın üst katmanına (`overlayFrameLayout`) taşır ve düzen değiştikçe alanı `SubtitleArea.bounds` ile yerleştirir. `SubtitleStyling` boyutu bu alana göre hesaplar; debug'da `PlaySubs` "boyut: … px=… pencere=… alan=…" yazar (adres/yol yok). `PlayerScreen.kt`'ye dokunulmadı.
+
+**Boyut tablosu (px; Küçük / Normal / Büyük / Daha büyük / Çok büyük):**
+
+| Düzen | Önce | Sonra |
+|---|---|---|
+| Yatay 16:9, 1920×1080 | 43,2 / 57,6 / 75,6 / 97,2 / 121,5 | aynı |
+| Yatay 16:9, LDPlayer 1600×900 | 36 / 48 / 63 / 81 / 101,3 | aynı (cihazda ölçüldü) |
+| TV 1080p | 43,2 / 57,6 / 75,6 / 97,2 / 121,5 | aynı |
+| Yatay 2,39:1, 1600×900 (alan 1600×669, siyah bant kontrol bandından küçük) | 36 / 48 / 63 / 80,3 / 80,3 | 36 / 48 / 63 / **71,4** / 80,3 |
+| Yatay 2,39:1, telefon 2400×1080 | — | 43,2 / 57,6 / 75,6 / 97,2 / 120,5 |
+| Dikey 16:9, 1080×2400 | 43,2 / 57,6 / 73 / 73 / 73 | 43,2 / 57,6 / 75,6 / 87,3 / 98,2 |
+| Dikey 2,39:1, 1080×2400 | 43,2 / 57,6 / 73 / 73 / 73 (alan daha da küçük) | 43,2 / 57,6 / 75,6 / 87,3 / 98,2 |
+| Dikey LDPlayer 900×1600 | — | 36 / 48 / 63 / 72,7 / 81,8 (cihazda ölçüldü) |
+
+Her düzende ardışık boyutlar en az %12 büyür (`fiveSizesGrowStrictlyByAtLeastTwelvePercentEverywhere`). Yatay 2,39:1'de "Daha büyük" 80,3 → 71,4 px küçüldü: eskiden "Çok büyük"le aynıydı; ikisinin farklı olması için tavanın altında kademelenmesi gerekiyordu.
+
+**Değişen eski test beklentileri (`SubtitleSizingTest`):**
+
+- `portraitPhoneUsesShortEdgeAndIsCapped`: "Çok büyük = 73 px (608 × 0,12)" ve "satıra en az 28 karakter" beklentisi kaldırıldı. Neden: alan artık siyah boşluğa uzuyor (1080×1137), tavan kademeli ve satır başına en az karakter 22. Yerine `portraitLargestSizesNoLongerCollapse` ve `widthCapKeepsAtLeast22CharactersPerLine`.
+- `cinemascopeIsNoLongerSmallerThan169`: Normal'in 16:9'la aynı olması beklentisi korunarak tüm düzenleri kapsayan büyüme testine taşındı.
+- `landscape169IsUnchangedFromOldBehaviour` ve `tv1080pIsUnchanged`: aynı değerlerle `landscape169AndTvAreUnchangedFromBefore` içinde, beş boyutun hepsi için.
+- Yeni: alanın siyah bant küçükken video kalması, ekrana kırpılması, PiP, bilinmeyen ölçü. Toplam 11 test.
+
+**Cihazda (LDPlayer 1600×900; `altyazi-gorunum/boyut-2/`, loglar `boyut-loglari.txt`):** Joker (Ace 1920×1080, harici TR altyazı) ve Criminal Minds S1 B1 (Ace 1920×1080, harici TR altyazı), yatay ve dikey (oynatıcının döndür düğmesi), beş boyut: `joker-yatay-*.png`, `joker-dikey-*.png`, `cm-yatay-*.png`, `cm-dikey-*.png`. Dikeyde altyazı videonun altındaki siyah boşlukta, zaman çizelgesinin üstünde; Çok büyük'te "FBI KUZEYBATI SAHA OFİSİ" iki satıra sarılıyor, taşma yok. `PlaySubs` değerleri tablodaki hesapla birebir.
+
+**Doğrulanamayanlar / gözlemler:** gerçek 2,39:1 kaynakla cihazda bu turda denenmedi (iki içerik de 16:9 kaynak açtı; 2,39:1 değerleri birim testten). PiP bu turda cihazda denenmedi (birim testte küçük kalıyor). Yatay 16:9'da alan tüm ekran olduğu için büyük boyutlar kontroller açıkken zaman çizelgesine binebiliyor; istenen "yatay 16:9 değişmesin" kuralı gereği eskisiyle aynı bırakıldı. Gerçek TV cihazında denenmedi.
+
 ## Release (R8) regresyonu
 
 `assembleRelease` (R8 açık) ile derlenen `Play-1.4.1.apk` (sürüm numarası artırılmadı) LDPlayer'a kuruldu; debug extra'ları yayında okunmadığı için her içerik arayüzden açıldı (Ara → Detay → Oynat; Canlı TV → kanal). Her biri 60 sn oynatıldı, sonra Geri.
