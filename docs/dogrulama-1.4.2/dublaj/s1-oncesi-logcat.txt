@@ -1,0 +1,11 @@
+﻿12-20 14:29:20.787 D/PlayMatch(10013): Akış sonucu (Test Dublaj): toplam=0 kabul=0 başlık='DublajTesti'
+12-20 14:29:20.791 D/PlayMatch(10013): Akış sonucu (Test Altyazi): toplam=1 kabul=1 başlık='DublajTesti'
+12-20 14:29:24.176 D/PlayMatch(10013): kaynak başlatılıyor: Test Altyazi (127.0.0.1) başlangıç=0.0 dk
+12-20 14:29:24.315 I/PlayMatch(10013): ses parçaları: audio/mp4a-latm 1k dil=und destek=evet seçili=hayır; audio/mp4a-latm 1k dil=en destek=evet seçili=evet
+12-20 14:29:24.338 I/PlayMatch(10013): Video çözücü: decoder=OMX.google.h264.decoder tür=yazılım süre=18ms
+12-20 14:29:24.338 I/PlayMatch(10013): video biçimi: 320x180 bitrate=-1 konum=0ms
+12-20 14:29:24.341 I/PlayMatch(10013): Ses çözücü: decoder=OMX.google.aac.decoder süre=7ms
+12-20 14:29:24.341 I/PlayMatch(10013): ses biçimi: dil=en etiket=- kanal=1 bitrate=-1 tür=audio/mp4a-latm konum=0ms
+12-20 14:29:24.380 D/PlayMatch(10013): ilk kare: Test Altyazi (faz=Starting)
+12-20 14:29:24.408 D/PlayMatch(10013): süre kontrolü kaynak=Test Altyazi (127.0.0.1) süre=20.0 dk beklenen=? dk tür=Tv -> Unknown
+12-20 14:29:34.380 D/PlayMatch(10013): kaynak araması oynatmaya öncelik için durduruluyor (ilk kareden 10000ms sonra)

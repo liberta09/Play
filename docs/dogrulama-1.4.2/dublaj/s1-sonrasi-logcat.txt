@@ -1,0 +1,11 @@
+﻿12-20 14:49:34.403 D/PlayMatch(11090): Akış sonucu (Test Altyazi): toplam=1 kabul=1 başlık='DublajTesti'
+12-20 14:49:34.404 D/PlayMatch(11090): Akış sonucu (Test Dublaj): toplam=0 kabul=0 başlık='DublajTesti'
+12-20 14:49:37.793 D/PlayMatch(11090): kaynak başlatılıyor: Test Altyazi (127.0.0.1) başlangıç=0.0 dk
+12-20 14:49:37.923 I/PlayMatch(11090): ses parçaları: audio/mp4a-latm 1k dil=und destek=evet seçili=evet; audio/mp4a-latm 1k dil=en destek=evet seçili=hayır etiketler=[und/-; en/-]
+12-20 14:49:37.927 D/PlayMatch(11090): etiketsiz ses parçası sabitlendi: und/- (parça=2)
+12-20 14:49:37.938 I/PlayMatch(11090): Video çözücü: decoder=OMX.google.h264.decoder tür=yazılım süre=16ms
+12-20 14:49:37.938 I/PlayMatch(11090): video biçimi: 320x180 bitrate=-1 konum=0ms
+12-20 14:49:37.968 I/PlayMatch(11090): Ses çözücü: decoder=OMX.google.aac.decoder süre=10ms
+12-20 14:49:37.968 I/PlayMatch(11090): ses biçimi: dil=und etiket=- kanal=1 bitrate=-1 tür=audio/mp4a-latm konum=0ms
+12-20 14:49:37.978 D/PlayMatch(11090): ilk kare: Test Altyazi (faz=Starting)
+12-20 14:49:37.998 D/PlayMatch(11090): süre kontrolü kaynak=Test Altyazi (127.0.0.1) süre=20.0 dk beklenen=? dk tür=Tv -> Unknown

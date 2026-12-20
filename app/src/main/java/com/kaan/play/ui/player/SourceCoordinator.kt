@@ -10,6 +10,8 @@ import com.kaan.play.data.match.ContentDurationCheck
 import com.kaan.play.data.match.ContentKind
 import com.kaan.play.data.model.MediaType
 import com.kaan.play.data.player.AutoRetryPolicy
+import com.kaan.play.data.player.DubAudioRules
+import com.kaan.play.data.player.FirstFrameGuardRules
 import com.kaan.play.data.stream.PlayableStream
 import com.kaan.play.data.stream.SlowHostMemory
 import com.kaan.play.data.stream.RankContext
@@ -165,7 +167,10 @@ class SourceCoordinator(
     private val isWatchPartyGuest: () -> Boolean = { false },
     private val onAutoDubSwitch: ((previous: PlayableStream, next: PlayableStream) -> Unit)? = null,
     private val rankingDispatcher: CoroutineDispatcher = Dispatchers.Default,
+    /** Oynatıcı şu anki yüklemede kare çizip oynatıyor mu (yok sayılan ilk kare olayının yeniden doğrulanması için). */
+    private val isRenderingCurrentLoad: () -> Boolean = { false },
 ) {
+    private var firstFrameRecheckJob: Job? = null
     var phase by mutableStateOf(SourcePhase.Idle)
         private set
 
@@ -305,6 +310,12 @@ class SourceCoordinator(
      */
     private var firstFrameNotBefore = 0L
     private val attempted = LinkedHashSet<String>()
+
+    /** Yalnızca ses etiketi doğrulanamadığı için bırakılan dublajlı kaynaklar: dublaj geçişine aday kalırlar (1.4.2). */
+    private val labelOnlyDubUrls = HashSet<String>()
+
+    /** Gerçek hata veren kaynaklar (açılmadı, koptu, takıldı, ses çalınamadı, sahte bitiş): dublaj geçişine aday olmazlar. */
+    private val hardFailedUrls = HashSet<String>()
     private val sessionBlockedPlugins = HashSet<String>()
     private val requestKey = StreamOwnership.keyOf(request)
     private var expectedRuntime: Int? = null
@@ -671,8 +682,20 @@ class SourceCoordinator(
 
     /** Oynatıcı ilk kareyi çizdi: kaynak çalışıyor. */
     fun onFirstFrame() {
-        if (clock() < firstFrameNotBefore) {
+        val guard = FirstFrameGuardRules.onFirstFrame(clock(), firstFrameNotBefore)
+        if (guard is FirstFrameGuardRules.Decision.IgnoreAndRecheck) {
             Log.d(TAG, "ilk kare olayı yok sayıldı (eski kaynaktan kalma): ${current?.source?.addonName}")
+            // Yeni kaynak çok hızlı açıldıysa gerçek ilk kare de bu pencereye düşer: pencere bitince yeniden bakılır (1.4.2).
+            val expected = current?.url
+            firstFrameRecheckJob?.cancel()
+            firstFrameRecheckJob = scope.launch {
+                delay(guard.delayMs)
+                val same = phase == SourcePhase.Starting && current?.url == expected && expected != null
+                if (FirstFrameGuardRules.recheck(same, isRenderingCurrentLoad())) {
+                    Log.d(TAG, "ilk kare koruma penceresinden sonra doğrulandı: ${current?.source?.addonName}")
+                    onFirstFrame()
+                }
+            }
             return
         }
         Log.d(TAG, "ilk kare: ${current?.source?.addonName} (faz=$phase)")
@@ -705,6 +728,7 @@ class SourceCoordinator(
 
     private fun recordFailureAsync(stream: PlayableStream?, detail: String) {
         if (stream == null) return
+        hardFailedUrls += stream.url
         scope.launch {
             try {
                 onSourceFailure(stream, detail)
@@ -730,9 +754,39 @@ class SourceCoordinator(
     fun alternativeCandidatesExcluding(excludedUrls: Set<String>): List<PlayableStream> =
         (queue + ranked()).distinctBy { it.url }.filter { isAutoCandidate(it) && it.url !in excludedUrls && it.url != current?.url }
 
+    /**
+     * Dublajlı kaynağın sesi etiketle doğrulanamadı ama Türkçe olmadığına kanıt da yok: kaynak korunur ve (başka kaynağa
+     * geçilirse) dublaj geçişine aday kalır.
+     */
+    fun markDubLabelOnly(url: String) {
+        labelOnlyDubUrls += url
+    }
+
+    /**
+     * Otomatik geçiş adayları (sıradakiler + sıralı liste, denenmemiş ve uygun olanlar): dublaj önceliği açıkken dublajlılar
+     * dublajsızların önündedir ([DubAudioRules.dubFirst]); grup içi sıra (önce kuyruk) korunur.
+     */
+    private fun autoCandidates(exclude: String?): List<PlayableStream> {
+        val queued = queue.filter { isAutoCandidate(it) && it.url != exclude }
+        val rankedList = ranked().filter { isAutoCandidate(it) && it.url != exclude }
+        return DubAudioRules.dubFirst((queued + rankedList).distinctBy { it.url }, preferDub) { it.dubbed }
+    }
+
+    private fun logSourceDecision(reason: String, old: PlayableStream?, new: PlayableStream) {
+        Log.d(
+            TAG,
+            DubAudioRules.decisionLine(
+                reason,
+                DubAudioRules.describeSource(old?.dubbed, old?.source?.addonName),
+                DubAudioRules.describeSource(new.dubbed, new.source.addonName),
+            ),
+        )
+    }
+
     /** Doğrulanmamış dublajlı kaynaktan sıradaki dublajlıya ya da hızlı alternatife kaldığı saniyeden geçer. */
-    fun switchAfterUnverifiedDub(next: PlayableStream) {
+    fun switchAfterUnverifiedDub(next: PlayableStream, reason: String = "turkce-ses-yok-kanitli") {
         if (next.url == current?.url) return
+        logSourceDecision(reason, current, next)
         val revertingToWorking = next.url == lastWorkingStream?.url
         if (!revertingToWorking && !canAttemptAutoSource()) {
             phase = SourcePhase.Failed
@@ -783,9 +837,8 @@ class SourceCoordinator(
 
         if (phase == SourcePhase.Playing) {
             val currentStream = current ?: return false
-            val queuedList = queue.filter { isAutoCandidate(it) }
-            val rankedList = ranked().filter { isAutoCandidate(it) && it.url != currentStream.url }
-            val candidates = (queuedList + rankedList).distinctBy { it.url }
+            // Dublaj önceliği açıkken dublajlı yedekler dublajsızların önündedir (1.4.2).
+            val candidates = autoCandidates(exclude = currentStream.url)
             val decision = MidPlaybackRecoveryRules.evaluate(
                 phase = phase,
                 currentStream = currentStream,
@@ -812,6 +865,7 @@ class SourceCoordinator(
                     return true
                 }
                 is MidPlaybackRecoveryRules.Decision.Switch -> {
+                    logSourceDecision("oynarken-hata", currentStream, decision.candidate)
                     recordFailureAsync(currentStream, detail)
                     hasRetriedCurrentStream = false
                     midPlaybackSwitches++
@@ -870,12 +924,18 @@ class SourceCoordinator(
             switching = false
             return
         }
-        val queued = nextQueuedCandidate()
-        if (queued != null) {
-            beginAuto(queued, lastStartMs)
+        // Dublaj önceliği açıkken dublajlı aday (kuyrukta ya da listede) dublajsızın önüne geçer (1.4.2). Kuyruktan gelen aday
+        // eskisi gibi beklemeden açılır.
+        val queuedUsable = queue.filter { it.url !in attempted && !isBlacklistedHost(it.url) }
+        val rankedUsable = ranked().filter { it.url !in attempted && !isBlacklistedHost(it.url) }
+        val first = DubAudioRules.dubFirst((queuedUsable + rankedUsable).distinctBy { it.url }, preferDub) { it.dubbed }.firstOrNull()
+        if (first != null && queuedUsable.any { it.url == first.url }) {
+            queue.removeAll { it.url == first.url }
+            logSourceDecision("acilmadi-$detail", failed, first)
+            beginAuto(first, lastStartMs)
             return
         }
-        val next = ranked().firstOrNull { it.url !in attempted && !isBlacklistedHost(it.url) }
+        val next = first
         val shouldWaitForDub = preferDub && !mismatch && !finished && (next == null || !next.dubbed)
         if (shouldWaitForDub) {
             phase = SourcePhase.Resolving
@@ -890,6 +950,7 @@ class SourceCoordinator(
             return
         }
         if (next != null) {
+            logSourceDecision("acilmadi-$detail", failed, next)
             beginAuto(next, lastStartMs)
         } else if (!finished) {
             // Daha kaynak gelebilir: gelince denenir.
@@ -1087,6 +1148,7 @@ class SourceCoordinator(
             return
         }
         verdicts.reject(requestKey, stream.url)
+        hardFailedUrls += stream.url
         streams = streams.filterNot { it.url == stream.url }
         lastStartMs = position().takeIf { it > 0 } ?: lastStartMs
         firstFrameJob?.cancel()
@@ -1116,6 +1178,7 @@ class SourceCoordinator(
                 .format(java.util.Locale.ROOT, resumeMs / 60_000.0, durationMs / 60_000.0),
         )
         verdicts.reject(requestKey, stream.url)
+        hardFailedUrls += stream.url
         durationChecked += stream.url
         streams = streams.filterNot { it.url == stream.url }
         queue.removeAll { it.url == stream.url }
@@ -1228,8 +1291,18 @@ class SourceCoordinator(
         if (isLive || isOffline || isWatchPartyGuest()) return
         if (autoDubSwitchCount >= MAX_AUTO_DUB_SWITCHES) return
 
+        // Yalnızca ses etiketi doğrulanamadığı için bırakılmış dublajlı kaynak (gerçek hata vermediyse) aday kalır (1.4.2).
         val candidate = ranked().firstOrNull {
-            it.dubbed && !SourceRanking.isTooHeavy(it, ctx) && !isBlacklistedHost(it.url) && it.url != playing.url && it.url !in attempted
+            DubAudioRules.isDubSuggestionCandidate(
+                url = it.url,
+                dubbed = it.dubbed,
+                tooHeavy = SourceRanking.isTooHeavy(it, ctx),
+                blacklisted = isBlacklistedHost(it.url),
+                playingUrl = playing.url,
+                attempted = attempted,
+                labelOnly = labelOnlyDubUrls,
+                hardFailed = hardFailedUrls,
+            )
         } ?: return
 
         // (a) Mevcut kaynağın ses parçaları en az bir kez değerlendirilmiş olmalı
@@ -1280,6 +1353,9 @@ class SourceCoordinator(
         lastAutoDubSwitchMs = clock()
         notice = SourceNotice.DubSwitched
         Log.d(TAG, formatAutoDubSwitchLog(old, candidate, autoDubSwitchCount))
+        logSourceDecision("otomatik-dublaj-gecisi", old, candidate)
+        // Etiketsiz olduğu için daha önce bırakılmış kaynağa dönülürken deneme kaydı engel olmasın.
+        attempted -= candidate.url
         onAutoDubSwitch?.invoke(old, candidate)
         val pos = position().takeIf { it > 0 } ?: lastStartMs
         revertTo = old
@@ -1376,6 +1452,8 @@ class SourceCoordinator(
 
     private fun applyStallSwitch(old: PlayableStream, newStream: PlayableStream, reason: SwitchReason) {
         SlowHostMemory.markSlow(old.url, clock())
+        hardFailedUrls += old.url
+        logSourceDecision("takilma-${reason.logValue}", old, newStream)
         invalidateRankCache()
         Log.d(
             TAG,

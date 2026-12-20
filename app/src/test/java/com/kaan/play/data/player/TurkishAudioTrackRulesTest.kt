@@ -204,6 +204,61 @@ class TurkishAudioTrackRulesTest {
     }
 
     @Test
+    fun dubbedSourceWithUnlabeledTracksIsKeptAfterTimeout() {
+        // 1.4.2: "TR Dublaj" kaynakta iki parça da etiketsiz; 7 sn sonra dublajsıza dönülmez, kaynak korunur.
+        val dub = stream("https://a/dub", dubbed = true)
+        val sub = stream("https://a/sub", dubbed = false)
+        val otherDub = stream("https://a/dub2", dubbed = true)
+        val verifier = TurkishAudioVerifier(scanTimeoutMs = 7_000L)
+        verifier.begin(dub, shouldVerify = true, revertIfUnverified = sub)
+        val unlabeled = listOf(AudioTrackInfo(0, null, null, isSelected = true), AudioTrackInfo(1, "und", null))
+        assertEquals(
+            TurkishVerifyDecision.KeepWaiting,
+            verifier.evaluate(dub, unlabeled, playbackStarted = true, nowMs = 1_000L, listOf(otherDub), listOf(sub), sub),
+        )
+        assertEquals(
+            TurkishVerifyDecision.KeepUnlabeled,
+            verifier.evaluate(dub, unlabeled, playbackStarted = true, nowMs = 9_000L, listOf(otherDub), listOf(sub), sub),
+        )
+        assertFalse(verifier.scanning)
+        assertFalse(verifier.hasFailedVerification(dub.url))
+        assertTrue(dub.url in verifier.labelOnlyUrls)
+        // Aynı kaynak yeniden başlarsa yine taranabilir, başarısız sayılmadığı için atlanmaz.
+        verifier.begin(dub, shouldVerify = true)
+        assertTrue(verifier.scanning)
+    }
+
+    @Test
+    fun unlabeledPlusEnglishInDubbedSourceIsKept() {
+        val dub = stream("https://a/dub", dubbed = true)
+        val sub = stream("https://a/sub", dubbed = false)
+        val verifier = TurkishAudioVerifier(scanTimeoutMs = 7_000L)
+        verifier.begin(dub, shouldVerify = true, revertIfUnverified = sub)
+        val tracks = listOf(AudioTrackInfo(0, null, null, isSelected = true), AudioTrackInfo(1, "eng", "English"))
+        verifier.evaluate(dub, tracks, playbackStarted = true, nowMs = 0L, emptyList(), listOf(sub), sub)
+        assertEquals(
+            TurkishVerifyDecision.KeepUnlabeled,
+            verifier.evaluate(dub, tracks, playbackStarted = true, nowMs = 8_000L, emptyList(), listOf(sub), sub),
+        )
+    }
+
+    @Test
+    fun tracksArrivingLateWithTurkishLabelAreSelected() {
+        val dub = stream("https://a/dub", dubbed = true)
+        val verifier = TurkishAudioVerifier(scanTimeoutMs = 7_000L)
+        verifier.begin(dub, shouldVerify = true)
+        assertEquals(
+            TurkishVerifyDecision.KeepWaiting,
+            verifier.evaluate(dub, listOf(AudioTrackInfo(0, null, null, isSelected = true)), true, 1_000L, emptyList(), emptyList(), null),
+        )
+        val later = listOf(AudioTrackInfo(0, null, null, isSelected = true), AudioTrackInfo(1, "tur", "Türkçe"))
+        assertEquals(
+            TurkishVerifyDecision.SelectTrack(1),
+            verifier.evaluate(dub, later, true, 3_000L, emptyList(), emptyList(), null),
+        )
+    }
+
+    @Test
     fun unverifiedDubSuggestionRevertsToPreviousWorkingStream() {
         val original = stream("https://a/orig", dubbed = false)
         val suggestedDub = stream("https://a/dub-suggested", dubbed = true)

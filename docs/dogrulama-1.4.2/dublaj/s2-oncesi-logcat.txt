@@ -1,0 +1,24 @@
+﻿12-20 14:27:53.788 D/PlayMatch(10013): Akış sonucu (Test Altyazi): toplam=1 kabul=1 başlık='DublajTesti'
+12-20 14:27:53.797 D/PlayMatch(10013): Akış sonucu (Test Dublaj): toplam=1 kabul=1 başlık='DublajTesti'
+12-20 14:27:57.164 D/PlayMatch(10013): kaynak başlatılıyor: Test Altyazi (127.0.0.1) başlangıç=0.0 dk
+12-20 14:27:57.368 I/PlayMatch(10013): ses parçaları: audio/mp4a-latm 1k dil=en destek=evet seçili=evet
+12-20 14:27:57.417 I/PlayMatch(10013): Video çözücü: decoder=OMX.google.h264.decoder tür=yazılım süre=29ms
+12-20 14:27:57.417 I/PlayMatch(10013): video biçimi: 320x180 bitrate=-1 konum=0ms
+12-20 14:27:57.418 I/PlayMatch(10013): Ses çözücü: decoder=OMX.google.aac.decoder süre=14ms
+12-20 14:27:57.418 I/PlayMatch(10013): ses biçimi: dil=en etiket=- kanal=1 bitrate=-1 tür=audio/mp4a-latm konum=0ms
+12-20 14:27:57.451 D/PlayMatch(10013): ilk kare: Test Altyazi (faz=Starting)
+12-20 14:27:57.476 D/PlayMatch(10013): süre kontrolü kaynak=Test Altyazi (127.0.0.1) süre=20.0 dk beklenen=? dk tür=Tv -> Unknown
+12-20 14:28:03.826 D/PlayMatch(10013): otomatik dublaj gecisi: eski=Test Altyazi (127.0.0.1) yeni=Test Dublaj (127.0.0.1) (gecis=1)
+12-20 14:28:03.827 D/PlayMatch(10013): kaldığı yer: başlangıç=0.0 konum=0.1 süre=20.0 dk oynanan=6349 ms sarıldı=false -> 0.1 dk
+12-20 14:28:03.827 D/PlayMatch(10013): kaynak başlatılıyor: Test Dublaj (127.0.0.1) başlangıç=0.1 dk
+12-20 14:28:04.013 I/PlayMatch(10013): ses parçaları: audio/mp4a-latm 1k dil=und destek=evet seçili=evet; audio/mp4a-latm 1k dil=und destek=evet seçili=hayır
+12-20 14:28:04.123 I/PlayMatch(10013): video biçimi: 320x180 bitrate=-1 konum=6266ms
+12-20 14:28:04.138 I/PlayMatch(10013): ses biçimi: dil=und etiket=- kanal=1 bitrate=-1 tür=audio/mp4a-latm konum=6266ms
+12-20 14:28:04.146 D/PlayMatch(10013): ilk kare: Test Dublaj (faz=Starting)
+12-20 14:28:04.165 D/PlayMatch(10013): süre kontrolü kaynak=Test Dublaj (127.0.0.1) süre=20.0 dk beklenen=? dk tür=Tv -> Unknown
+12-20 14:28:11.410 D/PlayMatch(10013): kaldığı yer: başlangıç=0.1 konum=0.2 süre=20.0 dk oynanan=7248 ms sarıldı=false -> 0.2 dk
+12-20 14:28:11.411 D/PlayMatch(10013): kaynak başlatılıyor: Test Altyazi (127.0.0.1) başlangıç=0.2 dk
+12-20 14:28:11.587 I/PlayMatch(10013): ses parçaları: audio/mp4a-latm 1k dil=en destek=evet seçili=evet
+12-20 14:28:11.596 I/PlayMatch(10013): video biçimi: 320x180 bitrate=-1 konum=13499ms
+12-20 14:28:11.598 I/PlayMatch(10013): ses biçimi: dil=en etiket=- kanal=1 bitrate=-1 tür=audio/mp4a-latm konum=13499ms
+12-20 14:28:11.629 D/PlayMatch(10013): ilk kare olayı yok sayıldı (eski kaynaktan kalma): Test Altyazi
