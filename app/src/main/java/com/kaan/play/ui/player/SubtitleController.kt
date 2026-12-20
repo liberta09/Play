@@ -9,8 +9,10 @@ import com.kaan.play.data.stream.PlayableStream
 import com.kaan.play.data.stream.StreamRequest
 import com.kaan.play.data.stream.StreamSource
 import com.kaan.play.data.stream.ContentIdentity
+import com.kaan.play.data.subtitle.AutoSyncAlternatives
 import com.kaan.play.data.subtitle.AutoSyncDecision
 import com.kaan.play.data.subtitle.SpeechActivitySource
+import com.kaan.play.data.subtitle.SpeechBin
 import com.kaan.play.data.subtitle.SpeechCollector
 import com.kaan.play.data.subtitle.SubtitleAutoSync
 import com.kaan.play.data.subtitle.SubtitleCue
@@ -22,6 +24,7 @@ import com.kaan.play.data.subtitle.SubtitleLoad
 import com.kaan.play.data.subtitle.TrackLoader
 import com.kaan.play.data.subtitle.SubtitleMemory
 import com.kaan.play.data.subtitle.SubtitleOffset
+import com.kaan.play.data.subtitle.SubtitlePickLog
 import com.kaan.play.data.subtitle.SubtitleProvider
 import com.kaan.play.data.subtitle.SubtitleResult
 import com.kaan.play.data.subtitle.SubtitleSelection
@@ -65,11 +68,14 @@ interface SubtitleHost {
 sealed interface AutoSyncState {
     data object Idle : AutoSyncState
 
-    /** Oynatma verisi toplanıyor; [percent]: 2 dakikalık üst sınıra göre. */
+    /** Oynatma verisi toplanıyor; [percent]: 3 dakikalık üst sınıra göre. */
     data class Listening(val percent: Int) : AutoSyncState
 
-    /** Uygulandı: altyazı şimdiki konumda [shiftMs] kadar kaydı; [rateChanged]: hız da düzeltildi. "Geri al" ile döner. */
-    data class Applied(val shiftMs: Long, val rateChanged: Boolean) : AutoSyncState
+    /**
+     * Uygulandı: altyazı şimdiki konumda [shiftMs] kadar kaydı; [rateChanged]: hız da düzeltildi; [switched]: açık altyazı
+     * eşlenemediği için aynı dilde daha uyumlu bir altyazıya geçildi. "Geri al" ile (altyazı ve senkron) döner.
+     */
+    data class Applied(val shiftMs: Long, val rateChanged: Boolean, val switched: Boolean = false) : AutoSyncState
 
     /** Hiçbir şey değişmedi. */
     data class Failed(val reason: AutoSyncFailure) : AutoSyncState
@@ -218,6 +224,21 @@ class SubtitleController(
     /** "Geri al" için otomatik eşitlemeden önceki değer. */
     private var beforeAutoSync: SubtitleSync? = null
 
+    /** "Geri al" için: otomatik eşitleme başka altyazıya geçtiyse önceki altyazı ve durumu. */
+    private var beforeAutoSwitch: AutoSwitchBackup? = null
+
+    private class AutoSwitchBackup(
+        val item: SubtitleItem.External,
+        val timeline: SubtitleTimeline?,
+        val cues: List<SubtitleCue>,
+        val sync: SubtitleSync,
+        val userChose: Boolean,
+        val autoRank: Int?,
+        val switchedTo: SubtitleItem.External,
+        /** Geçilen altyazının daha önce kayıtlı senkronu (geri alınca kayıt buna döner). */
+        val switchedToSaved: SubtitleSync,
+    )
+
     /** Altyazı katmanını çizen görünüm (oynatıcı ekranı bağlar). */
     fun attach(cueSink: ((List<SubtitleCue>) -> Unit)?) {
         sink = cueSink
@@ -291,6 +312,7 @@ class SubtitleController(
         rememberedExplicit = false
         autoSuppressed = false
         beforeAutoSync = null
+        beforeAutoSwitch = null
         items = emptyList()
         loadPreferences()
         collectProvider()
@@ -407,6 +429,7 @@ class SubtitleController(
      */
     fun choose(item: SubtitleItem?) {
         userChose = true
+        AutoSyncLog.log(SubtitlePickLog.line(item, items, SubtitlePickLog.Reason.Manual))
         val alreadyLoaded = item != null && item == selected && status == SubtitleStatus.Idle && (item is SubtitleItem.Embedded || timeline != null)
         if (!alreadyLoaded) apply(item)
         when (item) {
@@ -447,9 +470,10 @@ class SubtitleController(
         get() = selected is SubtitleItem.External && timeline != null && loadedCues.isNotEmpty()
 
     /**
-     * Otomatik eşitlemeyi başlatır: oynatma sürer; konuşma etkinliği en çok 2 dk dinlenir, güçlü sonuçta erken biter.
+     * Otomatik eşitlemeyi başlatır: oynatma sürer; konuşma etkinliği en çok 3 dk dinlenir, güçlü sonuçta erken biter.
      * Duraklatılınca bekler; altyazı ya da kaynak değişir, oynatıcı kapanırsa iptal olur. Sonuç güvenilirse uygulanır ve
-     * kalıcı kayda yazılır; değilse hiçbir şey değişmez.
+     * kalıcı kayda yazılır. Açık altyazı eşlenemezse aynı sesle aynı dildeki diğer harici altyazılar denenir
+     * ([AutoSyncAlternatives]); biri tutarsa ona geçilir. Hiçbiri tutmazsa hiçbir şey değişmez.
      */
     fun startAutoSync() {
         if (!canAutoSync) return
@@ -489,19 +513,27 @@ class SubtitleController(
                     if (!final && collector.size - analyzedAt < ANALYZE_EVERY_BINS) continue
                     analyzedAt = collector.size
                     val snapshot = collector.snapshot()
+                    val startedAt = System.currentTimeMillis()
                     val decision = withContext(computation) {
                         SubtitleAutoSync.analyze(cues, SubtitleAutoSync.speechReference(snapshot), final)
                     }
+                    val elapsed = System.currentTimeMillis() - startedAt
                     if (selected != item) return@launch
                     when (decision.verdict) {
                         AutoSyncDecision.Verdict.Wait -> continue
                         AutoSyncDecision.Verdict.Apply -> {
-                            AutoSyncLog.log("altyazı otomatik eşitleme sonucu: ${decision.logSummary()} önceki=${offsetMs}")
+                            AutoSyncLog.log("altyazı otomatik eşitleme sonucu: ${decision.logSummary()} önceki=${offsetMs} süre=${elapsed}ms")
                             applyAutoSync(decision.sync ?: return@launch)
                             return@launch
                         }
                         AutoSyncDecision.Verdict.Reject -> {
-                            AutoSyncLog.log("altyazı otomatik eşitleme sonucu: ${decision.logSummary()} (uygulanmadı)")
+                            AutoSyncLog.log("altyazı otomatik eşitleme sonucu: ${decision.logSummary()} (uygulanmadı) süre=${elapsed}ms")
+                            val found = searchAlternatives(item, snapshot)
+                            if (selected != item) return@launch
+                            if (found != null) {
+                                switchToAlternative(item, found)
+                                return@launch
+                            }
                             autoSync = AutoSyncState.Failed(AutoSyncFailure.NotConfident)
                             autoSyncNotice = true
                             return@launch
@@ -525,8 +557,9 @@ class SubtitleController(
         if (autoSync is AutoSyncState.Listening) autoSync = AutoSyncState.Idle
     }
 
-    /** "Geri al": otomatik eşitlemeden önceki kaydırma ve hız geri gelir (kalıcı kayıt da). */
+    /** "Geri al": otomatik eşitlemeden önceki kaydırma ve hız (başka altyazıya geçildiyse önceki altyazı da) geri gelir. */
     fun undoAutoSync() {
+        beforeAutoSwitch?.let { return undoAutoSwitch(it) }
         val previous = beforeAutoSync ?: return
         beforeAutoSync = null
         autoSync = AutoSyncState.Idle
@@ -541,6 +574,7 @@ class SubtitleController(
         if (autoSync is AutoSyncState.Applied || autoSync is AutoSyncState.Failed) {
             autoSync = AutoSyncState.Idle
             beforeAutoSync = null
+            beforeAutoSwitch = null
         }
     }
 
@@ -549,15 +583,96 @@ class SubtitleController(
         autoSyncNotice = false
     }
 
-    private fun applyAutoSync(next: SubtitleSync) {
+    private fun applyAutoSync(next: SubtitleSync, switched: Boolean = false) {
         val previous = SubtitleSync(offsetMs, rate)
         // Kullanıcıya gösterilen kayma: şimdiki konumdaki satırın yeri ne kadar değişti.
         val cueNow = previous.cueTimeOf(playback.positionMs())
         val shift = (next.videoTimeOf(cueNow) - previous.videoTimeOf(cueNow)).roundToLong()
         beforeAutoSync = previous
         setSync(next)
-        autoSync = AutoSyncState.Applied(shift, next.rate != previous.rate)
+        autoSync = AutoSyncState.Applied(shift, next.rate != previous.rate, switched)
         autoSyncNotice = true
+    }
+
+    /** Aynı dinlenen sesle aynı dildeki diğer harici altyazıları dener (en çok 5, toplam 8 sn); ilk güvenilir olanı döner. */
+    private suspend fun searchAlternatives(item: SubtitleItem.External, snapshot: List<SpeechBin>): AutoSyncAlternatives.Found? {
+        val list = items
+        val candidates = AutoSyncAlternatives.candidates(list, item, badUrls)
+        AutoSyncLog.log("altyazı otomatik eşitleme: aynı dilde ${candidates.size} başka altyazı denenecek")
+        if (candidates.isEmpty()) return null
+        val reference = withContext(computation) { SubtitleAutoSync.speechReference(snapshot) }
+        val found = AutoSyncAlternatives.search(
+            candidates = candidates,
+            load = { candidate ->
+                (loader.load(candidate.track) as? SubtitleLoad.Loaded)?.cues.also { if (it == null) badUrls += candidate.track.url }
+            },
+            analyze = { cues -> withContext(computation) { SubtitleAutoSync.analyze(cues, reference, final = true) } },
+            onAttempt = { attempt ->
+                val candidate = candidates[attempt.order - 1]
+                val where = "aday ${attempt.order}/${candidates.size} kaynak=${SubtitlePickLog.kind(candidate)} sıra=${list.indexOf(candidate) + 1}"
+                AutoSyncLog.log(
+                    when (attempt) {
+                        is AutoSyncAlternatives.Attempt.Skipped -> "altyazı otomatik eşitleme $where: yüklenemedi, atlandı"
+                        is AutoSyncAlternatives.Attempt.Analyzed ->
+                            "altyazı otomatik eşitleme $where: ${attempt.decision.logSummary()} süre=${attempt.elapsedMs}ms"
+                    },
+                )
+            },
+        )
+        AutoSyncLog.log(
+            if (found != null) "altyazı otomatik eşitleme: aday ${candidates.indexOf(found.item) + 1} seçildi"
+            else "altyazı otomatik eşitleme: başka altyazıların hiçbiri güvenilir değil (ya da süre doldu)",
+        )
+        return found
+    }
+
+    /** Otomatik eşitlemenin bulduğu altyazıya geçer, eşlemeyi uygular ve kaydeder; "Geri al" önceki altyazıya döner. */
+    private suspend fun switchToAlternative(previous: SubtitleItem.External, found: AutoSyncAlternatives.Found) {
+        val sync = found.decision.sync ?: return
+        val target = request
+        val saved = withContext(io) { memory.sync(target, found.item.track.url) }
+        val newTimeline = withContext(computation) { SubtitleTimeline(found.cues) }
+        if (selected != previous || target !== request) return
+        loadJob?.cancel()
+        beforeAutoSwitch = AutoSwitchBackup(previous, timeline, loadedCues, SubtitleSync(offsetMs, rate), userChose, autoRank, found.item, saved)
+        selected = found.item
+        timeline = newTimeline
+        loadedCues = found.cues
+        offsetMs = saved.offsetMs
+        rate = saved.rate
+        status = SubtitleStatus.Idle
+        // Kullanıcının başlattığı işlem: oturumda otomatik seçim bunu geçmez (dil kaydına dokunulmaz, dil zaten aynı).
+        userChose = true
+        AutoSyncLog.log(SubtitlePickLog.line(found.item, items, SubtitlePickLog.Reason.AutoSync))
+        refresh()
+        applyAutoSync(sync, switched = true)
+    }
+
+    private fun undoAutoSwitch(backup: AutoSwitchBackup) {
+        beforeAutoSwitch = null
+        beforeAutoSync = null
+        autoSync = AutoSyncState.Idle
+        autoSyncNotice = false
+        if (selected != backup.switchedTo) return
+        // Geçilen altyazının kaydı eski haline döner (bekleyen yazma bitince), önceki altyazının kaydı zaten değişmemişti.
+        val pending = saveOffsetJob
+        saveOffsetJob = null
+        pending?.cancel()
+        val target = request
+        persist.launch {
+            pending?.join()
+            memory.saveSync(target, backup.switchedTo.track.url, backup.switchedToSaved)
+        }
+        selected = backup.item
+        timeline = backup.timeline
+        loadedCues = backup.cues
+        offsetMs = backup.sync.offsetMs
+        rate = backup.sync.rate
+        userChose = backup.userChose
+        autoRank = backup.autoRank
+        status = SubtitleStatus.Idle
+        refresh()
+        AutoSyncLog.log("altyazı otomatik eşitleme geri alındı: önceki altyazıya dönüldü ofset=${backup.sync.offsetMs}")
     }
 
     /** Etkinlik durunca bekleyen kaydırma yazmasını hemen tamamlar. */
@@ -687,6 +802,12 @@ class SubtitleController(
         val best = autoRank
         if (selected != null && best != null && rank >= best) return
         autoRank = rank
+        val reason = when {
+            synced != null -> SubtitlePickLog.Reason.Synced
+            rememberedExplicit && pick.language == preferred.firstOrNull() -> SubtitlePickLog.Reason.Remembered
+            else -> SubtitlePickLog.Reason.Default
+        }
+        AutoSyncLog.log(SubtitlePickLog.line(pick, items, reason))
         apply(pick)
     }
 

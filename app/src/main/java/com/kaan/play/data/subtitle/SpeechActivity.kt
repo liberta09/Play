@@ -140,7 +140,7 @@ class SpeechBandMeter(private val sampleRate: Int) {
 }
 
 /**
- * Dinleme süresince gelen dilimleri toplar; bellek sınırlıdır: en çok [maxBins] farklı dilim (varsayılan 1200 = 2 dk oynatma).
+ * Dinleme süresince gelen dilimleri toplar; bellek sınırlıdır: en çok [maxBins] farklı dilim (varsayılan [SubtitleAutoSync.MAX_BINS] = 1800 = 3 dk oynatma).
  * Geri sarılıp aynı yer yeniden çalınırsa dilim üstüne yazılır, sayılmaz.
  */
 class SpeechCollector(val maxBins: Int = SubtitleAutoSync.MAX_BINS) {

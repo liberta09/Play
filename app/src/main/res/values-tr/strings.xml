@@ -367,11 +367,12 @@
     <string name="subtitle_sync_value">%1$s sn</string>
     <string name="subtitle_sync_hint">Eksi altyazıyı öne alır, artı geciktirir.</string>
     <string name="subtitle_auto_sync">Otomatik eşitle</string>
-    <string name="subtitle_auto_sync_hint">İzlemeye devam et: konuşmalar en çok 2 dakika dinlenir.</string>
+    <string name="subtitle_auto_sync_hint">İzlemeye devam et: konuşmalar en çok 3 dakika dinlenir.</string>
     <string name="subtitle_auto_sync_listening">Dinleniyor… %%%1$d</string>
     <string name="subtitle_auto_sync_done">Altyazı %1$s sn kaydırıldı</string>
     <string name="subtitle_auto_sync_done_rate">Altyazı %1$s sn kaydırıldı ve hızı ayarlandı</string>
     <string name="subtitle_auto_sync_undo">Geri al</string>
+    <string name="subtitle_auto_sync_switched">Daha uyumlu altyazıya geçildi</string>
     <string name="subtitle_auto_sync_failed">Eşitlenemedi, elle ayarlayabilirsin</string>
     <string name="subtitle_auto_sync_no_audio">Bu videonun sesi okunamadı, elle ayarlayabilirsin</string>
     <string name="subtitle_sync_rate">Hız düzeltildi</string>

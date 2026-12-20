@@ -170,7 +170,7 @@ class SubtitleAutoSyncTest {
     }
 
     @Test
-    fun `güçlü sonuçta 2 dk beklenmeden erken biter`() {
+    fun `güçlü sonuçta 3 dk beklenmeden erken biter`() {
         val cues = dialogue(13, 7_200_000)
         val ref = SubtitleAutoSync.speechReference(speech(cues, SubtitleSync(-2_300L), 900_000, 60_000, noiseBursts = 3))
         val d = SubtitleAutoSync.analyze(cues, ref, final = false)
@@ -184,7 +184,7 @@ class SubtitleAutoSyncTest {
         val cues = dialogue(14, 3 * 3_600_000L)
         assertTrue("satır ${cues.size}", cues.size > 1000)
         val collector = SpeechCollector()
-        val all = speech(cues, SubtitleSync(5_000L), 10_200_000, 150_000)
+        val all = speech(cues, SubtitleSync(5_000L), 10_200_000, 200_000)
         collector.add(all)
         assertEquals(SubtitleAutoSync.MAX_BINS, collector.size)
         assertTrue(collector.full)

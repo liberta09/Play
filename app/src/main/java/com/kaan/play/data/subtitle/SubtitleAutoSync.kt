@@ -74,12 +74,12 @@ data class AutoSyncDecision(
  * ya da videonun gömülü altyazı zamanları) arasında en iyi kaymayı (dinlenen aralıkta −60…+60 sn) ve kare hızı oranını
  * ([RATES]) çapraz ilintiyle bulur. Güven = en iyi skorun ikinciye ve rastgeleye (skor dağılımına) göre üstünlüğü.
  *
- * Bellek ve süre sınırlıdır: referans en çok [MAX_BINS] dilim (2 dk), arama 7 oran × 1201 kayma × dilim sayısı (≈10 milyon basit
+ * Bellek ve süre sınırlıdır: referans en çok [MAX_BINS] dilim (3 dk), arama 7 oran × 1201 kayma × dilim sayısı (≈15 milyon basit
  * işlem); film uzunluğundan bağımsızdır (yalnızca dinlenen aralığın çevresindeki satırlar kullanılır).
  */
 object SubtitleAutoSync {
     const val BIN_MS = 100L
-    const val MAX_BINS = 1200
+    const val MAX_BINS = 1800
     const val SEARCH_MS = 60_000L
 
     /** Kare hızı adayları: 1 ve 23,976 / 24 / 25 arası dönüşümler. */
@@ -162,7 +162,7 @@ object SubtitleAutoSync {
     }
 
     /**
-     * [cues]: altyazının ham satırları (dosyadaki zamanlar; mevcut ofsetten bağımsız). [final]: veri toplama bitti (2 dk ya da
+     * [cues]: altyazının ham satırları (dosyadaki zamanlar; mevcut ofsetten bağımsız). [final]: veri toplama bitti (3 dk ya da
      * kaynak tükendi); false iken yalnızca erken bitirecek kadar güçlü sonuç [AutoSyncDecision.Verdict.Apply] olur.
      */
     fun analyze(cues: List<SubtitleCue>, reference: AutoSyncReference, final: Boolean): AutoSyncDecision {

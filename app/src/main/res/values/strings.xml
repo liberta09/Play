@@ -387,10 +387,11 @@
     <string name="subtitle_sync_value">%1$s s</string>
     <string name="subtitle_sync_hint">Minus shows the subtitles earlier, plus later.</string>
     <string name="subtitle_auto_sync">Auto sync</string>
-    <string name="subtitle_auto_sync_hint">Keep watching: it listens to the dialogue for up to 2 minutes.</string>
+    <string name="subtitle_auto_sync_hint">Keep watching: it listens to the dialogue for up to 3 minutes.</string>
     <string name="subtitle_auto_sync_listening">Listening… %1$d%%</string>
     <string name="subtitle_auto_sync_done">Subtitles shifted by %1$s s</string>
     <string name="subtitle_auto_sync_done_rate">Subtitles shifted by %1$s s and speed adjusted</string>
+    <string name="subtitle_auto_sync_switched">Switched to a better-matching subtitle</string>
     <string name="subtitle_auto_sync_undo">Undo</string>
     <string name="subtitle_auto_sync_failed">Couldn\'t sync, you can adjust it manually</string>
     <string name="subtitle_auto_sync_no_audio">The audio of this video can\'t be read, you can adjust it manually</string>
