@@ -340,9 +340,11 @@
     <string name="subtitle_size_small">Küçük</string>
     <string name="subtitle_size_normal">Normal</string>
     <string name="subtitle_size_large">Büyük</string>
-    <string name="subtitle_size_xlarge">Çok büyük</string>
+    <string name="subtitle_size_xlarge">Daha büyük</string>
+    <string name="subtitle_size_huge">Çok büyük</string>
     <string name="subtitle_bold">Kalın</string>
     <string name="subtitle_italic">İtalik</string>
+    <string name="subtitle_all_caps">Tümü büyük harf</string>
     <string name="subtitle_color">Yazı rengi</string>
     <string name="subtitle_color_white">Beyaz</string>
     <string name="subtitle_color_yellow">Sarı</string>

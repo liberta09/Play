@@ -66,7 +66,7 @@ fun SubtitlePreview(style: SubtitleStyle, modifier: Modifier = Modifier) {
             factory = { context -> SubtitleView(context) },
             update = { view ->
                 SubtitleStyling.apply(view, style, PREVIEW_SCALE)
-                view.setCues(listOf(Cue.Builder().setText(sample).build()))
+                SubtitleStyling.show(view, listOf(Cue.Builder().setText(sample).build()))
             },
             modifier = Modifier.fillMaxWidth().height(PreviewHeight),
         )
@@ -89,6 +89,7 @@ fun SubtitleStyleControls(style: SubtitleStyle, onUpdate: ((SubtitleStyle) -> Su
         )
         SwitchRow(stringResource(R.string.subtitle_bold), style.bold) { v -> onUpdate { it.copy(bold = v) } }
         SwitchRow(stringResource(R.string.subtitle_italic), style.italic) { v -> onUpdate { it.copy(italic = v) } }
+        SwitchRow(stringResource(R.string.subtitle_all_caps), style.allCaps) { v -> onUpdate { it.copy(allCaps = v) } }
         ChipGroup(
             title = stringResource(R.string.subtitle_color),
             options = SubtitleColor.entries,
@@ -177,6 +178,7 @@ private fun SubtitleSize.labelRes(): Int = when (this) {
     SubtitleSize.Normal -> R.string.subtitle_size_normal
     SubtitleSize.Large -> R.string.subtitle_size_large
     SubtitleSize.ExtraLarge -> R.string.subtitle_size_xlarge
+    SubtitleSize.Huge -> R.string.subtitle_size_huge
 }
 
 private fun SubtitleColor.labelRes(): Int = when (this) {

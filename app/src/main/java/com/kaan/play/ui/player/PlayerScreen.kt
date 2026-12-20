@@ -631,7 +631,7 @@ fun PlayerScreen(
                             try {
                                 subtitles.attach { cues ->
                                     try {
-                                        subtitleView?.setCues(SubtitleCues.toCues(cues))
+                                        SubtitleStyling.show(subtitleView, SubtitleCues.toCues(cues))
                                     } catch (t: Throwable) {
                                         android.util.Log.w("PlayerScreen", "subtitleView.setCues hatası: ${t.message}")
                                     }

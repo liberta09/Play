@@ -80,3 +80,36 @@ Dördünde de "İhtiyaç sahibi çocuklara destek olmak için kilisemizde bir g�
 **Birim testleri:** mevcut `SubtitleCharsetTest` (10) **değiştirilmeden** geçiyor; yeni `SubtitleCharsetRepairTest` (11): temiz UTF-8 TR, temiz windows-1254, tek windows-1254 satırlı UTF-8 (ipucusuz/tur/eng), tamamen çift kodlanmış (istenen cümle), Latin-1 üzerinden çift kodlama, onarım eşikleri ve onarılamayan satır, Fransızca + Almanca UTF-8/windows-1252, Kiril windows-1251, BOM'lu UTF-8, UTF-16LE (BOM'lu/BOM'suz), BOM'lu çift kodlama, geçerli/geçersiz dizi sayımı.
 
 **Doğrulanamayanlar:** bildirilen gerçek bozuk dosya elimde yok; düzeltme ürettiğim test dosyalarıyla doğrulandı.
+
+## Altyazı görünümü
+
+**İstek:** boyut videonun yüksekliğine değil ekranın kısa kenarına göre; taşma olmasın; yeni "Çok büyük" boyutu; "Kalın" belirgin; "Tümü büyük harf" (Türkçe kurallarıyla).
+
+**Neden (kod incelemesi):** `SubtitleView` boyutu kesir olarak verildiğinde Media3 kesri **altyazı alanının (video yüzeyinin) yüksekliğiyle** çarpar. Geniş (2.35:1) videoda yazı küçülüyor, dikey ekranda video şeridi kısa olduğu için minicik kalıyordu. "Kalın" yalnızca `Typeface.BOLD` idi; Roboto'da fark az görünüyordu.
+
+**Değişiklikler:**
+
+- `data/settings/SubtitleSizing.kt` (Android'siz): piksel boyutu = min(kesir × pencerenin kısa kenarı, alan yüksekliği × 0,12, alan genişliği / 14). Alan bilinmiyorsa 0 (Media3 varsayılanı), pencere bilinmiyorsa eski davranış (kesir × alan yüksekliği). `SubtitleLook`: kalın = ağırlık 900 (Android 9+) + kenar çizgisi; kalın kapalıyken eskisiyle aynı.
+- `SubtitleSize` enum'una sona `Huge` (0,1125; ExtraLarge'dan %25 büyük) eklendi; kayıtlı eski adlar aynen okunur. Türkçede eski "Çok büyük" (ExtraLarge) **"Daha büyük"** oldu, "Çok büyük" yeni boyutun adı. İngilizce "Huge".
+- `data/subtitle/SubtitleTextCase.kt` (Android'siz): Türkçe yerel ayarlı büyük harf, karakter başına (uzunluk korunur, böylece biçim aralıkları kaymaz). `SubtitleStyle.allCaps` (DataStore `subtitle_all_caps`, varsayılan kapalı).
+- `ui/player/SubtitleStyling.kt`: düzen değiştikçe piksel boyutunu yeniden hesaplar (`setFixedTextSize`); harici satırlar `SubtitleStyling.show` ile, videonun içindeki satırlar `Player.Listener.onCues` kancasıyla büyük harfe çevrilir (aralıklar kopyalanır). Görünüm başına durum `WeakHashMap`'te. `PlayerScreen.kt`'de yalnızca bir satır (`setCues` → `SubtitleStyling.show`), mantık eklenmedi. PiP penceresi de aynı stili kullanır.
+- Ayarlar > Oynatıcı > altyazı görünümü, oynatıcıdaki Görünüm penceresi ve önizleme: "Çok büyük" çipi + "Tümü büyük harf" anahtarı (TR + EN).
+
+**Cihazda (LDPlayer 1600×900; ekran görüntüleri `altyazi-gorunum/`):**
+
+| Durum | Sonuç | Ekran |
+|---|---|---|
+| Oynatıcı Görünüm penceresi | 5 boyut, Kalın, İtalik, Tümü büyük harf | `oynatici-gorunum-menusu.png`, `oynatici-gorunum-kalin-buyukharf-onizleme.png`, `oynatici-gorunum-kapali.png` |
+| Videonun içindeki altyazı (sahte sunucu, gömülü `tur` SRT) | normal; Kalın + Tümü büyük harf: "[GÖMÜLÜ] İSTANBUL'A GİDİYORUM, ILIK BİR GÜN." | `gomulu-normal.png`, `gomulu-kalin-tumu-buyuk-harf.png` |
+| Joker (harici TR altyazı), 5 boyut | boyutlar sırayla büyüyor, satırlar ekrana sığıyor | `joker-boyut-1-kucuk.png` … `joker-boyut-5-cok-buyuk.png` |
+| Joker, Kalın + Tümü büyük harf | harici altyazıda da Türkçe büyük harf | `joker-yatay-kalin-tumu-buyuk.png` |
+| Joker, dikey tam ekran | boyut kısa kenara göre, uzun satır kayıyor | `joker-dikey-normal.png`, `joker-dikey-normal-satir-kaydirma.png` |
+| Criminal Minds, 1694×720 (2,35:1) kaynak | 16:9'la aynı yazı boyu, iki satır sığıyor | `criminal-minds-yatay-normal.png`, `criminal-minds-yatay-iki-satir.png` |
+| PiP (487×207 px pencere) | altyazı pencereyle küçülüyor; büyütünce normal | `pip-normal-kirpilmis.png`, `pip-tam-ekran.png` |
+| Ayarlar, yalnızca D-pad | Küçük → … → Kalın → İtalik → Tümü büyük harf; Tamam anahtarı değiştiriyor, Sağ ile "Çok büyük" seçiliyor; önizleme taşmıyor | `ayarlar-dpad-tumu-buyuk-harf-acik.png`, `ayarlar-dpad-cok-buyuk-onizleme.png`, `ayarlar-onizleme-cok-buyuk-tumu-buyuk.png` |
+
+Görünüm başına durumun `WeakHashMap`'e taşınmasından sonra gömülü altyazıda Kalın + Tümü büyük harf yeniden denendi, aynı sonuç. Denemelerden sonra ayarlar varsayılana (Normal, kapalı) döndürüldü.
+
+**Birim testleri:** `SubtitleSizingTest` (8: 16:9, sinemaskop, dikey, TV, PiP, bilinmeyen boyut, `Huge` sonda + eski adlar, kalın/çizgi), `SubtitleTextCaseTest` (3: "istanbul'a gidiyorum" → "İSTANBUL'A GİDİYORUM", "ılık" → "ILIK", uzunluk korunur), `SubtitleSettingsTest` (+2: eski boyut adı okunur ve büyük harf varsayılan kapalı; `Huge` + büyük harf kaydedilir).
+
+**Doğrulanamayanlar:** Joker kaynağı (Castle) 2,39:1 değil 1328×720 (~1,84:1) idi; gerçek sinemaskop denemesi Criminal Minds'ın 2,35:1 kaynağıyla yapıldı. Gerçek TV cihazında denenmedi (D-pad LDPlayer'da tuş olaylarıyla). Ayrı bulgu (değiştirilmedi): videonun içindeki altyazılarda yarı saydam arka plan kutusu görünmüyor (önceden de böyleydi).

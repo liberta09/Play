@@ -170,7 +170,9 @@ fun PipPlayerView(controller: PlaybackController, subtitles: SubtitleController)
                         runCatching {
                             player = controller.player
                             controller.onSurfaceReady()
-                            subtitles.attach { cues -> runCatching { subtitleView?.setCues(SubtitleCues.toCues(cues)) } }
+                            // Oynatıcı bu karede bağlandı: görünüm (büyük harf kancası dahil) yeniden uygulanır.
+                            subtitleView?.let { SubtitleStyling.apply(it, subtitleStyle) }
+                            subtitles.attach { cues -> runCatching { SubtitleStyling.show(subtitleView, SubtitleCues.toCues(cues)) } }
                         }.onFailure { Log.w("PlayPip", "PiP görünümü bağlanamadı: ${it.message}") }
                     }
                 }

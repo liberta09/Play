@@ -435,6 +435,7 @@ class SettingsRepository(val store: DataStore<Preferences>) {
             prefs[SUB_ITALIC] = next.italic
             prefs[SUB_COLOR] = next.color.name
             prefs[SUB_BACKGROUND] = next.background.name
+            prefs[SUB_ALL_CAPS] = next.allCaps
         }
     }
 
@@ -458,6 +459,7 @@ class SettingsRepository(val store: DataStore<Preferences>) {
             italic = this[SUB_ITALIC] ?: d.italic,
             color = SubtitleColor.entries.firstOrNull { it.name == this[SUB_COLOR] } ?: d.color,
             background = SubtitleBackground.entries.firstOrNull { it.name == this[SUB_BACKGROUND] } ?: d.background,
+            allCaps = this[SUB_ALL_CAPS] ?: d.allCaps,
         )
     }
 
@@ -617,6 +619,7 @@ class SettingsRepository(val store: DataStore<Preferences>) {
         private val SUB_ITALIC = booleanPreferencesKey("subtitle_italic")
         private val SUB_COLOR = stringPreferencesKey("subtitle_color")
         private val SUB_BACKGROUND = stringPreferencesKey("subtitle_background")
+        private val SUB_ALL_CAPS = booleanPreferencesKey("subtitle_all_caps")
         private val SUB_LANGUAGE = stringPreferencesKey("subtitle_language")
         val DEFAULT_SUBTITLE_ADDONS_SEEDED = booleanPreferencesKey("default_subtitle_addons_seeded")
         /** Play Özel Kataloglar addon'unun ilk kurulumda eklendiğini gösteren ayrı bayrak (kullanıcı kararı, 2026-10-21). */
@@ -668,6 +671,7 @@ class SettingsRepository(val store: DataStore<Preferences>) {
             SUB_ITALIC,
             SUB_COLOR,
             SUB_BACKGROUND,
+            SUB_ALL_CAPS,
             SUB_LANGUAGE,
             LIVE_TV_SORT_MODE,
             CONTINUE_SORT_MODE,
