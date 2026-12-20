@@ -42,7 +42,7 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withTimeoutOrNull
 
-internal const val PLAYBACK_DISCOVERY_GRACE_MS = 10_000L
+internal const val PLAYBACK_DISCOVERY_GRACE_MS = DiscoveryWindowRules.GRACE_MS
 
 /** Oynatıcının kaynak durumu. */
 enum class SourcePhase {
@@ -303,6 +303,9 @@ class SourceCoordinator(
     private var fallbackDubWaitJob: Job? = null
     private var playbackPriorityCancelledDiscovery = false
     private var discoveryStopJob: Job? = null
+
+    /** Oturumda ilk karenin ilk geldiği an (arama penceresi buna göre sayılır; kaynak değişiminde sıfırlanmaz). */
+    private var playbackStartedAt = 0L
 
     /**
      * Oynarken kaynak değiştirilince (içerik reddi, elle seçim) eski kaynaktan kalan "ilk kare" olayı birkaç ms sonra yeni kaynağa yazılırdı:
@@ -705,6 +708,7 @@ class SourceCoordinator(
         cancelSizeProbes()
         phase = SourcePhase.Playing
         firstFrameMs = clock()
+        if (playbackStartedAt == 0L) playbackStartedAt = firstFrameMs
         switching = false
         revertTo = null
         val cur = current
@@ -816,11 +820,31 @@ class SourceCoordinator(
         if (!job.isActive) return
         discoveryStopJob?.cancel()
         discoveryStopJob = scope.launch {
-            delay(PLAYBACK_DISCOVERY_GRACE_MS)
-            if (phase != SourcePhase.Playing || collectJob !== job || !job.isActive) return@launch
-            playbackPriorityCancelledDiscovery = true
-            Log.d(TAG, "kaynak araması oynatmaya öncelik için durduruluyor (ilk kareden ${PLAYBACK_DISCOVERY_GRACE_MS}ms sonra)")
-            job.cancel()
+            // Pencere (1.4.2, DiscoveryWindowRules): dublaj beklenirken ilk kareden 30 sn, aksi halde 10 sn; yeni istek açılmaz.
+            var announced = false
+            while (true) {
+                if (phase != SourcePhase.Playing || collectJob !== job || !job.isActive) return@launch
+                val dubPlaying = current?.dubbed == true || currentAudioTurkish
+                val switchPossible = autoDubSwitch && showDubSuggestion && autoSource && !userPicked && !userAudioChosen &&
+                    !isLive && !isOffline && !isWatchPartyGuest()
+                val since = clock() - playbackStartedAt
+                when (val d = DiscoveryWindowRules.decide(preferDub, switchPossible, dubPlaying, since)) {
+                    is DiscoveryWindowRules.Decision.KeepOpen -> {
+                        if (!announced && DiscoveryWindowRules.windowMs(preferDub, switchPossible, dubPlaying) > PLAYBACK_DISCOVERY_GRACE_MS) {
+                            announced = true
+                            Log.d(TAG, "kaynak araması dublaj için açık tutuluyor (ilk kareden en çok ${DiscoveryWindowRules.EXTENDED_MS}ms)")
+                        }
+                        delay(d.recheckInMs)
+                    }
+                    DiscoveryWindowRules.Decision.Stop -> {
+                        playbackPriorityCancelledDiscovery = true
+                        val why = if (dubPlaying) "dublaj çalıyor" else "pencere doldu"
+                        Log.d(TAG, "kaynak araması oynatmaya öncelik için durduruluyor (ilk kareden ${since}ms sonra, $why)")
+                        job.cancel()
+                        return@launch
+                    }
+                }
+            }
         }
     }
 
