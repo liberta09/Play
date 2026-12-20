@@ -92,6 +92,7 @@ object SubtitleStyling {
             view.setFractionalTextSize(style.size.fraction * sizeScale)
             return
         }
+        SubtitleAreaLayout.attach(view)
         if (layoutWatched.put(view, true) == null) {
             view.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ -> updateSize(v as SubtitleView) }
         }
@@ -102,9 +103,20 @@ object SubtitleStyling {
     private fun updateSize(view: SubtitleView) {
         val style = styles[view] ?: return
         val root = view.rootView
-        val px = SubtitleSizing.textSizePx(style.size.fraction, root.width, root.height, view.width, view.height)
-        if (px > 0f) view.setFixedTextSize(TypedValue.COMPLEX_UNIT_PX, px)
+        val px = SubtitleSizing.textSizePx(style.size, root.width, root.height, view.width, view.height)
+        if (px > 0f) {
+            view.setFixedTextSize(TypedValue.COMPLEX_UNIT_PX, px)
+            if (lastLogged[view] != px) {
+                lastLogged[view] = px
+                com.kaan.play.data.subtitle.SubtitleDiag.d(
+                    "boyut: ${style.size} px=${"%.1f".format(java.util.Locale.ROOT, px)} pencere=${root.width}x${root.height} alan=${view.width}x${view.height}",
+                )
+            }
+        }
     }
+
+    /** Debug boyut logu tekrarlanmasın diye son yazılan değer. */
+    private val lastLogged = WeakHashMap<SubtitleView, Float>()
 
     private fun allCaps(view: SubtitleView): Boolean = styles[view]?.allCaps == true
 

@@ -5,43 +5,91 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 1.4.2: altyazı boyutu pencerenin kısa kenarına göre; taşmayı önleyen tavanlar. */
+/** 1.4.2: altyazı boyutu pencerenin kısa kenarına göre; taşmayı önleyen kademeli tavanlar; alan siyah boşluğa uzayabilir. */
 class SubtitleSizingTest {
 
     private fun px(size: SubtitleSize, ww: Int, wh: Int, aw: Int, ah: Int) =
-        SubtitleSizing.textSizePx(size.fraction, ww, wh, aw, ah)
+        SubtitleSizing.textSizePx(size, ww, wh, aw, ah)
+
+    /** Bir yerleşim: pencere, ortalanmış video kutusu (FIT), ekran yoğunluğu (kontrol bandı 140 dp). */
+    private data class Layout(val name: String, val w: Int, val h: Int, val videoAspect: Float, val density: Float) {
+        val video: SubtitleArea.Bounds
+            get() {
+                val fitsWidth = w / videoAspect <= h
+                val vw = if (fitsWidth) w.toFloat() else h * videoAspect
+                val vh = if (fitsWidth) w / videoAspect else h.toFloat()
+                val left = ((w - vw) / 2f).toInt()
+                val top = ((h - vh) / 2f).toInt()
+                return SubtitleArea.Bounds(left, top, left + vw.toInt(), top + vh.toInt())
+            }
+        val area: SubtitleArea.Bounds get() = SubtitleArea.bounds(w, h, video, (140 * density).toInt())
+        fun sizes(): List<Float> = SubtitleSize.entries.map { SubtitleSizing.textSizePx(it, w, h, area.width, area.height) }
+    }
+
+    private val landscape169 = Layout("yatay 16:9 telefon", 1920, 1080, 16f / 9f, 2.625f)
+    private val landscape169Ld = Layout("yatay 16:9 LDPlayer", 1600, 900, 16f / 9f, 1.5f)
+    private val landscapeScope = Layout("yatay 2.39:1", 1600, 900, 2.39f, 1.5f)
+    private val landscapeScopePhone = Layout("yatay 2.39:1 telefon", 2400, 1080, 2.39f, 2.625f)
+    private val portrait169 = Layout("dik 16:9", 1080, 2400, 16f / 9f, 2.625f)
+    private val portraitScope = Layout("dik 2.39:1", 1080, 2400, 2.39f, 2.625f)
+    private val portrait169Ld = Layout("dik 16:9 LDPlayer", 900, 1600, 16f / 9f, 2.1875f)
+    private val tv1080 = Layout("TV 1080p", 1920, 1080, 16f / 9f, 2f)
+    private val all = listOf(landscape169, landscape169Ld, landscapeScope, landscapeScopePhone, portrait169, portraitScope, portrait169Ld, tv1080)
 
     @Test
-    fun landscape169IsUnchangedFromOldBehaviour() {
-        // Eskiden: oran × video yüksekliği = 0.0533 × 900.
-        assertEquals(0.0533f * 900, px(SubtitleSize.Normal, 1600, 900, 1600, 900), 0.01f)
-        assertEquals(0.09f * 900, px(SubtitleSize.ExtraLarge, 1600, 900, 1600, 900), 0.01f)
+    fun fiveSizesGrowStrictlyByAtLeastTwelvePercentEverywhere() {
+        for (layout in all) {
+            val s = layout.sizes()
+            for (i in 1 until s.size) {
+                assertTrue("${layout.name}: ${SubtitleSize.entries[i]} ${s[i]} / ${s[i - 1]} = ${s[i] / s[i - 1]}", s[i] / s[i - 1] >= 1.12f)
+            }
+        }
     }
 
     @Test
-    fun cinemascopeIsNoLongerSmallerThan169() {
-        // 2.39:1 film 1600×900 ekranda: video kutusu 1600×669. Eskiden 0.0533 × 669 ≈ 35,7 px idi.
-        val scope = px(SubtitleSize.Normal, 1600, 900, 1600, 669)
-        assertEquals(0.0533f * 900, scope, 0.01f)
-        assertTrue(scope > 0.0533f * 669)
-        // En büyük boyutta da alanın %12'sini aşmaz.
-        assertTrue(px(SubtitleSize.Huge, 1600, 900, 1600, 669) <= 669 * SubtitleSizing.MAX_HEIGHT_SHARE + 0.01f)
+    fun landscape169AndTvAreUnchangedFromBefore() {
+        // 1.4.2'nin ilk hâli (ve 16:9'da 1.4.1'in eski hâli): oran × kısa kenar; tavan bağlamaz, alan video kutusu.
+        for (layout in listOf(landscape169, landscape169Ld, tv1080)) {
+            assertEquals(layout.video, layout.area)
+            val short = minOf(layout.w, layout.h)
+            SubtitleSize.entries.forEachIndexed { i, size ->
+                assertEquals("${layout.name} $size", size.fraction * short, layout.sizes()[i], 0.01f)
+            }
+        }
     }
 
     @Test
-    fun portraitPhoneUsesShortEdgeAndIsCapped() {
-        // Dikey telefon 1080×2400, 16:9 video 1080×608.
-        assertEquals(0.0533f * 1080, px(SubtitleSize.Normal, 1080, 2400, 1080, 608), 0.01f)
-        val huge = px(SubtitleSize.Huge, 1080, 2400, 1080, 608)
-        assertEquals(608 * SubtitleSizing.MAX_HEIGHT_SHARE, huge, 0.01f) // 0.1125 × 1080 = 121,5 → 73 px tavan
-        // Bir satıra en az 28 ortalama karakter sığar.
-        assertTrue(1080 / (huge * SubtitleSizing.CHAR_WIDTH_EM) >= SubtitleSizing.MIN_CHARS_PER_LINE)
+    fun portraitLargestSizesNoLongerCollapse() {
+        // Eskiden dik 16:9'da Büyük, Daha büyük ve Çok büyük üçü de 608 × 0,12 = 73 px idi.
+        val s = portrait169.sizes()
+        assertTrue(s[4] > 95f)
+        assertEquals(SubtitleSize.Large.fraction * 1080, s[2], 0.01f)
+        // Alan siyah boşluğa uzadı ama kontrol bandı (140 dp) ayrıldı.
+        val area = portrait169.area
+        assertTrue(area.bottom > portrait169.video.bottom)
+        assertEquals(2400 - (140 * 2.625f).toInt(), area.bottom)
     }
 
     @Test
-    fun tv1080pIsUnchanged() {
-        assertEquals(0.0533f * 1080, px(SubtitleSize.Normal, 1920, 1080, 1920, 1080), 0.01f)
-        assertEquals(0.1125f * 1080, px(SubtitleSize.Huge, 1920, 1080, 1920, 1080), 0.01f)
+    fun widthCapKeepsAtLeast22CharactersPerLine() {
+        for (layout in all) {
+            val huge = layout.sizes().last()
+            assertTrue(layout.name, layout.area.width / (huge * SubtitleSizing.CHAR_WIDTH_EM) >= SubtitleSizing.MIN_CHARS_PER_LINE - 0.01f)
+            assertTrue(layout.name, huge <= layout.area.height * SubtitleSizing.MAX_HEIGHT_SHARE + 0.01f)
+        }
+    }
+
+    @Test
+    fun areaStaysVideoWhenBlackBarIsSmallerThanControlBand() {
+        // 2.39:1 yatay 1600×900: alttaki boşluk 115 px < 210 px bant → alan video kutusu.
+        assertEquals(landscapeScope.video, landscapeScope.area)
+    }
+
+    @Test
+    fun areaIsClampedToTheView() {
+        // Doldur/yakınlaştır kipinde video kutusu görünümden taşar: alan görünümle sınırlanır.
+        val a = SubtitleArea.bounds(1080, 2400, SubtitleArea.Bounds(-1000, 0, 2080, 2400), 300)
+        assertEquals(SubtitleArea.Bounds(0, 0, 1080, 2400), a)
     }
 
     @Test
@@ -75,5 +123,11 @@ class SubtitleSizingTest {
         assertFalse(SubtitleLook.outlined(false, SubtitleBackground.Translucent))
         assertFalse(SubtitleLook.outlined(false, SubtitleBackground.Black))
         assertTrue(SubtitleLook.outlined(false, SubtitleBackground.None))
+    }
+
+    @Test
+    fun printTable() {
+        // Rapor için boyut tablosu (px).
+        for (layout in all) println("${layout.name}: alan ${layout.area.width}×${layout.area.height} → ${layout.sizes().map { "%.1f".format(it) }}")
     }
 }
