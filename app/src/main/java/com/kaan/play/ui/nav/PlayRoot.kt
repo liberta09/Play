@@ -394,6 +394,17 @@ fun PlayRoot() {
         }
     }
 
+    // play://open bağlantısı: profil kapısı (PIN dahil) geçildikten sonra yalnızca Detay açılır; dizide sezon/bölüm Detay'a iletilir.
+    val pendingOpenLink by container.pendingOpenLink.collectAsStateWithLifecycle()
+    LaunchedEffect(pendingOpenLink, gateDecided, profileGate, showProfileSetup) {
+        val link = pendingOpenLink
+        if (gateDecided && !profileGate && !showProfileSetup && link != null) {
+            container.pendingOpenLink.value = null
+            container.pendingDetailEpisode.value = link.takeIf { it.season != null && it.episode != null }
+            openDetail(link.type, link.tmdbId)
+        }
+    }
+
     // play://add deep link onayından sonra ilgili bölüme otomatik geçiş
     LaunchedEffect(container.deepLinks) {
         container.deepLinks.events.collect { event ->

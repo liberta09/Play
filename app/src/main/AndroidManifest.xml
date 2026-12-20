@@ -86,6 +86,14 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="play" android:host="party" />
             </intent-filter>
+
+            <!-- play://open?type=movie|tv&tmdb=<id>[&s=<sezon>&e=<bölüm>]: içeriğin Detay sayfasını açar (oynatmaz). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="play" android:host="open" />
+            </intent-filter>
         </activity>
 
         <!-- Tam ekran yatay oynatıcı; kaynak seçiminden PlaySession ile açılır. -->

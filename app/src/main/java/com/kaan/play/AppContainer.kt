@@ -865,6 +865,12 @@ class AppContainer(context: Context) {
     /** Bildirimden açılacak favori dizi TMDB kimliği. */
     val pendingSeriesDetailId = MutableStateFlow<Int?>(null)
 
+    /** `play://open` bağlantısıyla açılacak Detay (MainActivity yazar, PlayRoot profil kapısından sonra açıp sıfırlar). */
+    val pendingOpenLink = MutableStateFlow<com.kaan.play.data.link.OpenLink?>(null)
+
+    /** `play://open` ile açılan dizi Detay'ında seçilecek sezon/bölüm (Detay bir kez alıp sıfırlar). */
+    val pendingDetailEpisode = MutableStateFlow<com.kaan.play.data.link.OpenLink?>(null)
+
     /** Deep link ile gelen Watch Party oda kodu (`play://party?code=XXXXXX`). Onay penceresi bekler. */
     val pendingPartyCode = MutableStateFlow<String?>(null)
 

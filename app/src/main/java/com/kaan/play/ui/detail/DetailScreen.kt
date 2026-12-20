@@ -112,6 +112,7 @@ import com.kaan.play.ui.components.TitleOrLogo
 import com.kaan.play.ui.theme.isDarkScheme
 import com.kaan.play.ui.containerViewModel
 import com.kaan.play.ui.party.toWatchPartyErrorMessage
+import com.kaan.play.data.link.OpenLink
 import com.kaan.play.ui.rememberContainer
 import com.kaan.play.ui.nav.PlayIcons
 import com.kaan.play.ui.sources.DownloadStateIcon
@@ -151,6 +152,9 @@ fun DetailScreen(
     val isFavorite by vm.isFavorite.collectAsStateWithLifecycle()
     val history by vm.latestHistory.collectAsStateWithLifecycle()
     val watchRows by vm.watchRows.collectAsStateWithLifecycle()
+    // play://open?…&s=&e=: bağlantıdaki sezon seçilir, bölüm görünür yapılır (oynatılmaz).
+    val linkTarget = rememberLinkTarget(type, id)
+    LinkSeasonEffect(linkTarget, (detail as? Loadable.Ready)?.value?.seasons?.map { it.number }, vm::selectSeason)
     val layout = rememberPlayLayout()
     val downloads by rememberContainer().downloads.rows.collectAsStateWithLifecycle(initialValue = emptyList())
     // Detay'daki indir düğmesi: kaynak listesi indirme modunda açılır (yalnızca indirilebilir doğrudan kaynaklar).
@@ -209,6 +213,7 @@ fun DetailScreen(
                 episodes = episodes,
                 history = history,
                 watchRows = watchRows,
+                linkTarget = linkTarget,
                 onToggleFavorite = vm::toggleFavorite,
                 onSelectSeason = vm::selectSeason,
                 onRetryEpisodes = vm::retryEpisodes,
@@ -388,6 +393,8 @@ internal fun DetailContent(
     watchRows: List<WatchHistoryEntity> = emptyList(),
     /** Verilmezse (ör. sağlayıcı detayı) indir düğmeleri görünmez. */
     onDownload: ((Int?, Int?) -> Unit)? = null,
+    /** `play://open` bağlantısının sezon/bölüm hedefi (yalnızca TMDB Detay'ı verir). */
+    linkTarget: OpenLink? = null,
     listState: LazyListState = rememberLazyListState(),
 ) {
     val media = detail.summary
@@ -412,6 +419,7 @@ internal fun DetailContent(
         primaryFocus = primaryFocus,
         rowFocus = focusFor,
     )
+    LinkEpisodeEffect(linkTarget, selectedSeason, episodeList.map { it.number }, listState, focusFor)
     val movieDownload = if (isSeries) null else onDownload?.let { download ->
         val entry = downloads.of(detail, null, null)
         DownloadAction(DownloadRules.contentBadge(entry), entry) { download(null, null) }

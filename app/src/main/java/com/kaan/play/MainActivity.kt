@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kaan.play.data.settings.ThemeMode
 import com.kaan.play.data.settings.ThemeRules
+import com.kaan.play.data.link.OpenLinkParser
 import com.kaan.play.data.plugin.DeepLink
 import com.kaan.play.data.subtitle.DebugEndpoints
 import com.kaan.play.ui.player.PlayerNoticeLogic
@@ -424,7 +425,17 @@ class MainActivity : AppCompatActivity() {
         when (uri.scheme) {
             "https" -> container.pendingAddonUrl.value = uri.toString()
             DeepLink.SCHEME -> {
-                if (uri.host == "party") {
+                if (uri.host == OpenLinkParser.HOST) {
+                    // play://open: yalnızca Detay açılır; geçersizse uygulama her zamanki gibi açılır.
+                    val params = if (uri.isHierarchical) uri.queryParameterNames.associateWith { uri.getQueryParameters(it) } else emptyMap()
+                    val link = OpenLinkParser.parse(uri.scheme, uri.host, params)
+                    if (link != null) {
+                        android.util.Log.i("PlayLink", link.logLine())
+                        container.pendingOpenLink.value = link
+                    } else {
+                        android.util.Log.i("PlayLink", "PlayLink open geçersiz bağlantı")
+                    }
+                } else if (uri.host == "party") {
                     val code = if (uri.isHierarchical) uri.getQueryParameter("code") else null
                     if (!code.isNullOrBlank()) {
                         container.pendingPartyCode.value = code.trim().uppercase()
