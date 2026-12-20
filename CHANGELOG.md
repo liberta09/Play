@@ -1,5 +1,17 @@
 # Changelog / Değişiklik günlüğü
 
+## Yayınlanmamış
+
+### Türkçe
+- Düzeltme: Türkçe dublajlı kaynak, ses parçası dil etiketi taşımadığında İngilizceye ya da altyazılı kaynağa geçiyordu. Etiketsiz ses artık "Türkçe değil" sayılmaz; otomatik geçişlerde dublajlı kaynaklar önce denenir.
+- Düzeltme: bazı Türkçe altyazılarda harfler bozuk çıkıyordu ("Ã§", "Ä°"). Karışık kodlanmış dosyalar satır satır çözülür, çift kodlanmış metin onarılır.
+- Yeni: altyazı boyu artık ekrana göre ayarlanır; geniş videoda ve dikey ekranda küçülmez, uzun satırlar taşmaz. Yeni "Çok büyük" boyutu (eski "Çok büyük" artık "Daha büyük"), daha belirgin "Kalın" ve "Tümü büyük harf" seçeneği (Türkçe harflerle: i → İ, ı → I).
+
+### English
+- Fix: a Turkish-dubbed source switched to English or to a subtitled source when its audio track had no language label. Unlabeled audio is no longer treated as "not Turkish"; automatic switches try dubbed sources first.
+- Fix: letters in some Turkish subtitles were garbled ("Ã§", "Ä°"). Files with mixed encodings are decoded line by line and double-encoded text is repaired.
+- New: subtitle size now follows the screen, so it no longer shrinks on wide videos or in portrait, and long lines no longer overflow. New "Huge" size, a more visible "Bold", and an "All caps" option (with Turkish letter rules).
+
 ## [1.4.1] — 2026-12-13
 
 ### Türkçe

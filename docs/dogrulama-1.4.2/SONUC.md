@@ -113,3 +113,20 @@ Görünüm başına durumun `WeakHashMap`'e taşınmasından sonra gömülü alt
 **Birim testleri:** `SubtitleSizingTest` (8: 16:9, sinemaskop, dikey, TV, PiP, bilinmeyen boyut, `Huge` sonda + eski adlar, kalın/çizgi), `SubtitleTextCaseTest` (3: "istanbul'a gidiyorum" → "İSTANBUL'A GİDİYORUM", "ılık" → "ILIK", uzunluk korunur), `SubtitleSettingsTest` (+2: eski boyut adı okunur ve büyük harf varsayılan kapalı; `Huge` + büyük harf kaydedilir).
 
 **Doğrulanamayanlar:** Joker kaynağı (Castle) 2,39:1 değil 1328×720 (~1,84:1) idi; gerçek sinemaskop denemesi Criminal Minds'ın 2,35:1 kaynağıyla yapıldı. Gerçek TV cihazında denenmedi (D-pad LDPlayer'da tuş olaylarıyla). Ayrı bulgu (değiştirilmedi): videonun içindeki altyazılarda yarı saydam arka plan kutusu görünmüyor (önceden de böyleydi).
+
+## Release (R8) regresyonu
+
+`assembleRelease` (R8 açık) ile derlenen `Play-1.4.1.apk` (sürüm numarası artırılmadı) LDPlayer'a kuruldu; debug extra'ları yayında okunmadığı için her içerik arayüzden açıldı (Ara → Detay → Oynat; Canlı TV → kanal). Her biri 60 sn oynatıldı, sonra Geri.
+
+| İçerik | 60. saniye | Geri | Ekran |
+|---|---|---|---|
+| Örümcek-Adam (2002) | MoviesDrive 1920×1036, oynuyor (açılış ~25 sn sürdü, 0:35) | Detay | `regresyon/orumcek-60sn.png`, `regresyon/orumcek-geri.png` |
+| Joker (2019) | Castle 1328×720, kaldığı yerden, 6:09 | Ara | `regresyon/joker-60sn.png`, `regresyon/joker-geri.png` |
+| Criminal Minds S1 B1 | Castle 1694×720, 3:17 | Detay, bölüm satırı odakta | `regresyon/criminal-60sn.png`, `regresyon/criminal-geri.png` |
+| BBC News HD (Canlı TV) | canlı yayın görüntüsü | Canlı TV | `regresyon/bbc-60sn.png`, `regresyon/bbc-geri.png` |
+
+**Logcat** (16:00:48–16:10:05, tam kayıt 3223 satır): `FATAL EXCEPTION` 0, `VerifyError` 0, `ANR in` 0, crash tamponu boş; uygulama süreci (pid 18977) baştan sona aynı. Süzülmüş kayıt `regresyon/logcat.txt`.
+
+**Birim testleri:** `testDebugUnitTest` 1751 test, 0 hata (2 atlandı).
+
+**Not:** BBC News HD için ilk dokunuş kartın kenarına denk geldi ve oynatıcı açılmadı; ikinci denemede kanal adına dokunularak açıldı (uygulama hatası değil).

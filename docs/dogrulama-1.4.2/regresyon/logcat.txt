@@ -1,0 +1,52 @@
+# Release (R8) regresyon, LDPlayer, 2026-12-20 16:00:48-16:10:05 (logcat -d -v time, tamamı)
+# Sayım (tam kayıt, 3223 satır): FATAL EXCEPTION=0, VerifyError=0, 'ANR in'=0, crash tamponu boş; süreç pid 18977 baştan sona aynı.
+# Aşağıda yalnızca com.kaan.play / FATAL / VerifyError / ANR geçen satırlar.
+
+12-20 16:00:48.614 I/ActivityManager( 1606): START u0 {flg=0x10000000 cmp=com.kaan.play/.MainActivity} from uid 2000
+12-20 16:00:48.718 I/ActivityManager( 1606): Start proc 18977:com.kaan.play/u0a211 for activity com.kaan.play/.MainActivity
+12-20 16:01:58.587 I/ActivityManager( 1606): START u0 {cmp=com.kaan.play/.ui.player.PlayerActivity (has extras)} from uid 10211
+12-20 16:04:10.949 I/ActivityManager( 1606): START u0 {cmp=com.kaan.play/.ui.player.PlayerActivity (has extras)} from uid 10211
+12-20 16:05:14.233 D/ldinit  ( 1463): ld_exec_cmd am broadcast -a com.ldmnq.APP_FOREGROUND -p com.android.ld.appstore -f 32 --es package com.kaan.play --es pos pc
+12-20 16:05:14.243 D/ldinit  ( 1463): ld_exec_cmd am broadcast -a com.ldmnq.APP_FOREGROUND -p com.ldmnq.launcher3 -f 32 --es package com.kaan.play --es pos pc
+12-20 16:05:14.251 D/AppStartReceiver( 5103): action = com.ldmnq.APP_FOREGROUND, packageName = com.kaan.play, pos = pc
+12-20 16:05:14.296 D/HostConnection(18977): HostRPC::connect sucess: app=com.kaan.play, pid=18977, tid=20644, this=0x7638692488c0
+12-20 16:05:14.297 D/HostConnection(18977): queryAndSetGLESMaxVersion select gles-version: 3.1 hostGLVersion:46 process:com.kaan.play
+12-20 16:05:25.385 I/com.kaan.play(18977): Compiler allocated 4MB to compile void u66.a(bu2, wt2, to2, j9, kotlin.jvm.functions.Function1, kotlin.jvm.functions.Function1, kotlin.jvm.functions.Function1, kotlin.jvm.functions.Function1, kotlin.jvm.functions.Function2, kotlin.jvm.functions.Function2, df1, int, int)
+12-20 16:05:30.845 I/com.kaan.play(18977): Compiler allocated 4MB to compile java.lang.Object g75.b(com.kaan.play.data.model.MediaType, int, kotlin.coroutines.jvm.internal.ContinuationImpl)
+12-20 16:06:09.882 I/com.kaan.play(18977): Compiler allocated 4MB to compile d3 tb.j(int)
+12-20 16:06:11.233 I/ActivityManager( 1606): START u0 {cmp=com.kaan.play/.ui.player.PlayerActivity (has extras)} from uid 10211
+12-20 16:06:11.238 D/ldinit  ( 1463): ld_exec_cmd am broadcast -a com.ldmnq.APP_FOREGROUND -p com.android.ld.appstore -f 32 --es package com.kaan.play --es pos pc
+12-20 16:06:11.252 D/ldinit  ( 1463): ld_exec_cmd am broadcast -a com.ldmnq.APP_FOREGROUND -p com.ldmnq.launcher3 -f 32 --es package com.kaan.play --es pos pc
+12-20 16:06:11.259 D/AppStartReceiver( 5103): action = com.ldmnq.APP_FOREGROUND, packageName = com.kaan.play, pos = pc
+12-20 16:06:11.387 I/com.kaan.play(18977): Compiler allocated 4MB to compile void vn3.b(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, boolean, boolean, long, long, dg1, vb1, vb1, vb1, kotlin.jvm.functions.Function1, vb1, java.util.List, boolean, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function1, kotlin.jvm.functions.Function1, kotlin.jvm.functions.Function0, df1, int, int, int)
+12-20 16:06:15.319 I/chatty  (18977): uid=10211(com.kaan.play) identical 3 lines
+12-20 16:06:21.244 D/AppUsageManager( 5103): 目前在前台的应用是：com.kaan.play， 累积在前台运行：5700.0秒
+12-20 16:06:22.844 I/chatty  (18977): uid=10211(com.kaan.play) identical 1 line
+12-20 16:06:30.093 I/com.kaan.play(18977): Compiler allocated 4MB to compile androidx.media3.exoplayer.hls.playlist.HlsMediaPlaylist androidx.media3.exoplayer.hls.playlist.HlsPlaylistParser.parseMediaPlaylist(androidx.media3.exoplayer.hls.playlist.HlsMultivariantPlaylist, androidx.media3.exoplayer.hls.playlist.HlsMediaPlaylist, androidx.media3.exoplayer.hls.playlist.HlsPlaylistParser$LineIterator, android.net.Uri, androidx.media3.exoplayer.hls.playlist.HlsPlaylistParser$MatcherCache)
+12-20 16:06:31.327 D/HostConnection(18977): HostRPC::connect sucess: app=com.kaan.play, pid=18977, tid=21116, this=0x763868dcd300
+12-20 16:06:31.328 D/HostConnection(18977): queryAndSetGLESMaxVersion select gles-version: 3.1 hostGLVersion:46 process:com.kaan.play
+12-20 16:06:35.257 I/chatty  (18977): uid=10211(com.kaan.play) identical 1 line
+12-20 16:07:14.511 D/ldinit  ( 1463): ld_exec_cmd am broadcast -a com.ldmnq.APP_FOREGROUND -p com.android.ld.appstore -f 32 --es package com.kaan.play --es pos pc
+12-20 16:07:14.647 D/HostConnection(18977): HostRPC::connect sucess: app=com.kaan.play, pid=18977, tid=21243, this=0x76386bfe5700
+12-20 16:07:14.648 D/HostConnection(18977): queryAndSetGLESMaxVersion select gles-version: 3.1 hostGLVersion:46 process:com.kaan.play
+12-20 16:07:14.673 D/ldinit  ( 1463): ld_exec_cmd am broadcast -a com.ldmnq.APP_FOREGROUND -p com.ldmnq.launcher3 -f 32 --es package com.kaan.play --es pos pc
+12-20 16:07:14.695 D/AppStartReceiver( 5103): action = com.ldmnq.APP_FOREGROUND, packageName = com.kaan.play, pos = pc
+12-20 16:07:26.031 I/com.kaan.play(18977): JIT allocated 75KB for stack maps of void jg5.e(kotlin.jvm.functions.Function4, vb1, vb1, df1, int)
+12-20 16:07:26.032 I/com.kaan.play(18977): Compiler allocated 11MB to compile void jg5.e(kotlin.jvm.functions.Function4, vb1, vb1, df1, int)
+12-20 16:07:26.590 I/com.kaan.play(18977): JIT allocated 75KB for stack maps of void jg5.e(kotlin.jvm.functions.Function4, vb1, vb1, df1, int)
+12-20 16:07:26.591 I/com.kaan.play(18977): Compiler allocated 11MB to compile void jg5.e(kotlin.jvm.functions.Function4, vb1, vb1, df1, int)
+12-20 16:07:35.149 I/com.kaan.play(18977): Compiler allocated 4MB to compile d3 tb.j(int)
+12-20 16:08:45.387 I/com.kaan.play(18977): Compiler allocated 4MB to compile d3 tb.j(int)
+12-20 16:08:59.414 I/ActivityManager( 1606): START u0 {cmp=com.kaan.play/.ui.player.PlayerActivity (has extras)} from uid 10211
+12-20 16:08:59.422 D/ldinit  ( 1463): ld_exec_cmd am broadcast -a com.ldmnq.APP_FOREGROUND -p com.android.ld.appstore -f 32 --es package com.kaan.play --es pos pc
+12-20 16:08:59.431 D/ldinit  ( 1463): ld_exec_cmd am broadcast -a com.ldmnq.APP_FOREGROUND -p com.ldmnq.launcher3 -f 32 --es package com.kaan.play --es pos pc
+12-20 16:08:59.438 D/AppStartReceiver( 5103): action = com.ldmnq.APP_FOREGROUND, packageName = com.kaan.play, pos = pc
+12-20 16:08:59.440 I/com.kaan.play(18977): type=1400 audit(0.0:3473): avc: denied { read } for name="Applications" dev="sdcardfs" ino=1441794 scontext=u:r:untrusted_app:s0:c211,c256,c512,c768 tcontext=u:object_r:sdcardfs:s0 tclass=lnk_file permissive=1
+12-20 16:09:00.717 I/com.kaan.play(18977): Compiler allocated 4MB to compile androidx.media3.exoplayer.hls.playlist.HlsMediaPlaylist androidx.media3.exoplayer.hls.playlist.HlsPlaylistParser.parseMediaPlaylist(androidx.media3.exoplayer.hls.playlist.HlsMultivariantPlaylist, androidx.media3.exoplayer.hls.playlist.HlsMediaPlaylist, androidx.media3.exoplayer.hls.playlist.HlsPlaylistParser$LineIterator, android.net.Uri, androidx.media3.exoplayer.hls.playlist.HlsPlaylistParser$MatcherCache)
+12-20 16:09:01.089 D/HostConnection(18977): HostRPC::connect sucess: app=com.kaan.play, pid=18977, tid=21448, this=0x76386be0dd80
+12-20 16:09:01.090 D/HostConnection(18977): queryAndSetGLESMaxVersion select gles-version: 3.1 hostGLVersion:46 process:com.kaan.play
+12-20 16:10:01.709 D/ldinit  ( 1463): ld_exec_cmd am broadcast -a com.ldmnq.APP_FOREGROUND -p com.android.ld.appstore -f 32 --es package com.kaan.play --es pos pc
+12-20 16:10:01.720 D/ldinit  ( 1463): ld_exec_cmd am broadcast -a com.ldmnq.APP_FOREGROUND -p com.ldmnq.launcher3 -f 32 --es package com.kaan.play --es pos pc
+12-20 16:10:01.733 D/AppStartReceiver( 5103): action = com.ldmnq.APP_FOREGROUND, packageName = com.kaan.play, pos = pc
+12-20 16:10:01.777 D/HostConnection(18977): HostRPC::connect sucess: app=com.kaan.play, pid=18977, tid=21525, this=0x76386bedf1c0
+12-20 16:10:01.777 D/HostConnection(18977): queryAndSetGLESMaxVersion select gles-version: 3.1 hostGLVersion:46 process:com.kaan.play
