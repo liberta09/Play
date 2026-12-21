@@ -126,6 +126,44 @@ class SubtitleSizingTest {
     }
 
     @Test
+    fun controlsVisibleLiftLandscape169AboveControlBand() {
+        // Yatay 16:9 (1600×900): alan tüm ekran; kontrol bandı 210 px. Kontroller açıkken alt kenar 690'a çıkar.
+        val area = SubtitleArea.bounds(1600, 900, SubtitleArea.Bounds(0, 0, 1600, 900), 210)
+        assertEquals(210, SubtitleArea.liftPx(area, 900, 210, controlsVisible = true))
+        assertEquals(690, area.bottom - SubtitleArea.liftPx(area, 900, 210, controlsVisible = true))
+        // Kapalıyken eski yerinde.
+        assertEquals(0, SubtitleArea.liftPx(area, 900, 210, controlsVisible = false))
+    }
+
+    @Test
+    fun liftDoesNotChangeTextSize() {
+        // Boyut alanın ölçüsünden hesaplanır; kaydırma alanı değiştirmez, beş boyutun hepsi aynı kalır.
+        val area = SubtitleArea.bounds(1600, 900, SubtitleArea.Bounds(0, 0, 1600, 900), 210)
+        val before = SubtitleSize.entries.map { SubtitleSizing.textSizePx(it, 1600, 900, area.width, area.height) }
+        SubtitleArea.liftPx(area, 900, 210, controlsVisible = true)
+        val after = SubtitleSize.entries.map { SubtitleSizing.textSizePx(it, 1600, 900, area.width, area.height) }
+        assertEquals(before, after)
+    }
+
+    @Test
+    fun portraitAreaAlreadyAboveBandIsNotLifted() {
+        // Dikey (1080×2400), 16:9 video ortada: alan siyah boşluğa bandın üstüne kadar uzar, kaydırma gerekmez.
+        val video = SubtitleArea.Bounds(0, 896, 1080, 1504)
+        val area = SubtitleArea.bounds(1080, 2400, video, 420)
+        assertEquals(1980, area.bottom)
+        assertEquals(0, SubtitleArea.liftPx(area, 2400, 420, controlsVisible = true))
+    }
+
+    @Test
+    fun liftIsBoundedAndHandlesUnknownSizes() {
+        // Alan banttan küçükse en çok kendi boyu kadar kaydırılır; ölçü yoksa kaydırma yok.
+        val tiny = SubtitleArea.Bounds(0, 850, 400, 900)
+        assertEquals(50, SubtitleArea.liftPx(tiny, 900, 210, controlsVisible = true))
+        assertEquals(0, SubtitleArea.liftPx(tiny, 0, 210, controlsVisible = true))
+        assertEquals(0, SubtitleArea.liftPx(SubtitleArea.Bounds(0, 0, 1600, 900), 900, -5, controlsVisible = true))
+    }
+
+    @Test
     fun printTable() {
         // Rapor için boyut tablosu (px).
         for (layout in all) println("${layout.name}: alan ${layout.area.width}×${layout.area.height} → ${layout.sizes().map { "%.1f".format(it) }}")

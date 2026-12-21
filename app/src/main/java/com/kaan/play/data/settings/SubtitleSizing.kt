@@ -68,6 +68,17 @@ object SubtitleArea {
         val bottom = if (limit > videoBottom) limit else videoBottom
         return Bounds(left, top, right, bottom)
     }
+
+    /**
+     * Kontroller görünürken altyazının yukarı kaydırılacağı piksel (1.4.2): alanın alt kenarı kontrol bandının ([reserveBottomPx])
+     * üstüne çıkar. Kontroller kapalıyken ya da alan zaten bandın üstündeyse (dikey ekranda siyah boşluk) 0. Yalnızca kaydırma:
+     * alanın boyu, dolayısıyla yazı boyutu değişmez.
+     */
+    fun liftPx(area: Bounds, viewHeight: Int, reserveBottomPx: Int, controlsVisible: Boolean): Int {
+        if (!controlsVisible || viewHeight <= 0) return 0
+        val limit = viewHeight - max(0, reserveBottomPx)
+        return max(0, area.bottom - limit).coerceAtMost(max(0, area.height))
+    }
 }
 
 /** Kalın ve kontur kuralları (Android'siz). */

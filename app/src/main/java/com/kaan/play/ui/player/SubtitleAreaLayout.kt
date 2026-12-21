@@ -26,6 +26,22 @@ internal object SubtitleAreaLayout {
 
     private val moved = WeakHashMap<SubtitleView, Boolean>()
 
+    /** Oynatıcı kontrolleri görünür mü (görünürken altyazı kontrol bandının üstüne kaydırılır). */
+    private val controls = WeakHashMap<SubtitleView, Boolean>()
+
+    /** Taşınan görünümün yeniden yerleşimi (kontrol görünürlüğü değişince çağrılır). */
+    private val relayouts = WeakHashMap<SubtitleView, () -> Unit>()
+
+    /**
+     * Kontroller açılıp kapanınca çağrılır: görünürken altyazı alanının alt kenarı kontrol bandının üstüne kaydırılır
+     * ([SubtitleArea.liftPx]), kapanınca eski yerine döner. Yazı boyutu değişmez (yalnızca kaydırma).
+     */
+    fun setControlsVisible(view: SubtitleView, visible: Boolean) {
+        if (controls[view] == visible) return
+        controls[view] = visible
+        relayouts[view]?.invoke()
+    }
+
     /** Görünüm hâlâ video kutusundaysa üst katmana taşır; taşınmışsa hiçbir şey yapmaz. Olmazsa eski yerleşim kalır. */
     fun attach(view: SubtitleView) {
         if (moved.containsKey(view)) return
@@ -38,6 +54,7 @@ internal object SubtitleAreaLayout {
         val relayout = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> place(view, frame, playerView, overlay) }
         frame.addOnLayoutChangeListener(relayout)
         playerView.addOnLayoutChangeListener(relayout)
+        relayouts[view] = { place(view, frame, playerView, overlay) }
         place(view, frame, playerView, overlay)
     }
 
@@ -51,6 +68,8 @@ internal object SubtitleAreaLayout {
             video = SubtitleArea.Bounds(frame.left, frame.top, frame.right, frame.bottom),
             reserveBottomPx = reserve,
         )
+        val lift = SubtitleArea.liftPx(area, playerView.height, reserve, controls[view] == true)
+        if (view.translationY != -lift.toFloat()) view.translationY = -lift.toFloat()
         val lp = view.layoutParams as? FrameLayout.LayoutParams ?: return
         if (lp.width == area.width && lp.height == area.height && lp.leftMargin == area.left - overlay.left &&
             lp.topMargin == area.top - overlay.top

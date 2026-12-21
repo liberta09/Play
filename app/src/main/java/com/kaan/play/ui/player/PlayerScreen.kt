@@ -693,6 +693,7 @@ fun PlayerScreen(
                             else -> AspectRatioFrameLayout.RESIZE_MODE_FILL
                         }
                         view.subtitleView?.let { SubtitleStyling.apply(it, subtitleStyle) }
+                        view.subtitleView?.let { SubtitleAreaLayout.setControlsVisible(it, showControls) }
                     } catch (t: Throwable) {
                         android.util.Log.w("PlayerScreen", "PlayerView update hatası: ${t.message}")
                     }
