@@ -6,6 +6,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -18,7 +19,12 @@ class AutoSyncAlternativesTest {
     private fun decision(verdict: AutoSyncDecision.Verdict, offset: Long = 0) = AutoSyncDecision(
         verdict = verdict,
         sync = if (verdict == AutoSyncDecision.Verdict.Apply) SubtitleSync(offset) else null,
-        score = 0.5, zScore = 5.0, ratio = 2.0, bins = 1800, cues = 20,
+        score = 0.5, zScore = 6.5, ratio = 2.0, bins = 1800, cues = 20, partZ = 4.0,
+    )
+
+    private fun applied(z: Double, partZ: Double, ratio: Double, rate: Double = 1.0) = AutoSyncDecision(
+        verdict = AutoSyncDecision.Verdict.Apply, sync = SubtitleSync(1_000, rate),
+        score = 0.3, zScore = z, ratio = ratio, bins = 1800, cues = 20, partZ = partZ,
     )
 
     private val cue = listOf(SubtitleCue(0, 1_000, "a"))
@@ -120,5 +126,39 @@ class AutoSyncAlternativesTest {
         assertNull(found)
         assertEquals(3, loaded.size)
         assertEquals(AutoSyncAlternatives.BUDGET_MS, currentTime)
+    }
+
+    @Test
+    fun candidateNeedsStricterThresholds() {
+        // Sınırlar dahil: z 6,0, alt-z 3,5, oran 1,5.
+        assertTrue(AutoSyncAlternatives.acceptsCandidate(applied(6.0, 3.5, 1.5)))
+        assertTrue(AutoSyncAlternatives.acceptsCandidate(applied(8.0, 4.5, 2.2, rate = 25 / (24000.0 / 1001.0))))
+        // Ana eşikleri geçen ama aday eşiklerini geçmeyen (gerçek veride yanlış uygulanan örnekler).
+        assertFalse(AutoSyncAlternatives.acceptsCandidate(applied(6.2, 4.3, 1.49))) // ses=dub-2 altyazı=joker-1 benzeri, oran düşük
+        assertFalse(AutoSyncAlternatives.acceptsCandidate(applied(4.6, 3.1, 1.10)))
+        assertFalse(AutoSyncAlternatives.acceptsCandidate(applied(4.9, 2.9, 1.37)))
+        assertFalse(AutoSyncAlternatives.acceptsCandidate(applied(5.0, 3.5, 1.24)))
+        assertFalse(AutoSyncAlternatives.acceptsCandidate(applied(5.99, 4.0, 2.0)))
+        assertFalse(AutoSyncAlternatives.acceptsCandidate(applied(7.0, 3.49, 2.0)))
+    }
+
+    @Test
+    fun candidateRejectedWhenDecisionNotApply() {
+        // Hız teyidi geçmediyse karar Reject'tir (rateUnconfirmed): eşikler yüksek olsa da seçilmez.
+        val unconfirmed = applied(8.0, 5.0, 2.5, rate = 25.0 / 24).copy(verdict = AutoSyncDecision.Verdict.Reject, rateUnconfirmed = true)
+        assertFalse(AutoSyncAlternatives.acceptsCandidate(unconfirmed))
+        assertFalse(AutoSyncAlternatives.acceptsCandidate(applied(8.0, 5.0, 2.5).copy(sync = null)))
+    }
+
+    @Test
+    fun searchSkipsAppliedCandidateBelowStricterThresholds() = runTest {
+        val c = (1..3).map { ext("https://a/$it.srt", "tr") }
+        var n = 0
+        val found = AutoSyncAlternatives.search(
+            candidates = c,
+            load = { cue },
+            analyze = { n++; if (n == 1) applied(4.9, 2.9, 1.37) else applied(6.4, 3.8, 1.7) },
+        )
+        assertEquals("https://a/2.srt", found?.item?.track?.url)
     }
 }
