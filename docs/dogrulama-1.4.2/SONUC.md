@@ -443,3 +443,51 @@ Bu turun son kodundan (`6289f8b`) `assembleRelease` (R8 açık) ile `Play-1.4.1.
 **Logcat** (20:44:57–20:51:09, 2905 satır): `FATAL EXCEPTION` 0, `VerifyError` 0, `ANR in` 0, crash tamponu boş; Play süreci (pid 5223) baştan sona aynı. Süzülmüş kayıt `regresyon-esitleme/logcat.txt` (sunucu adları `<sunucu>`). Criminal Minds'ta önceki regresyondaki gibi geç gelen dublaja geçilip Türkçe ses olmadığı etiketle kanıtlanınca altyazılı kaynağa dönüldü; oynatma kesilmedi.
 
 **Birim testleri:** `testDebugUnitTest` 1814 test, 0 hata (2 atlandı; gerçek veri değerlendirmesi dahil).
+
+## Otomatik eşitleme: yanlış uygulama riski (İş 1, Kullanıcı kararı 2026-12-21)
+
+**Sorun (bağımsız inceleme):** gerçek veride (`esitleme-gercek/veri/`) yanlış altyazının çapraz testinde 1760 denemenin 17'si (%1) "uygulandı"; bunların bir kısmı dublajlı sesle. Ana eşikler (z 4,5, alt-z 2,5, oran 1,0) değiştirilmedi.
+
+**Değişiklikler:**
+- **Dublajlı seste otomatik eşitleme yok** (`data/subtitle/AutoSyncAudioRules.kt`, Android'siz, `AutoSyncAudioRulesTest` 5 test): çalan kaynak dublajlı işaretliyse (`PlayableStream.dubbed`) ya da seçili ses parçası Türkçe ve TMDB özgün dili biliniyor ve Türkçe değilse "Otomatik eşitle" başlatılmaz; Senkron panelinde "Dublajlı seste otomatik eşitleme yapılamaz, elle ayarlayabilirsin" / "Auto sync isn't available for dubbed audio; you can adjust it manually". Özgün dil bilinmiyorsa yalnızca kaynağın dublaj işaretine bakılır; Türkçe yapımda (özgün dil `tr`) Türkçe ses eşitlenir. Özgün dil TMDB ayrıntısındaki `original_language` (`MediaDetail.originalLanguage`; DB değişmedi), oyuncu oturumunda zaten istenen ayrıntıdan okunur (2 sn'de gelmezse bilinmiyor). Günlük: `altyazı otomatik eşitleme başlatılmadı: dublajlı ses neden=DubbedSource|TurkishAudioForeignOriginal`.
+- **"Başka altyazıya geç" için sıkı eşik** (`AutoSyncAlternatives.acceptsCandidate`; `AutoSyncAlternativesTest` 3 yeni test): aday altyazı ancak karar "uygula" (1 dışı hız teyidi dahil) VE z ≥ 6,0 VE alt-z ≥ 3,5 VE oran ≥ 1,5 ise seçilir. Açık altyazının kendi kararı aynı eşiklerle kalır. Aday günlük satırına `aday_eşiği=geçti|geçmedi` eklendi.
+
+**Bağımsız yöntemle kalıcı değerlendirme** (`realdata/AutoSyncCrossEvaluation.kt`, `AutoSyncCrossEvaluationTest`; yalnızca `app/build/autosync-eval/calistir` varsa koşar, 69 sn). Karar cihazdaki gibi her 100 dilimde, son dilimde `final=true`. Tam rapor: `esitleme-gercek/capraz-degerlendirme.md`. Yöntem bağımsız incelemenin sayılarını birebir tekrarlıyor (a: 72/0/12; b: 1760 deneme, 17 yanlış; verilen dört örnek, ör. ses=dub-2 altyazı=joker-1 z=6.2 altz=4.3 oran=1.55 hız=1.0417, aynı değerlerle).
+
+(a) Doğru altyazı, ham dosya ek kaymayla (Dallas'ta 25/24 hız korunur):
+
+| Kayma | 0 | +2 | +5 | −3 | +20 | −40 | Toplam |
+|---|---|---|---|---|---|---|---|
+| Doğru (±0,5 sn) | 12/14 | 12/14 | 12/14 | 12/14 | 12/14 | 12/14 | **72/84 (%86)** |
+| Yanlış | 0 | 0 | 0 | 0 | 0 | 0 | **0** |
+| Eşitlenemedi | 2 | 2 | 2 | 2 | 2 | 2 | 12 (dallas-s1b2-ceviri 6, orumcek-az-konusma 6) |
+
+(b) Yanlış altyazı çapraz testi, açık altyazı yolu (mevcut eşikler; altyazı dosyası farklı her kayıt × 8 bölge):
+
+| Ses | Deneme | Yanlış uygulama |
+|---|---|---|
+| Özgün ses | 1544 | 10 (%0,65) |
+| Dublajlı ses (dub-1, dub-2) | 216 | 7 (%3,24) |
+| Toplam | 1760 | 17 (%0,97) |
+
+Dublajlı sesler artık hiç başlatılmadığı için cihazda kalan risk özgün seste 10/1544 (%0,65). Not: bağımsız incelemede dublaj sayısı 8 yazıyordu; burada "sesi dublaj olan kayıt" sayıldığında 7 (dublaj kaydının altyazısıyla yapılan 2 deneme daha var: joker-1 + dub-2 altyazısı, dallas-s1b1-ceviri-a + dub-2 altyazısı; ikisi özgün ses satırında).
+
+(c) Aynı çapraz deneme, "başka altyazıya geç" yolu (denetleyicideki gibi tüm sesle tek son karar):
+
+| Ses | Deneme | Eski koşulla seçilen | Yeni eşiklerle seçilen |
+|---|---|---|---|
+| Özgün ses | 1544 | 10 | **0** |
+| Dublajlı ses | 216 | 7 | 1 (dub-2 + joker-1, z 6,2 / alt-z 4,3 / oran 1,55; dublaj kapısı bunu zaten başlatmaz) |
+
+Beklentiler tuttu: (a) ≥ %80 doğru ve 0 yanlış; (c) dublajlı ses hariç 0. Algoritmanın eşikleri değiştirilmedi.
+
+**Cihazda (LDPlayer, debug; `esitleme-gercek/kanit-2/`):**
+
+| İçerik | Ses / altyazı | "Otomatik eşitle" | Sonuç |
+|---|---|---|---|
+| Power S01E01 (TMDB 54650) | DiziYou dublajlı (otomatik dublaj geçişiyle), OpenSubtitles Türkçe (elle seçildi, `dil=tr neden=elle`) | `başlatılmadı: dublajlı ses neden=DubbedSource` | Panelde yeni ileti, senkron 0,0 sn kaldı, 8 sn sonra da değişmedi; "başladı" satırı 0 (`power-dublaj-*.png`, `power-dublaj-karar.txt`) |
+| Dallas S01E01 (TMDB 40, özgün dil en), 9,5. dk | Urouge (özgün ses), Türkçe (otomatik çeviri; kayıtlı senkron Sıfırla ile 0'a alındı) | başladı → 3 dk sonra `karar=Apply ofset=-34440 hız=1.04271 z=6.8 oran=2.05 altz=4.2` | "Altyazı -0,4 sn kaydırıldı ve hızı ayarlandı" + Geri al; değer önceki turdaki cihaz sonucuyla (−34,43 × 1,0427) aynı (`dallas-*.png`, `dallas-karar.txt`) |
+
+İki oturumda logcat'te FATAL/ANR/VerifyError 0.
+
+**Doğrulanamayanlar:** "Türkçe ses + özgün dil yabancı" dalı (etiketli Türkçe ses parçası olan özgün kaynak) cihazda denenmedi; yalnızca birim testli (Power'daki dublaj kaynağının parçası etiketsiz, kapıyı kaynak işareti kapattı). Dallas'taki Türkçe altyazı gerçek bir Türkçe dosya değil, cihazdaki otomatik çeviriydi (önceki turdaki kayıtlarla aynı). Cihazda "başka altyazıya geç" yolu tetiklenmedi (yeni eşikler yalnızca birim test ve çapraz değerlendirmeyle ölçüldü). Kayıt sayısı az (16 kayıt, 6 içerik).

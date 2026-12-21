@@ -1,0 +1,12 @@
+# Dallas (TMDB 40, özgün dil en) S01E01, 9,5. dk (play_test_start_ms), kaynak Urouge (özgün ses), Türkçe altyazı (otomatik çeviri, kayıtlı senkronla otomatik seçildi). Senkron önce Sıfırla ile 0'a alındı, sonra 'Otomatik eşitle'. Adresler <sunucu>.
+12-21 21:48:24.762  8725  8725 I PlayMatch: altyazı seçimi: kaynak=internet dil=en sıra=1/4 neden=pickDefault
+12-21 21:48:24.862  8725  8725 I PlayMatch: altyazı seçimi: kaynak=çeviri dil=tr sıra=5/5 neden=pickSynced
+12-21 21:48:30.431  8725  8725 D PlayMatch: kaynak başlatılıyor: Urouge (<sunucu>) başlangıç=9.5 dk
+12-21 21:48:31.883  8725  8725 D PlayMatch: ilk kare: Urouge (faz=Starting)
+12-21 21:48:31.884  8725  8725 D PlayMatch: kaynak araması dublaj için açık tutuluyor (ilk kareden en çok 30000ms)
+12-21 21:49:01.883  8725  8725 D PlayMatch: kaynak araması oynatmaya öncelik için durduruluyor (ilk kareden 30001ms sonra, pencere doldu)
+12-21 21:49:18.446  8725  8725 I PlayMatch: altyazı otomatik eşitleme başladı satır=571 referans=konuşma (videoda 1 gömülü altyazı parçası var; ekranda gösterilmeden okunamadığı için kullanılmadı)
+12-21 21:52:19.107  8725  8725 I PlayMatch: altyazı otomatik eşitleme sonucu: karar=Apply ofset=-34440 hız=1.04271 skor=0.188 z=6.8 oran=2.05 uyum=2/3 altz=4.2 dilim=1800 satır=33 hız1_ofset=56700 hız1_skor=0.071 önceki=0 süre=160ms
+
+# 'başlatılmadı: dublajlı ses' satırı: 0
+# FATAL/ANR/VerifyError: 0
