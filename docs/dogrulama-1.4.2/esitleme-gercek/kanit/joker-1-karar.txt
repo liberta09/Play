@@ -1,0 +1,14 @@
+altyazı otomatik eşitleme başladı satır=1113 referans=konuşma
+
+altyazı otomatik eşitleme sonucu: karar=Reject ofset=80 hız=1.00000 skor=0.188 z=5.5 oran=1.84 dilim=1800 satır=28 (uygulanmadı) süre=71ms
+
+altyazı otomatik eşitleme: aynı dilde 3 başka altyazı denenecek
+
+altyazı otomatik eşitleme aday 1/3 kaynak=internet sıra=2: karar=Reject ofset=1590 hız=1.00000 skor=0.084 z=2.7 oran=0.94 dilim=1800 satır=16 süre=58ms
+
+altyazı otomatik eşitleme aday 2/3 kaynak=internet sıra=3: karar=Apply ofset=7000 hız=1.00000 skor=0.239 z=6.5 oran=2.22 dilim=1800 satır=31 süre=58ms
+
+altyazı otomatik eşitleme: aday 2 seçildi
+
+altyazı seçimi: kaynak=internet dil=tr sıra=3/9 neden=otomatik-eşitleme
+

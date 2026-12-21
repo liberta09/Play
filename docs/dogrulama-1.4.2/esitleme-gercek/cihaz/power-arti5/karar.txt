@@ -1,0 +1,4 @@
+altyazı otomatik eşitleme sonucu: karar=Apply ofset=-15090 hız=1.00000 skor=0.297 z=6.3 oran=1.96 uyum=3/3 altz=3.7 dilim=806 satır=34 önceki=-10100 süre=42ms
+
+# takılma/ANR/FATAL satırı: 0
+# sure_sn=314

@@ -1,0 +1,10 @@
+
+
+
+
+
+
+altyazı otomatik eşitleme başladı satır=680 referans=konuşma
+
+altyazı otomatik eşitleme sonucu: karar=Apply ofset=-2430 hız=1.00000 skor=0.301 z=8.6 oran=2.49 dilim=1800 satır=60 önceki=-920 süre=119ms
+

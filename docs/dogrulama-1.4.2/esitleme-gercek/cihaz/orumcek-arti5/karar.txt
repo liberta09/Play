@@ -1,0 +1,5 @@
+altyazı otomatik eşitleme başladı satır=1183 referans=konuşma
+altyazı otomatik eşitleme sonucu: karar=Apply ofset=10 hız=1.00000 skor=0.147 z=4.8 oran=1.41 uyum=2/3 altz=3.4 dilim=1800 satır=14 önceki=5010 süre=68ms
+
+# takılma/ANR/FATAL satırı: 0
+# sure_sn=188

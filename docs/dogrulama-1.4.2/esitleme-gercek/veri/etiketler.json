@@ -142,5 +142,36 @@
   "dogru": null,
   "dizi": "orumcek",
   "bolum": null
+ },
+ {
+  "ad": "dub-2",
+  "dosya": "dub-2.json",
+  "ses": "dublaj",
+  "kume": "dogrulama",
+  "dogru": null,
+  "dizi": "power",
+  "bolum": "1"
+ },
+ {
+  "ad": "power-s1b1-20dk",
+  "dosya": "power-s1b1-20dk.json",
+  "ses": "orijinal",
+  "kume": "dogrulama",
+  "dogru": {
+   "ofsetMs": -15100
+  },
+  "dizi": "power",
+  "bolum": "1"
+ },
+ {
+  "ad": "power-s1b1-22dk",
+  "dosya": "power-s1b1-22dk.json",
+  "ses": "orijinal",
+  "kume": "dogrulama",
+  "dogru": {
+   "ofsetMs": -13400
+  },
+  "dizi": "power",
+  "bolum": "1"
  }
 ]
