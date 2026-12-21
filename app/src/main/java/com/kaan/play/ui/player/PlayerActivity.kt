@@ -402,7 +402,11 @@ class PlayerActivity : AppCompatActivity() {
             translationStore = if (offline == null) container.translatedSubtitles else null,
         )
         subtitles.start()
-        if (BuildConfig.DEBUG) scheduleDebugContentSwitch()
+        if (BuildConfig.DEBUG) {
+            // Teşhis: otomatik eşitleme erken bitmeden 3 dk dinlesin (gerçek veri dökümü için; yayında okunmaz).
+            subtitles.debugFullListen = intent.getBooleanExtra("play_autosync_full", false)
+            scheduleDebugContentSwitch()
+        }
         // Teşhis (yalnızca debug): videonun içindeki parçalar ve geçerli seçim.
         lifecycleScope.launch {
             snapshotFlow { subtitles.items.filterIsInstance<SubtitleItem.Embedded>().map { it.language } }

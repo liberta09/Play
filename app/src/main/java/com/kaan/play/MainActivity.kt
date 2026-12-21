@@ -322,6 +322,9 @@ class MainActivity : AppCompatActivity() {
                     if (intent?.hasExtra("play_test_offline_seconds") == true) {
                         playIntent.putExtra("play_test_offline_seconds", intent.getIntExtra("play_test_offline_seconds", 0))
                     }
+                    if (intent?.getBooleanExtra("play_autosync_full", false) == true) {
+                        playIntent.putExtra("play_autosync_full", true)
+                    }
                     if (intent?.hasExtra("play_sleep_test_seconds") == true) {
                         playIntent.putExtra("play_sleep_test_seconds", intent.getIntExtra("play_sleep_test_seconds", 0))
                     }
@@ -378,6 +381,9 @@ class MainActivity : AppCompatActivity() {
                 }
                 if (intent?.hasExtra("play_test_offline_seconds") == true) {
                     playIntent.putExtra("play_test_offline_seconds", intent.getIntExtra("play_test_offline_seconds", 0))
+                }
+                if (intent?.getBooleanExtra("play_autosync_full", false) == true) {
+                    playIntent.putExtra("play_autosync_full", true)
                 }
                 if (intent?.hasExtra("play_sleep_test_seconds") == true) {
                     playIntent.putExtra("play_sleep_test_seconds", intent.getIntExtra("play_sleep_test_seconds", 0))

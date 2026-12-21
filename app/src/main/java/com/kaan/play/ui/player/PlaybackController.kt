@@ -189,6 +189,19 @@ class PlaybackController(
 
     override fun speechActivity(): SpeechActivitySource = speechTap
 
+    private val dumpDir = java.io.File(context.applicationContext.filesDir, "autosync")
+
+    /** Yalnızca debug: otomatik eşitleme dökümü `files/autosync/` altına (yalnızca sayılar; bkz. AutoSyncDump). */
+    override fun autoSyncDump(json: String) {
+        if (!com.kaan.play.BuildConfig.DEBUG) return
+        Thread {
+            runCatching {
+                dumpDir.mkdirs()
+                java.io.File(dumpDir, "dump-${System.currentTimeMillis()}.json").writeText(json)
+            }
+        }.start()
+    }
+
     override fun isPlaying(): Boolean = player.isPlaying
 
     val player: ExoPlayer = run {

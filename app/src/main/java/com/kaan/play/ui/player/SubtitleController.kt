@@ -11,6 +11,7 @@ import com.kaan.play.data.stream.StreamSource
 import com.kaan.play.data.stream.ContentIdentity
 import com.kaan.play.data.subtitle.AutoSyncAlternatives
 import com.kaan.play.data.subtitle.AutoSyncDecision
+import com.kaan.play.data.subtitle.AutoSyncDump
 import com.kaan.play.data.subtitle.SpeechActivitySource
 import com.kaan.play.data.subtitle.SpeechBin
 import com.kaan.play.data.subtitle.SpeechCollector
@@ -62,6 +63,9 @@ interface SubtitleHost {
 
     /** Otomatik altyazı eşitlemesinin konuşma kaynağı (ses hattındaki salt-okur dinleyici); null: yok. */
     fun speechActivity(): SpeechActivitySource? = null
+
+    /** Otomatik eşitlemenin teşhis dökümü ([AutoSyncDump]); yalnızca debug derlemede yazılır, varsayılan hiçbir şey yapmaz. */
+    fun autoSyncDump(json: String) {}
 }
 
 /** Otomatik altyazı eşitlemesinin durumu (Senkron panelinde ve kısa bildirimde görünür). */
@@ -465,6 +469,9 @@ class SubtitleController(
 
     // ---- otomatik eşitleme ----
 
+    /** Yalnızca debug teşhisi (`play_autosync_full`): erken bitiş yok, her zaman 3 dk dinlenir. */
+    var debugFullListen = false
+
     /** "Otomatik eşitle" yalnızca harici (indirilen/eklenti/dosya) altyazı yüklüyken kullanılabilir; gömülü parçada yok. */
     val canAutoSync: Boolean
         get() = selected is SubtitleItem.External && timeline != null && loadedCues.isNotEmpty()
@@ -510,7 +517,7 @@ class SubtitleController(
                     }
                     autoSync = AutoSyncState.Listening(collector.size * 100 / collector.maxBins)
                     val final = collector.full
-                    if (!final && collector.size - analyzedAt < ANALYZE_EVERY_BINS) continue
+                    if (!final && (debugFullListen || collector.size - analyzedAt < ANALYZE_EVERY_BINS)) continue
                     analyzedAt = collector.size
                     val snapshot = collector.snapshot()
                     val startedAt = System.currentTimeMillis()
@@ -519,6 +526,7 @@ class SubtitleController(
                     }
                     val elapsed = System.currentTimeMillis() - startedAt
                     if (selected != item) return@launch
+                    if (decision.verdict != AutoSyncDecision.Verdict.Wait) dumpAutoSync(snapshot, cues, item.language, decision)
                     when (decision.verdict) {
                         AutoSyncDecision.Verdict.Wait -> continue
                         AutoSyncDecision.Verdict.Apply -> {
@@ -543,6 +551,17 @@ class SubtitleController(
             } finally {
                 source.stop()
             }
+        }
+    }
+
+    /** Teşhis dökümü: senkron, karar anındaki değer (uygulanmadan önce). Debug dışında [SubtitleHost.autoSyncDump] boştur. */
+    private fun dumpAutoSync(bins: List<SpeechBin>, cues: List<SubtitleCue>, language: String?, decision: AutoSyncDecision) {
+        try {
+            playback.autoSyncDump(
+                AutoSyncDump.json(bins, cues, playback.positionMs(), SubtitleSync(offsetMs, rate), language, decision, System.currentTimeMillis()),
+            )
+        } catch (e: RuntimeException) {
+            AutoSyncLog.log("altyazı otomatik eşitleme dökümü yazılamadı")
         }
     }
 
