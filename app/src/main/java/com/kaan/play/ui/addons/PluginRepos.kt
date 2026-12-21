@@ -90,30 +90,55 @@ fun RepositoriesScreen(onBack: () -> Unit, onOpenAddon: (Long) -> Unit = {}) {
     val container = rememberContainer()
     val vm = containerViewModel { RepositoriesViewModel(it.plugins) }
     val csVm = containerViewModel { CsReposViewModel(it.csRepos) }
+    val updates = containerViewModel { PluginUpdateViewModel(it.plugins, it.csRepos) }
     val repos by vm.repos.collectAsStateWithLifecycle()
     val addons by container.addons.addons.collectAsStateWithLifecycle(initialValue = null)
     val csRepos by csVm.repos.collectAsStateWithLifecycle()
-    val busy by vm.busy.collectAsStateWithLifecycle()
-    val plan by vm.plan.collectAsStateWithLifecycle()
+    val busy by updates.busy.collectAsStateWithLifecycle()
+    val progress by updates.progress.collectAsStateWithLifecycle()
+    val plan by updates.plan.collectAsStateWithLifecycle()
+    val restartPrompt by updates.restartPrompt.collectAsStateWithLifecycle()
     var toRemove by remember { mutableStateOf<PluginRepo?>(null) }
     var addonToRemove by remember { mutableStateOf<Addon?>(null) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
 
-    // Bildirimler tek seferliktir (Toast): "güncel", "güncellendi", hata.
-    LaunchedEffect(vm) {
-        vm.events.collect { event ->
+    // Bildirimler tek seferliktir (Toast): "güncel", "güncellendi", hata, denetlenemeyen depolar.
+    LaunchedEffect(updates) {
+        updates.events.collect { event ->
             val text = when (event) {
-                RepoEvent.UpToDate -> context.getString(R.string.repos_up_to_date)
-                is RepoEvent.Updated -> context.getString(R.string.repos_updated)
-                is RepoEvent.Failed -> errorText(context, event.error)
+                UpdateEvent.UpToDate -> context.getString(R.string.repos_up_to_date)
+                is UpdateEvent.Updated -> if (event.updated == 0 && event.skipped > 0) {
+                    context.resources.getQuantityString(R.plurals.repos_update_kept_old, event.skipped, event.skipped)
+                } else if (event.skipped > 0) {
+                    context.resources.getQuantityString(R.plurals.repos_updated_skipped, event.skipped, event.skipped)
+                } else {
+                    context.getString(R.string.repos_updated)
+                }
+                is UpdateEvent.Failed -> errorText(context, event.error)
+                is UpdateEvent.SomeFailed -> context.resources.getQuantityString(
+                    R.plurals.repos_check_failed, event.repoNames.size, event.repoNames.size, event.repoNames.joinToString(", "),
+                )
             }
-            Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, text, Toast.LENGTH_LONG).show()
         }
     }
 
+    val hasAnyRepo = !repos.isNullOrEmpty() || !csRepos.isNullOrEmpty()
     Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
-        ScreenHeader(title = stringResource(R.string.addons_repos), onBack = onBack)
+        ScreenHeader(
+            title = stringResource(R.string.addons_repos),
+            onBack = onBack,
+            action = if (hasAnyRepo) {
+                {
+                    CheckAllButton(
+                        progress = progress,
+                        enabled = busy == null,
+                        onClick = { updates.checkAll(repos.orEmpty(), csRepos.orEmpty()) },
+                    )
+                }
+            } else null,
+        )
         ThirdPartyNote()
 
         val pluginRepos = repos
@@ -145,9 +170,9 @@ fun RepositoriesScreen(onBack: () -> Unit, onOpenAddon: (Long) -> Unit = {}) {
                         Box(Modifier.padding(horizontal = 20.dp)) {
                             RepoRow(
                                 repo = repo,
-                                busy = busy == repo.id,
+                                busy = busy == PluginUpdateViewModel.nuvioKey(repo.id),
                                 enabled = busy == null,
-                                onCheck = { vm.check(repo) },
+                                onCheck = { updates.check(repo) },
                                 onRemove = { toRemove = repo },
                             )
                         }
@@ -160,6 +185,9 @@ fun RepositoriesScreen(onBack: () -> Unit, onOpenAddon: (Long) -> Unit = {}) {
                             repo = repo,
                             removableSubCount = { csVm.removableSubRepoCount(it) },
                             onRemove = { cascade -> csVm.remove(repo, cascadeSubRepos = cascade) },
+                            onCheck = { updates.check(repo) },
+                            checking = busy == PluginUpdateViewModel.csKey(repo.id),
+                            checkEnabled = busy == null,
                         )
                     }
                 }
@@ -178,16 +206,12 @@ fun RepositoriesScreen(onBack: () -> Unit, onOpenAddon: (Long) -> Unit = {}) {
         )
     }
 
-    plan?.let { (repo, found) ->
-        AlertDialog(
-            onDismissRequest = vm::dismissPlan,
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp),
-            containerColor = MaterialTheme.colorScheme.surface,
-            title = { Text(stringResource(R.string.repos_update_title), style = MaterialTheme.typography.titleLarge) },
-            text = { Text(pluralStringResource(R.plurals.repos_update_message, found.count, found.count, repo.name)) },
-            confirmButton = { TextButton(onClick = vm::applyPlan) { Text(stringResource(R.string.repos_update)) } },
-            dismissButton = { TextButton(onClick = vm::dismissPlan) { Text(stringResource(R.string.common_cancel)) } },
-        )
+    plan?.let { found ->
+        PluginUpdateDialog(found = found, onUpdate = updates::applyPlan, onDismiss = updates::dismissPlan)
+    }
+
+    if (restartPrompt) {
+        PluginRestartDialog(onRestart = { restartApp(context) }, onLater = updates::dismissRestart)
     }
 
     toRemove?.let { repo ->

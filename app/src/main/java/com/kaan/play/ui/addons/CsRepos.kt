@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -87,6 +88,10 @@ internal fun CsRepoRow(
     repo: CsRepo,
     removableSubCount: suspend (CsRepo) -> Int = { 0 },
     onRemove: (cascadeSubRepos: Boolean) -> Unit,
+    /** Güncelleme denetimi; null ise düğme gösterilmez. */
+    onCheck: (() -> Unit)? = null,
+    checking: Boolean = false,
+    checkEnabled: Boolean = true,
 ) {
     var pendingSubCount by remember { mutableStateOf<Int?>(null) }
     val scope = rememberCoroutineScope()
@@ -120,6 +125,20 @@ internal fun CsRepoRow(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            if (checking) {
+                androidx.compose.material3.CircularProgressIndicator(
+                    modifier = Modifier.padding(12.dp).size(24.dp),
+                    strokeWidth = 2.dp,
+                )
+            } else if (onCheck != null) {
+                IconButton(onClick = onCheck, enabled = checkEnabled, modifier = Modifier.focusRing()) {
+                    Icon(
+                        PlayIcons.Refresh,
+                        contentDescription = stringResource(R.string.repos_check),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }

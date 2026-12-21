@@ -312,6 +312,33 @@
     </plurals>
     <string name="repos_update">Güncelle</string>
     <string name="repos_updated">Güncellendi</string>
+    <string name="repos_check_all">Tümünü denetle</string>
+    <string name="repos_checking_progress">Denetleniyor %1$d/%2$d…</string>
+    <string name="repos_update_dismiss">Vazgeç</string>
+    <string name="repos_update_repo_title">%1$s · %2$s</string>
+    <string name="repos_update_found">Şu depolarda güncelleme bulundu:</string>
+    <string name="repos_update_changed">Güncellenecek: %1$s</string>
+    <string name="repos_update_added">Yeni: %1$s</string>
+    <string name="repos_update_removed">Kaldırılacak: %1$s</string>
+    <plurals name="repos_update_more_names">
+        <item quantity="one">%1$s ve %2$d tane daha</item>
+        <item quantity="other">%1$s ve %2$d tane daha</item>
+    </plurals>
+    <plurals name="repos_updated_skipped">
+        <item quantity="one">Güncellendi. %d eklenti indirilemedi ya da doğrulanamadı, eski sürümü kaldı.</item>
+        <item quantity="other">Güncellendi. %d eklenti indirilemedi ya da doğrulanamadı, eski sürümleri kaldı.</item>
+    </plurals>
+    <plurals name="repos_update_kept_old">
+        <item quantity="one">%d eklenti güncellenemedi (indirilemedi ya da doğrulanamadı), eski sürümü kaldı.</item>
+        <item quantity="other">%d eklenti güncellenemedi (indirilemedi ya da doğrulanamadı), eski sürümleri kaldı.</item>
+    </plurals>
+    <plurals name="repos_check_failed">
+        <item quantity="one">%1$d depo denetlenemedi: %2$s</item>
+        <item quantity="other">%1$d depo denetlenemedi: %2$s</item>
+    </plurals>
+    <string name="plugins_restart_message">Eklentiler güncellendi. Değişikliklerin geçerli olması için Play yeniden başlatılmalı.</string>
+    <string name="plugins_restart_now">Şimdi yeniden başlat</string>
+    <string name="plugins_restart_later">Sonra</string>
     <string name="plugin_enabled">Açık</string>
     <string name="plugin_settings_failed">Ayarlar yüklenemedi.</string>
     <string name="repos_remove">Depoyu kaldır</string>

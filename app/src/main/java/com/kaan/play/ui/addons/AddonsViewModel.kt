@@ -14,7 +14,6 @@ import com.kaan.play.data.plugin.PluginRepo
 import com.kaan.play.data.plugin.PluginRepository
 import com.kaan.play.data.plugin.SourceInstaller
 import com.kaan.play.data.plugin.SourceType
-import com.kaan.play.data.plugin.UpdatePlan
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -244,63 +243,11 @@ class CsReposViewModel(private val csRepos: CsRepository) : ViewModel() {
     }
 }
 
-/** Bir güncelleme denetiminin ya da işleminin sonucu (tek seferlik bildirim). */
-sealed interface RepoEvent {
-    data object UpToDate : RepoEvent
-    data class Updated(val count: Int) : RepoEvent
-    data class Failed(val error: AddonException) : RepoEvent
-}
-
-/** "Kurulu tüm depolar": depoları listeler; güncelleme denetimi (sürüm karşılaştırma), güncelleme ve kaldırma. */
+/** "Kurulu tüm depolar": depoları listeler ve kaldırır; güncelleme denetimi [PluginUpdateViewModel]'dedir. */
 class RepositoriesViewModel(private val plugins: PluginRepository) : ViewModel() {
 
     val repos: StateFlow<List<PluginRepo>?> =
         plugins.repos.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
-
-    /** Denetlenen/güncellenen deponun kimliği (düğme dönen gösterge olur); yoksa null. */
-    private val _busy = MutableStateFlow<Long?>(null)
-    val busy: StateFlow<Long?> = _busy.asStateFlow()
-
-    /** Bulunan güncelleme planı: arayüz "Güncelle / Vazgeç" penceresi gösterir. */
-    private val _plan = MutableStateFlow<Pair<PluginRepo, UpdatePlan>?>(null)
-    val plan: StateFlow<Pair<PluginRepo, UpdatePlan>?> = _plan.asStateFlow()
-
-    private val _events = MutableSharedFlow<RepoEvent>(extraBufferCapacity = 4)
-    val events: SharedFlow<RepoEvent> = _events.asSharedFlow()
-
-    fun check(repo: PluginRepo) {
-        if (_busy.value != null) return
-        _busy.value = repo.id
-        viewModelScope.launch {
-            try {
-                val found = plugins.checkForUpdates(repo.id)
-                if (found.isEmpty) _events.emit(RepoEvent.UpToDate) else _plan.value = repo to found
-            } catch (e: AddonException) {
-                _events.emit(RepoEvent.Failed(e))
-            } finally {
-                _busy.value = null
-            }
-        }
-    }
-
-    fun applyPlan() {
-        val (repo, found) = _plan.value ?: return
-        _plan.value = null
-        _busy.value = repo.id
-        viewModelScope.launch {
-            try {
-                _events.emit(RepoEvent.Updated(plugins.applyUpdate(found).updated))
-            } catch (e: AddonException) {
-                _events.emit(RepoEvent.Failed(e))
-            } finally {
-                _busy.value = null
-            }
-        }
-    }
-
-    fun dismissPlan() {
-        _plan.value = null
-    }
 
     fun remove(repo: PluginRepo) {
         viewModelScope.launch { plugins.remove(repo.id) }
