@@ -61,12 +61,19 @@ data class UpdatePlan(
     internal val changedEntries: List<PluginScraperEntry>,
     internal val addedEntries: List<PluginScraperEntry>,
     internal val removedIds: List<Long>,
+    /** Dosya denetiminde (özetsiz, aynı sürüm) zaten indirilen kodlar: uygulamada yeniden indirilmez. Anahtar: kazıyıcı kimliği. */
+    internal val prefetched: Map<String, PrefetchedCode> = emptyMap(),
+    /** Dosya denetimi için indirilemeyen kazıyıcılar (değişip değişmediği bilinmiyor; eski kod kalır). */
+    val uncheckable: List<String> = emptyList(),
 ) {
     val count: Int get() = changed.size + added.size + removed.size
     val isEmpty: Boolean get() = count == 0
 }
 
 data class UpdateResult(val updated: Int, val skipped: Int)
+
+/** Dosya denetiminde indirilmiş kazıyıcı kodu ve özeti. */
+class PrefetchedCode(internal val code: String, internal val sha256: String, internal val size: Long)
 
 /**
  * Eklenti depolarının tek kapısı (Faz 2). Depo satırı `addons` tablosunda ([AddonType.NUVIO_PLUGIN_REPO]), kazıyıcılar
@@ -134,19 +141,39 @@ class PluginRepository(
         return PluginRepoAdded(repoEntity.copy(id = repoId).toRepo(good.size), installed = good.size, skipped = downloads.size - good.size)
     }
 
-    /** Deponun manifest'ini yeniden indirip yerel sürümlerle karşılaştırır; kodlar bu adımda indirilmez. */
+    /**
+     * Deponun manifest'ini yeniden indirip yerel kayıtlarla karşılaştırır ([PluginUpdateRules]): değişen = sürüm arttı ya da
+     * manifest özet verdi ve yerel özetten farklı. Manifest özet vermiyor ve sürüm aynıysa kazıyıcı dosyası indirilip özeti
+     * yerelle karşılaştırılır (farklıysa değişen; indirilen kod planda saklanır). Sürüm geriye gittiyse güncellenmez.
+     * @throws AddonException manifest indirilemez/bozuksa.
+     */
     suspend fun checkForUpdates(repoId: Long): UpdatePlan {
         val repo = addonDao.byId(repoId) ?: throw AddonException(Kind.UnsupportedKind)
         val manifest = PluginRepoManifestParser.parse(fetcher.fetch(repo.sourceUrl), repo.sourceUrl)
         val existing = pluginDao.ofRepo(repoId).associateBy { it.pluginId }
+        val remoteById = LinkedHashMap<String, PluginScraperEntry>()
+        manifest.scrapers.forEach { remoteById.putIfAbsent(it.id, it) }
 
-        val changed = manifest.scrapers.filter { s ->
-            val e = existing[s.id] ?: return@filter false
-            VersionCompare.compare(e.version ?: "0", s.version) > 0
+        val diff = PluginUpdateRules.diff(
+            locals = existing.values.map { PluginUpdateRules.Local(it.pluginId, it.version, it.sha256) },
+            remotes = remoteById.values.map { PluginUpdateRules.Remote(it.id, it.version, it.sha256) },
+            checkFileWhenNoHash = true,
+        )
+        // Özetsiz, aynı sürüm: dosyayı indirip yerel özetle karşılaştır.
+        val checks = downloadAll(diff.needsFileCheck.mapNotNull { remoteById[it] }, repo.sourceUrl)
+        val prefetched = LinkedHashMap<String, PrefetchedCode>()
+        val uncheckable = ArrayList<String>()
+        for (d in checks) {
+            val local = existing[d.entry.id] ?: continue
+            if (d.code == null) {
+                uncheckable += d.entry.name
+            } else if (PluginUpdateRules.differsAfterDownload(local.sha256, d.sha256)) {
+                prefetched[d.entry.id] = PrefetchedCode(d.code, d.sha256, d.size)
+            }
         }
-        val added = manifest.scrapers.filter { it.id !in existing }
-        val newIds = manifest.scrapers.mapTo(HashSet()) { it.id }
-        val removed = existing.values.filter { it.pluginId !in newIds }
+        val changed = (diff.changed + prefetched.keys).mapNotNull { remoteById[it] }
+        val added = diff.added.mapNotNull { remoteById[it] }
+        val removed = diff.removed.mapNotNull { existing[it] }
         return UpdatePlan(
             repoId = repoId,
             manifest = manifest,
@@ -156,28 +183,45 @@ class PluginRepository(
             changedEntries = changed,
             addedEntries = added,
             removedIds = removed.map { it.id },
+            prefetched = prefetched,
+            uncheckable = uncheckable,
         )
     }
 
     /**
-     * [checkForUpdates] planını uygular. Güncellenen kazıyıcıların açık/kapalı durumu korunur; yeniler açık gelir;
-     * indirilemeyen dosyada eski kod kalır (atlanır). Depodan kalkanlar silinir.
+     * [checkForUpdates] planını uygular. Güncellenen kazıyıcıların açık/kapalı durumu korunur; yeniler [RepoInstallPolicy]'ye
+     * göre gelir; indirilemeyen ya da manifest özetine uymayan dosyada eski kod kalır (atlanır). Depodan kalkanlar silinir.
      */
     suspend fun applyUpdate(plan: UpdatePlan): UpdateResult {
         val repo = addonDao.byId(plan.repoId) ?: throw AddonException(Kind.UnsupportedKind)
         val existing = pluginDao.ofRepo(plan.repoId).associateBy { it.pluginId }
-        val downloads = downloadAll(plan.changedEntries + plan.addedEntries, repo.sourceUrl)
+        val toDownload = (plan.changedEntries + plan.addedEntries).filter { it.id !in plan.prefetched }
+        val fromCheck = plan.changedEntries.mapNotNull { e ->
+            plan.prefetched[e.id]?.let { Download(e, it.code, it.sha256, it.size, null) }
+        }
+        val downloads = (downloadAll(toDownload, repo.sourceUrl) + fromCheck).map { d ->
+            // Manifest özet verdiyse indirilen dosya ona uymalı; uymuyorsa (bozuk/yarım) eski kod kalır.
+            if (d.code != null && !PluginUpdateRules.matchesExpected(d.entry.sha256, d.sha256)) {
+                Download(d.entry, null, "", 0, Kind.InvalidField)
+            } else {
+                d
+            }
+        }
         var updated = 0
 
         downloads.filter { it.code != null }.forEach { d ->
             val row = existing[d.entry.id]
             if (row != null) {
+                // Açık/kapalı korunur (updateInfo dokunmaz); kod ve özet yenilenir.
+                val next = PluginUpdateRules.afterUpdate(
+                    PluginUpdateRules.Installed(row.enabled, row.version, row.sha256), d.entry.version, d.sha256,
+                )
                 store.write(row.id, d.code!!)
                 pluginDao.updateInfo(
                     id = row.id, name = d.entry.name, version = d.entry.version, description = d.entry.description,
                     filename = d.entry.filename, scriptUrl = d.entry.scriptUrl, supportedTypes = d.entry.supportedTypes.joinToString(","),
                     contentLanguage = d.entry.contentLanguage.joinToString(","), hasSettings = d.entry.hasSettings,
-                    sha256 = d.sha256, sizeBytes = d.size,
+                    sha256 = next.sha256, sizeBytes = d.size,
                 )
             } else {
                 insertPlugin(plan.repoId, d)

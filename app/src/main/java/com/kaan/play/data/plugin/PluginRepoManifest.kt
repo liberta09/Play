@@ -39,6 +39,8 @@ data class PluginScraperEntry(
     val supportedTypes: List<String> = listOf("movie", "tv"),
     val contentLanguage: List<String> = emptyList(),
     val hasSettings: Boolean = false,
+    /** Manifest'in verdiği dosya özeti (`sha256`, `fileHash` ya da `hash`; `sha256-<hex>` ya da hex); yoksa null. */
+    val sha256: String? = null,
 ) {
     /** `series/show/other` -> `tv` (Nuvio ile aynı normalleştirme). */
     val normalizedTypes: Set<String>
@@ -178,6 +180,7 @@ object PluginRepoManifestParser {
                 is JsonPrimitive -> p.content.equals("true", ignoreCase = true)
                 else -> false
             },
+            sha256 = obj.string("sha256") ?: obj.string("fileHash") ?: obj.string("hash"),
         )
     }
 
