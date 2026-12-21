@@ -402,6 +402,18 @@ class PlayerActivity : AppCompatActivity() {
             translationStore = if (offline == null) container.translatedSubtitles else null,
         )
         subtitles.start()
+        // Kullanıcı kararı 2026-12-21: dublajlı seste otomatik eşitleme yok (kural AutoSyncAudioRules). Özgün dil TMDB
+        // ayrıntısından (oturumda zaten istenir); 2 sn'de gelmezse bilinmiyor sayılır (yalnızca kaynağın dublaj işareti).
+        subtitles.autoSyncAudioCheck = {
+            val audio = controller.audioTracks().firstOrNull { it.selected }
+            val request = session.target.request
+            val original = if (request.tmdbId > 0) {
+                withTimeoutOrNull(2_000L) { sessionDetailAsync(request.type, request.tmdbId).await() }?.originalLanguage
+            } else {
+                null
+            }
+            com.kaan.play.data.subtitle.AutoSyncAudioRules.check(currentStream?.dubbed == true, audio?.language, audio?.label, original)
+        }
         if (BuildConfig.DEBUG) {
             // Teşhis: otomatik eşitleme erken bitmeden 3 dk dinlesin (gerçek veri dökümü için; yayında okunmaz).
             subtitles.debugFullListen = intent.getBooleanExtra("play_autosync_full", false)

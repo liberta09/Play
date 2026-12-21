@@ -375,6 +375,7 @@
     <string name="subtitle_auto_sync_switched">Daha uyumlu altyazıya geçildi</string>
     <string name="subtitle_auto_sync_failed">Eşitlenemedi, elle ayarlayabilirsin</string>
     <string name="subtitle_auto_sync_no_audio">Bu videonun sesi okunamadı, elle ayarlayabilirsin</string>
+    <string name="subtitle_auto_sync_dubbed">Dublajlı seste otomatik eşitleme yapılamaz, elle ayarlayabilirsin</string>
     <string name="subtitle_sync_rate">Hız düzeltildi</string>
     <string name="subtitle_sync_reset">Sıfırla</string>
     <string name="subtitle_online">Çevrimiçi altyazılar</string>

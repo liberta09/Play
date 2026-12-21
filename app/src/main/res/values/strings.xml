@@ -395,6 +395,7 @@
     <string name="subtitle_auto_sync_undo">Undo</string>
     <string name="subtitle_auto_sync_failed">Couldn\'t sync, you can adjust it manually</string>
     <string name="subtitle_auto_sync_no_audio">The audio of this video can\'t be read, you can adjust it manually</string>
+    <string name="subtitle_auto_sync_dubbed">Auto sync isn\'t available for dubbed audio; you can adjust it manually</string>
     <string name="subtitle_sync_rate">Speed corrected</string>
     <string name="subtitle_sync_reset">Reset</string>
     <string name="subtitle_online">Online subtitles</string>

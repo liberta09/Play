@@ -10,6 +10,7 @@ import com.kaan.play.data.stream.StreamRequest
 import com.kaan.play.data.stream.StreamSource
 import com.kaan.play.data.stream.ContentIdentity
 import com.kaan.play.data.subtitle.AutoSyncAlternatives
+import com.kaan.play.data.subtitle.AutoSyncAudioRules
 import com.kaan.play.data.subtitle.AutoSyncDecision
 import com.kaan.play.data.subtitle.AutoSyncDump
 import com.kaan.play.data.subtitle.SpeechActivitySource
@@ -91,6 +92,9 @@ enum class AutoSyncFailure {
 
     /** Ses okunamıyor (sıkıştırılmış ses geçişi / PCM yok). */
     NoAudio,
+
+    /** Dublajlı seste otomatik eşitleme yapılmaz ([com.kaan.play.data.subtitle.AutoSyncAudioRules]); başlatılmadı. */
+    DubbedAudio,
 }
 
 /** Altyazı yükleme durumu (yalnızca oynatıcıda küçük bir bildirim olarak görünür). */
@@ -472,6 +476,12 @@ class SubtitleController(
     /** Yalnızca debug teşhisi (`play_autosync_full`): erken bitiş yok, her zaman 3 dk dinlenir. */
     var debugFullListen = false
 
+    /**
+     * Otomatik eşitlemenin ses kapısı ([AutoSyncAudioRules.check]): oynatıcı etkinliği çalan kaynağın dublaj işaretini, seçili
+     * ses parçasını ve içeriğin özgün dilini verir. Varsayılan: engel yok.
+     */
+    var autoSyncAudioCheck: suspend () -> AutoSyncAudioRules.Reason = { AutoSyncAudioRules.Reason.Allowed }
+
     /** "Otomatik eşitle" yalnızca harici (indirilen/eklenti/dosya) altyazı yüklüyken kullanılabilir; gömülü parçada yok. */
     val canAutoSync: Boolean
         get() = selected is SubtitleItem.External && timeline != null && loadedCues.isNotEmpty()
@@ -495,6 +505,13 @@ class SubtitleController(
         val embeddedText = embedded.size
         autoSync = AutoSyncState.Listening(0)
         autoSyncJob = scope.launch {
+            // Kullanıcı kararı 2026-12-21: dublajlı seste otomatik eşitleme yapılmaz; hiçbir şey değişmez.
+            val audio = autoSyncAudioCheck()
+            if (AutoSyncAudioRules.blocked(audio)) {
+                AutoSyncLog.log("altyazı otomatik eşitleme başlatılmadı: dublajlı ses neden=$audio")
+                autoSync = AutoSyncState.Failed(AutoSyncFailure.DubbedAudio)
+                return@launch
+            }
             val collector = SpeechCollector()
             source.start()
             AutoSyncLog.log(
@@ -632,7 +649,8 @@ class SubtitleController(
                     when (attempt) {
                         is AutoSyncAlternatives.Attempt.Skipped -> "altyazı otomatik eşitleme $where: yüklenemedi, atlandı"
                         is AutoSyncAlternatives.Attempt.Analyzed ->
-                            "altyazı otomatik eşitleme $where: ${attempt.decision.logSummary()} süre=${attempt.elapsedMs}ms"
+                            "altyazı otomatik eşitleme $where: ${attempt.decision.logSummary()} " +
+                                "aday_eşiği=${if (AutoSyncAlternatives.acceptsCandidate(attempt.decision)) "geçti" else "geçmedi"} süre=${attempt.elapsedMs}ms"
                     },
                 )
             },

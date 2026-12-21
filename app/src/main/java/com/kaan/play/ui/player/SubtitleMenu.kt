@@ -445,7 +445,11 @@ private fun autoSyncMessage(state: AutoSyncState.Applied): String =
 
 @Composable
 private fun autoSyncFailure(state: AutoSyncState.Failed): String = stringResource(
-    if (state.reason == AutoSyncFailure.NoAudio) R.string.subtitle_auto_sync_no_audio else R.string.subtitle_auto_sync_failed,
+    when (state.reason) {
+        AutoSyncFailure.NoAudio -> R.string.subtitle_auto_sync_no_audio
+        AutoSyncFailure.DubbedAudio -> R.string.subtitle_auto_sync_dubbed
+        AutoSyncFailure.NotConfident -> R.string.subtitle_auto_sync_failed
+    },
 )
 
 /**
