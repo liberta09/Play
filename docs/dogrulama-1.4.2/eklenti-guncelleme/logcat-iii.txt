@@ -1,0 +1,4 @@
+== (iii) değişiklik yok ==
+12-21 22:14:28.050 11467 11467 I PlayUpdate: denetim: depo=Play Test Nuvio tür=nuvio değişen=0 yeni=0 kalkan=0 denetlenemeyen=0
+12-21 22:14:37.770 11467 11467 D PlayUpdate: denetim: depo=Play Test CS değişen=0 yeni=0 kalkan=0 indirilemeyen_liste=0
+12-21 22:14:37.770 11467 11467 I PlayUpdate: denetim: depo=Play Test CS tür=cloudstream değişen=0 yeni=0 kalkan=0

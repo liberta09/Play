@@ -1,0 +1,18 @@
+== (i) aynı sürüm, değişen dosya ==
+-- cihaz dosyaları önce: Nuvio 406.js kod=n1-v1 sha256=e4a38a263781 | CS 405.dex PlayTestA sha256=9b28585b36f0 (a-v1)
+12-21 22:12:25.119  9790  9790 I PlayUpdate: denetim: depo=Play Test Nuvio tür=nuvio değişen=1 yeni=0 kalkan=0 denetlenemeyen=0
+12-21 22:12:50.484  9790  9790 I PlayUpdate: güncelleme: depo=1 güncellenen=1 atlanan=0 yeniden_başlat=false
+12-21 22:13:03.450  9790  9790 D PlayUpdate: denetim: depo=Play Test CS değişen=1 yeni=0 kalkan=0 indirilemeyen_liste=0
+12-21 22:13:03.450  9790  9790 I PlayUpdate: denetim: depo=Play Test CS tür=cloudstream değişen=1 yeni=0 kalkan=0
+12-21 22:13:20.247  9790  9825 D PlayUpdate: güncellendi: PlayTestA sürüm=1->1
+12-21 22:13:20.250  9790  9790 D PlayUpdate: uygulandı: depo=Play Test CS güncellenen=1 atlanan=0 kod_değişti=true
+12-21 22:13:20.251  9790  9790 I PlayUpdate: güncelleme: depo=1 güncellenen=1 atlanan=0 yeniden_başlat=true
+12-21 22:13:32.631  9790  9790 I PlayUpdate: yeniden başlatılıyor
+12-21 22:13:36.007 11192 11221 I PlayTestCs: PlayTestA kod=v1-fix yüklendi
+12-21 22:13:36.010 11192 11221 I PlayTestCs: PlayTestB kod=v1 yüklendi
+-- cihaz dosyaları sonra:
+files/plugins/406.js: kod=n1-v1-fix sha256=c2b4d0a9d8eb
+files/plugins/407.js: kod=n2-v1 sha256=cfaa8957cc08
+404.dex: PlayTestB  sha256=009da2cb4839 izin=-r--------
+405.dex: PlayTestA  sha256=eb3f2f04e6c2 izin=-r--------
+bak_dosyasi=0

@@ -1,0 +1,18 @@
+== Gerçek depolarda Tümünü denetle (Güncelle'ye basılmadı; pencere Geri ile kapatıldı) ==
+12-21 22:20:29.908 13617 13617 I PlayUpdate: denetim: depo=DiziBOX TV for Nuvio tür=nuvio değişen=0 yeni=0 kalkan=0 denetlenemeyen=0
+12-21 22:20:30.129 13617 13617 I PlayUpdate: denetim: depo=HDFilmCehennemi for Nuvio tür=nuvio değişen=0 yeni=0 kalkan=0 denetlenemeyen=0
+12-21 22:20:35.256 13617 13617 I PlayUpdate: denetim: depo=All-in-One-Nuvio tür=nuvio değişen=0 yeni=1 kalkan=0 denetlenemeyen=0
+12-21 22:20:35.751 13617 13617 I PlayUpdate: denetim: depo=izlelan tür=nuvio değişen=32 yeni=12 kalkan=8 denetlenemeyen=0
+12-21 22:20:44.100 13617 13617 I PlayUpdate: denetim: depo=BigBullApp tür=nuvio değişen=13 yeni=0 kalkan=0 denetlenemeyen=0
+12-21 22:20:44.651 13617 13617 D PlayUpdate: denetim: depo=BigBullApp değişen=14 yeni=4 kalkan=0 indirilemeyen_liste=0
+12-21 22:20:44.651 13617 13617 I PlayUpdate: denetim: depo=BigBullApp tür=cloudstream değişen=14 yeni=4 kalkan=0
+12-21 22:20:44.652 13617 13617 I PlayUpdate: tümünü denetle: depo=6 güncelleme_olan=4 denetlenemeyen=0 eklenti_değişikliği=84
+-- 2. çalıştırma (tür etiketiyle) --
+12-21 22:21:53.836 14049 14049 I PlayUpdate: denetim: depo=DiziBOX TV for Nuvio tür=nuvio değişen=0 yeni=0 kalkan=0 denetlenemeyen=0
+12-21 22:21:54.041 14049 14049 I PlayUpdate: denetim: depo=HDFilmCehennemi for Nuvio tür=nuvio değişen=0 yeni=0 kalkan=0 denetlenemeyen=0
+12-21 22:21:56.626 14049 14049 I PlayUpdate: denetim: depo=All-in-One-Nuvio tür=nuvio değişen=0 yeni=1 kalkan=0 denetlenemeyen=0
+12-21 22:21:56.885 14049 14049 I PlayUpdate: denetim: depo=izlelan tür=nuvio değişen=32 yeni=12 kalkan=8 denetlenemeyen=0
+12-21 22:22:02.082 14049 14049 I PlayUpdate: denetim: depo=BigBullApp tür=nuvio değişen=13 yeni=0 kalkan=0 denetlenemeyen=0
+12-21 22:22:02.444 14049 14049 D PlayUpdate: denetim: depo=BigBullApp değişen=14 yeni=4 kalkan=0 indirilemeyen_liste=0
+12-21 22:22:02.444 14049 14049 I PlayUpdate: denetim: depo=BigBullApp tür=cloudstream değişen=14 yeni=4 kalkan=0
+12-21 22:22:02.444 14049 14049 I PlayUpdate: tümünü denetle: depo=6 güncelleme_olan=4 denetlenemeyen=0 eklenti_değişikliği=84
