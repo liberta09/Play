@@ -54,6 +54,8 @@ data class AutoSyncDecision(
     val agree: Int = 0,
     /** Üç parçanın alt-z değerlerinden ikinci büyüğü (bir parça müzikli/sessiz olabilir; en az iki parça uymalı). */
     val partZ: Double = 0.0,
+    /** 1 dışı hızlı eşleme, son 10 sn çıkarılınca aynı güvenle tekrarlanmadığı için uygulanmadı ([AutoSyncRateConfirmation]). */
+    val rateUnconfirmed: Boolean = false,
 ) {
     enum class Verdict {
         /** Güvenilir: uygulanır. */
@@ -70,7 +72,8 @@ data class AutoSyncDecision(
         "karar=$verdict ofset=${sync?.offsetMs ?: "-"} hız=${sync?.rate?.let { "%.5f".format(java.util.Locale.ROOT, it) } ?: "-"} " +
             "skor=${"%.3f".format(java.util.Locale.ROOT, score)} z=${"%.1f".format(java.util.Locale.ROOT, zScore)} " +
             "oran=${"%.2f".format(java.util.Locale.ROOT, ratio)} uyum=$agree/3 altz=${"%.1f".format(java.util.Locale.ROOT, partZ)} dilim=$bins satır=$cues" +
-            (unitOffsetMs?.let { " hız1_ofset=$it hız1_skor=${"%.3f".format(java.util.Locale.ROOT, unitScore)}" } ?: "")
+            (unitOffsetMs?.let { " hız1_ofset=$it hız1_skor=${"%.3f".format(java.util.Locale.ROOT, unitScore)}" } ?: "") +
+            (if (rateUnconfirmed) " hız_teyidi=yok" else "")
 }
 
 /**
@@ -223,6 +226,20 @@ object SubtitleAutoSync {
             if (intervals.any { t in it }) 1f else 0f
         }
         return AutoSyncReference(observed.copyOf(), values, AutoSyncReference.Kind.EmbeddedCues)
+    }
+
+    /**
+     * Konuşma referansıyla eşleme: kullanıcıya giden tek giriş ([analyze] + 1 dışı hız teyidi, [AutoSyncRateConfirmation]).
+     * [bins] sıralı konuşma dilimleri; [final] [analyze] ile aynı anlamda.
+     */
+    fun decide(cues: List<SubtitleCue>, bins: List<SpeechBin>, final: Boolean): AutoSyncDecision {
+        val decision = analyze(cues, speechReference(bins), final)
+        if (bins.isEmpty()) return decision
+        val midVideoMs = (bins.first().index + bins.last().index) / 2L * BIN_MS
+        return AutoSyncRateConfirmation.confirm(decision, final, midVideoMs) {
+            val kept = bins.size - AutoSyncRateConfirmation.BACK_BINS
+            if (kept < MIN_BINS) null else analyze(cues, speechReference(bins.subList(0, kept)), final = false)
+        }
     }
 
     /**

@@ -522,7 +522,7 @@ class SubtitleController(
                     val snapshot = collector.snapshot()
                     val startedAt = System.currentTimeMillis()
                     val decision = withContext(computation) {
-                        SubtitleAutoSync.analyze(cues, SubtitleAutoSync.speechReference(snapshot), final)
+                        SubtitleAutoSync.decide(cues, snapshot, final)
                     }
                     val elapsed = System.currentTimeMillis() - startedAt
                     if (selected != item) return@launch
@@ -619,13 +619,12 @@ class SubtitleController(
         val candidates = AutoSyncAlternatives.candidates(list, item, badUrls)
         AutoSyncLog.log("altyazı otomatik eşitleme: aynı dilde ${candidates.size} başka altyazı denenecek")
         if (candidates.isEmpty()) return null
-        val reference = withContext(computation) { SubtitleAutoSync.speechReference(snapshot) }
         val found = AutoSyncAlternatives.search(
             candidates = candidates,
             load = { candidate ->
                 (loader.load(candidate.track) as? SubtitleLoad.Loaded)?.cues.also { if (it == null) badUrls += candidate.track.url }
             },
-            analyze = { cues -> withContext(computation) { SubtitleAutoSync.analyze(cues, reference, final = true) } },
+            analyze = { cues -> withContext(computation) { SubtitleAutoSync.decide(cues, snapshot, final = true) } },
             onAttempt = { attempt ->
                 val candidate = candidates[attempt.order - 1]
                 val where = "aday ${attempt.order}/${candidates.size} kaynak=${SubtitlePickLog.kind(candidate)} sıra=${list.indexOf(candidate) + 1}"

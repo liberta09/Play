@@ -81,6 +81,19 @@ class SubtitleAutoSyncTest {
     }
 
     @Test
+    fun `hız düzeltmeli doğru eşleme teyitten geçer`() {
+        // decide = analyze + 1 dışı hız teyidi (son 10 sn çıkarılınca da aynı eşleme eşikleri geçmeli).
+        val cues = dialogue(4, 7_200_000)
+        val rate = 25.0 / (24000.0 / 1001.0)
+        val truth = SubtitleSync(1_100L, rate)
+        val d = SubtitleAutoSync.decide(cues, speech(cues, truth, 3_000_000, 120_000), final = true)
+        assertEquals(d.logSummary(), AutoSyncDecision.Verdict.Apply, d.verdict)
+        assertEquals(rate, d.sync!!.rate, 1e-9)
+        assertMapping(truth, d.sync, 3_060_000)
+        assertTrue(!d.rateUnconfirmed)
+    }
+
+    @Test
     fun `filmin başlarında 25 - 24 oranı, 1 hızındaki yakın kaymaya tercih edilir`() {
         // Gerçek cihaz örneği (25 kare/sn için hazırlanmış altyazı, 6. dakika): 1 hızında ≈17 sn kayma da aranan aralıkta;
         // dinlenen 2 dk içinde satır aralıkları %4 gerilmiş olduğundan oranlı eşleme ayırt edilir. Log 1 hızının en iyisini de yazar.

@@ -48,7 +48,7 @@ object AutoSyncEvaluation {
 
     /** Uygulamadaki algoritma, denetleyicinin akışıyla. */
     val production = Analyzer { cues, bins ->
-        progressive(bins) { b, final -> SubtitleAutoSync.analyze(cues, SubtitleAutoSync.speechReference(b), final) }
+        progressive(bins) { b, final -> SubtitleAutoSync.decide(cues, b, final) }
     }
 
     enum class Kind { Correct, WrongEpisode, OtherContent, Dubbed }
