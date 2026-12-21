@@ -90,6 +90,11 @@ class MainActivity : AppCompatActivity() {
                     com.kaan.play.data.cloudstream.PlayNetworkGuard.allowLoopbackPort(uri.port)
                 }
             }
+            // Sahte eklenti deposu sunucusu (eklenti güncelleme denetimi): --ei play_test_repo_port N (adb reverse ile).
+            // Yalnızca bu loopback portu açılır; yayın derlemesinde okunmaz.
+            intent.getIntExtra("play_test_repo_port", 0).takeIf { it in 1..65535 }?.let {
+                com.kaan.play.data.cloudstream.PlayNetworkGuard.allowLoopbackPort(it)
+            }
             if (intent.hasExtra("simulate_release")) {
                 PlayerNoticeLogic.simulateRelease = intent.getBooleanExtra("simulate_release", false)
             }
