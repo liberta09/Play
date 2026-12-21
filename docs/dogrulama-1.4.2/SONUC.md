@@ -310,3 +310,136 @@ Günlük: geçerli bağlantılarda yalnızca `PlayLink open type=movie tmdb=4755
 **Not:** Criminal Minds'ta oynarken geç gelen dublaj kaynağına otomatik geçildi (20:46:10, `otomatik-dublaj-gecisi`), 9 sn sonra Türkçe ses olmadığı etiketle kanıtlanınca altyazılı kaynağa dönüldü (`turkce-ses-yok-kanitli-…`); İş 0 ve dublaj ilkesiyle uyumlu, oynatma kesilmedi.
 
 **Birim testleri:** `testDebugUnitTest` 1798 test, 0 hata (2 atlandı).
+
+## Gerçek seste eşitleme
+
+Önceki turda (yukarıda "Altyazı otomatik eşitleme (İş 2)") gerçek seste en iyi tepe doğru yerdeyken güven eşikleri geçilemiyordu. Bu turda önce gerçek ses verisi toplandı, sonra algoritma bu veriyle ayarlandı ve ayrı bir doğrulama kümesinde ölçüldü.
+
+### Veri (Aşama 1)
+
+Debug derlemede `--ez play_autosync_full true` ile 1800 dilim (3 dk) dinlenip konuşma dilimleri (sayısal ölçüler) ve altyazı satır zamanları JSON'a döküldü (`AutoSyncDump`; altyazı metni, ham ses, adres, yol yok). 16 kayıt: `esitleme-gercek/veri/` (etiketler `etiketler.json`).
+
+| Kayıt | Ses | Küme | Doğru eşleme | Nasıl bilindi |
+|---|---|---|---|---|
+| dallas-s1b1-ceviri-a / -b | özgün | ayar / doğrulama | −34,0 / −33,9 sn, hız 25/24 | beş bağımsız ölçü + üç alt pencere aynı yerde (`GroundTruthTest`, `esitleme-gercek/pencereler.txt`); ekran görüntüleri |
+| dallas-s1b2-ceviri | özgün | doğrulama | −32,7 sn, 25/24 | aynı yöntem |
+| cm-s1b1 / cm-s1b2 | özgün | ayar / doğrulama | −0,05 / −2,4 sn | aynı yöntem |
+| power-s1b1 / -20dk / -22dk | özgün | ayar / doğr. / doğr. | −15,1 / −15,1 / −13,4 sn | aynı yöntem; altyazı dosyasında ≈22. dk'da 1,7 sn'lik sıçrama var (öncesi −15,1, sonrası −13,4) |
+| power-s1b2 | özgün | doğrulama | −11,95 sn | aynı yöntem |
+| orumcek-diyalog / -az-konusma / -aksiyon | özgün (İngilizce ses Parçalar'da görüldü) | ayar / doğr. / doğr. | −0,25 / −0,5 / −0,1 sn | aynı yöntem; aksiyon = Times Square saldırısı |
+| joker-1 / joker-2 | özgün | ayar / doğrulama | −0,1 / +7,3 sn | aynı yöntem; joker-2 başka bir altyazı dosyası (Murray şovu sahnesi) |
+| dub-1 (Örümcek-Adam, Türkçe ses) / dub-2 (Power, Türkçe dublaj) | dublaj | ayar / doğrulama | yok (uygulanmamalı) | dub-1: Türkçe ses Parçalar'da görüldü; dub-2: İngilizce (özgün zamanlı) altyazıyla; Türkçe altyazı seçilemedi |
+
+**Doğruluk sınırı:** "doğru eşleme" ölçümle tahmindir: aynı kaymayı beş ayrı ses ölçüsü ve üç alt pencere ayrı ayrı veriyor; ekran görüntüleri yalnızca anlamca uyumu (satırın sahneye uyduğunu) gösterir, ±0,5 sn'yi kanıtlamaz.
+
+### Değerlendirme aracı (Aşama 2)
+
+`app/src/test/.../realdata/` (yalnızca `app/build/autosync-eval/calistir` dosyası varsa koşar; normal test koşusunu uzatmaz). Her doğru kayda bilinen bozulmalar uygulanır (0, +2, +5, −3, +20, −40 sn ve 25/23,976 hız); yanlış denemeler: aynı dizinin başka bölümünün altyazısı (0/+5/−3 sn), başka içeriğin altyazısı, dublajlı ses. Karar, denetleyicinin akışıyla verilir (500. dilimden başlayarak her 100 dilimde ara karar, erken bitiş dahil; sonda son karar). Temel çizgi = bu turdan önceki algoritmanın donmuş kopyası (`BaselineAutoSync`). Tam rapor: `esitleme-gercek/degerlendirme-raporu.md`.
+
+**Önce (temel çizgi):**
+
+| Ölçü | Ayarlama | Doğrulama |
+|---|---|---|
+| Doğru uygulama (±0,5 sn) | 7 / 35 (%20) | 28 / 63 (%44) |
+| En iyi tepe doğru yerde (karardan bağımsız) | 28 / 35 (%80) | 54 / 63 (%86) |
+| Doğru kayıtta "Eşitlenemedi" | 28 / 35 (%80) | 35 / 63 (%56) |
+| Başka bölüm altyazısında yanlış uygulama | 0 / 9 | 0 / 30 |
+| Başka içerik altyazısında yanlış uygulama | 0 / 64 | **3 / 111** |
+| Dublajlı seste yanlış uygulama | 0 / 4 | 0 / 4 |
+
+**Sonra:**
+
+| Ölçü | Ayarlama | Doğrulama |
+|---|---|---|
+| Doğru uygulama (±0,5 sn) | 34 / 35 (%97) | **55 / 63 (%87)** |
+| En iyi tepe doğru yerde | 35 / 35 (%100) | 63 / 63 (%100) |
+| Doğru kayıtta yanlış uygulama | 0 | 0 |
+| Doğru kayıtta "Eşitlenemedi" | 1 / 35 (%3) | 8 / 63 (%13) |
+| Başka bölüm altyazısında yanlış uygulama | 0 / 9 | 0 / 30 |
+| Başka içerik altyazısında yanlış uygulama | 0 / 64 | 0 / 111 |
+| Dublajlı seste yanlış uygulama | 0 / 4 | 0 / 4 |
+
+Doğrulamada eşitlenemeyenler: orumcek-az-konusma'nın 7 bozulması (az konuşmalı sahne; tepe doğru ama alt pencere uyumu 1,3–1,5) ve dallas-s1b2'nin 25/23,976 bozulması (hız teyidinden geçemedi). Ayarlamadaki 1: power-s1b1'in 25/23,976 bozulması (aynı neden).
+
+**Dağılımlar (en küçük / ortanca / en büyük), sonra:**
+
+| Küme · durum | z | oran | alt pencere z (2. büyük) |
+|---|---|---|---|
+| Ayarlama · doğru kayıt (35) | 4,64 / 5,83 / 7,08 | 1,26 / 1,78 / 2,20 | 2,90 / 3,88 / 4,50 |
+| Ayarlama · başka içerik (64) | 2,64 / 3,19 / 7,02 | 0,62 / 0,94 / 2,01 | 0,93 / 1,82 / 4,69 |
+| Doğrulama · doğru kayıt (63) | 4,56 / 6,25 / 8,54 | 1,27 / 1,78 / 2,38 | 1,27 / 3,92 / 4,94 |
+| Doğrulama · başka bölüm (30) | 2,52 / 3,00 / 3,84 | 0,64 / 0,92 / 1,17 | 1,14 / 1,84 / 2,79 |
+| Doğrulama · başka içerik (111) | 0 / 3,01 / 4,82 | 0,58 / 0,99 / — | 0 / 1,92 / 3,48 |
+| Doğrulama · dublaj (4) | 3,96 / 3,98 / 4,00 | 0,97 / 1,00 / 1,02 | 2,22 / 2,25 / 2,31 |
+
+Ayarlamadaki "başka içerik" en büyükleri (z 7,02, oran 2,01, alt z 4,69) tek bir denemeden: Örümcek-Adam sesi + Power altyazısı, hız 25/24. Bu deneme son kararda doğru kayıtlar kadar güçlü göründüğü için ayrı bir kuralla elendi (aşağıda "1 dışı hız teyidi").
+
+### Değişenler
+
+- **Referans** (`SubtitleAutoSync.speechReference`): tek "konuşma bandı" yerine birleşik ölçü: bant gücü (dB), bant − toplam, hece yayılımı (10 ms alt dilimler), akı; her biri ±20 dilimlik (eskiden ±50) yerel ortalamadan arındırılır, ±12 dB'de kırpılır, standartlaştırılıp ağırlıklanır (`ReferenceWeights` varsayılanı; ağırlık taraması belirgin kazanç göstermediği için eşit ağırlık kaldı). Gerekli ölçüler `SpeechBandMeter`a eklendi (alçak/yüksek bant, 10 ms alt dilimler).
+- **Alt pencere uyumu:** dinlenen aralık üç parçaya bölünür; seçilen eşlemenin her parçadaki alt-z'si hesaplanır (`agree`, `partZ` = ikinci büyük).
+- **Eşikler** (eski → yeni): `MIN_SCORE` 0,2 → kaldırıldı (gerçek seste doğru eşlemelerin skoru 0,12–0,35, yanlışlarla örtüşüyor); `MIN_Z` 4,0 → 4,5; `MIN_RATIO` 1,4 → 1,0; yeni `MIN_PART_Z` 2,5; erken bitiş: `EARLY_SCORE` 0,3 kaldırıldı, `EARLY_Z` 4,0 → 6,0, `EARLY_RATIO` 1,7 → 1,2, yeni `EARLY_PART_Z` 3,0 (üç parçanın en küçüğü), en az 450 dilim (değişmedi). KDoc'larda gerçek veri aralıkları yazılı.
+- **1 dışı hız teyidi** (`AutoSyncRateConfirmation`, Android'siz, 6 birim testi; giriş `SubtitleAutoSync.decide`): 1 dışı hızlı bir "uygula" kararı, son 100 dilim çıkarılmış veriyle de aynı eşlemeyi (pencere ortasında ≤ 0,5 sn) son karar eşiklerinin hepsini geçerek vermeli; değilse ara kararda "bekle", son kararda "eşitlenemedi" (log: `hız_teyidi=yok`). 1 hızındaki kararlar değişmedi. Denetleyici ve aynı dildeki aday araması `decide` kullanır. Hesap süresi yalnızca bu durumda iki katına çıkar.
+- **Değişen eski test beklentisi:** `SubtitleAutoSyncTest` "güçlü sonuçta 3 dk beklenmeden erken biter": sahte konuşma 30. dk'dan 90 sn'ye çıkarıldı (eskiden 60 sn). Neden: erken bitiş eşiği sertleşti; eski algoritma gerçek seste 50. sn'de z 8,6 ile yanlış erken uygulama yapmıştı; 60 sn'lik sentetik veri yeni eşiklerde z 4,5–5,9 veriyor ve doğru olarak bekliyor. `SubtitleAutoSyncControllerTest` "erken biter" testi değişmeden geçiyor. Yeni: `AutoSyncRateConfirmationTest` (6), `SubtitleAutoSyncTest` "hız düzeltmeli doğru eşleme teyitten geçer", `AutoSyncDumpTest`, `GroundTruthTest`, gerçek veri testi (`AutoSyncRealDataTest`: üretim algoritmasında yanlış uygulama 0 olmalı).
+
+**Dürüstlük notları:** (1) Doğrulama kümesi tamamen kör kalmadı: `MIN_PART_Z` 3,0 → 2,5 kararı doğrulama sonuçları görüldükten sonra verildi (gerekçe: ayarlama kümesindeki en küçük doğru alt-z 2,9); 1 dışı hız teyidi, yeni eklenen bir doğrulama kaydının (dub-2) ayarlama kaydıyla (orumcek-diyalog) yaptığı yanlış eşleşme görülünce eklendi. Teyidin ilk, daha geniş biçimi (her hızda) doğruluğu ayarlamada %80, doğrulamada %81'e düşürdüğü için yalnızca 1 dışı hızla sınırlandı. (2) Kayıt sayısı az (16 kayıt, 6 içerik); sonuçlar bu içeriklerin dışına genellenmiş sayılmamalı. (3) Videonun gömülü metin altyazısı referans olarak hâlâ kullanılmıyor (Media3 yalnızca ekrana çizerken veriyor).
+
+### Cihazda (Aşama 3; LDPlayer, debug)
+
+Senkronu bilinen altyazı ±0,5/±0,1 düğmeleriyle kaydırıldı, "Otomatik eşitle"ye basıldı, oynatma sürdü (`esitleme-gercek/cihaz/<deneme>/karar.txt`, `bildirim1.jpg`, `sonra.jpg`). Her denemede logcat'te takılma/ANR/FATAL satırı 0.
+
+| İçerik (konum) | Deneme | Karar | Bildirim | Hesap |
+|---|---|---|---|---|
+| Dallas S1B1 (9,5. dk; etiket −34,0 sn × 25/24) | Sıfırla → 0 | Apply −34,43 sn × 1,0427 (pencerede etiketten ≈0,2 sn) | — | 82 ms |
+| | +5 (−29,43) | Apply −34,43 × 1,0427 | "Altyazı -5,0 sn kaydırıldı" | 75 ms |
+| | −3 (−37,43) | Apply −34,43 × 1,0427 | "Altyazı +3,0 sn kaydırıldı" | 82 ms |
+| | teyitli APK: +5 / −3 | Apply −34,43 × 1,0427 (ikisi de) | | 145 / 156 ms |
+| Örümcek-Adam (15. dk, İngilizce ses; etiket ≈ −0,25 sn) | Sıfırla → 0 | Apply +0,01 sn | — | 84 ms |
+| | +5 (5,01) | Apply +0,01 sn | "Altyazı -5,0 sn kaydırıldı" | 68 ms |
+| | −3 (−2,99) | Apply +0,07 sn | "Altyazı +3,1 sn kaydırıldı" | 75 ms |
+| Criminal Minds S1B1 (cihazdaki kaynak; kayma ölçülmüş değil) | Sıfırla → 0 | Apply −1,73 sn (ekranda anlamca uyum) | — | 58 ms |
+| | +5 (3,27) | Apply −1,73 sn | | 53 ms |
+| | −3 (−4,73) | Apply −1,74 sn | | 49 ms |
+| Power S1B1 (20. dk; etiket −15,1 sn) | +5 (−10,1) | Apply −15,09 sn | "Altyazı -5,0 sn kaydırıldı" | 42 ms |
+| Power S1B1 (10. dk) | 0 | **Reject** (tepe −15,07 doğru, z 4,3) | Eşitlenemedi | |
+| | −3 (−18,09) | **Reject** (tepe −15,09 doğru, z 3,4) | Eşitlenemedi | |
+| Power S1B1 (20,5. dk) | −3 (−18,09) | Apply −13,41 sn (z 6,8) | "Altyazı +4,7 sn kaydırıldı" | 79 ms |
+| Dallas S1B1 + S1B2'nin satır zamanları (yanlış bölüm, dosyadan, dil `tr`) | 0 | Reject (z 3,5, uyum 0/3) → aynı dilde 1 aday: otomatik çeviri, Apply −34,43 × 1,0427 (uyum 3/3) | "Daha uyumlu altyazıya geçildi" | 87 + 149 ms |
+| Aynı yanlış bölüm dosyası, dil bilinmiyor (aday yok) | 0 | Reject (z 3,0, uyum 0/3) | Eşitlenemedi | 83 ms |
+| Power S1B1 Türkçe dublaj + özgün zamanlı altyazı | 0 | Reject (z 2,7) | Eşitlenemedi | 76 ms |
+
+Power 20,5. dk sonucu: pencere altyazı dosyasındaki 1,7 sn'lik sıçramanın (≈22. dk) üstünde; bu konumda doğru değer −13,4 sn (kayıt `power-s1b1-22dk`), yani düzeltme doğru, ama "−3 sn'yi geri al" beklentisiyle bildirilen kayma +4,7 sn'dir.
+
+**Karşılanmayan:** Power 10. dk'da 0 ve −3 sn denemeleri "Eşitlenemedi" verdi (tepe doğru yerde, güven eşiğin altında). Criminal Minds'ta cihazdaki kaynağın gerçek kayması ölçülmedi; üç denemenin aynı değere (±10 ms) dönmesi ve ekrandaki anlamca uyum dışında kanıt yok. 1800 dilimlik hesap süresi 42–156 ms (sınır 1500 ms).
+
+## Altyazı ve kontroller (İş 2)
+
+**Sorun:** "Çok büyük" altyazı yatay 16:9'da kontroller açıkken alt düğme ve ilerleme çubuğunun arkasında kalıyordu (`altyazi-gorunum/kontroller/once-yatay-kontroller-acik.jpg`).
+
+**Değişiklik:** `SubtitleArea.liftPx(area, viewHeight, reserveBottomPx, controlsVisible)` (Android'siz; `SubtitleSizingTest`e 4 test: yatay 16:9'da bandın üstüne çıkar, yazı boyu değişmez, dikeyde zaten bandın üstündeyse kaydırılmaz, sınırlar/bilinmeyen boyutlar). `SubtitleAreaLayout` altyazı görünümünü yalnızca `translationY` ile kaydırır; `PlayerScreen.kt`'de mantık yok, tek satır kontrollerin görünürlüğünü iletir.
+
+**Cihazda** (LDPlayer 1600×900, Criminal Minds 1920×1080, "Çok büyük"; altyazı alt kenarı ekran görüntüsünden ölçüldü):
+
+| Durum | Altyazı alt kenarı (y) | Ekran |
+|---|---|---|
+| Yatay 16:9, kontroller kapalı | 806 | `yatay-16x9-kontroller-kapali.jpg` |
+| Yatay 16:9, kontroller açık | 589 (ilerleme çubuğu y≈771, düğmeler y≈868) | `yatay-16x9-kontroller-acik.jpg` |
+| Dikey, kontroller kapalı | 1299 | `dikey-kontroller-kapali.jpg` |
+| Dikey, kontroller açık | 1299 (değişmedi; altyazı zaten bandın üstünde) | `dikey-kontroller-acik.jpg` |
+
+Ayrıca Power (yatay) kontroller açık: `sonra-yatay-kontroller-acik-power.jpg`. Kontroller kapanınca altyazı yerine döner; yazı boyu her iki durumda aynı.
+
+## Release (R8) regresyonu — eşitleme turu
+
+Bu turun son kodundan (`6289f8b`) `assembleRelease` (R8 açık) ile `Play-1.4.1.apk` (sürüm artırılmadı, `pm install -r`, DEBUGGABLE yok). Filmler ve dizi `play://open` ile Detay'a açılıp Oynat'a (dizide 1. bölüm satırına) basıldı; BBC News HD Canlı TV'den açıldı. Her biri 60 sn, sonra Geri (`regresyon-esitleme/`).
+
+| İçerik | 60. saniye | Geri |
+|---|---|---|
+| Örümcek-Adam (2002) | oynuyor, kaldığı yerden (%16 → %17) | Detay |
+| Joker (2019) | oynuyor (%87) | Detay |
+| Criminal Minds S1 B1 | oynuyor (%18 → %21) | Detay, bölüm listesi |
+| BBC News HD (Canlı TV) | canlı yayın | Canlı TV |
+
+**Logcat** (20:44:57–20:51:09, 2905 satır): `FATAL EXCEPTION` 0, `VerifyError` 0, `ANR in` 0, crash tamponu boş; Play süreci (pid 5223) baştan sona aynı. Süzülmüş kayıt `regresyon-esitleme/logcat.txt` (sunucu adları `<sunucu>`). Criminal Minds'ta önceki regresyondaki gibi geç gelen dublaja geçilip Türkçe ses olmadığı etiketle kanıtlanınca altyazılı kaynağa dönüldü; oynatma kesilmedi.
+
+**Birim testleri:** `testDebugUnitTest` 1814 test, 0 hata (2 atlandı; gerçek veri değerlendirmesi dahil).
