@@ -1,0 +1,24 @@
+12-22 18:42:38.947  4824  4824 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 18:42:39.016  4824  4824 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-22 18:42:39.038  4824  4824 D AndroidRuntime: Shutting down VM
+12-22 18:43:09.046  4912  4912 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 18:43:09.130  4912  4912 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-22 18:43:09.148  4912  4912 D AndroidRuntime: Shutting down VM
+12-22 18:43:32.741  5026  5026 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 18:43:32.842  5026  5026 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-22 18:43:32.866  5026  5026 D AndroidRuntime: Shutting down VM
+12-22 18:43:33.601  5040  5070 E PlayCatalog: Nuvio addon katalog hatası (nuvio_addon:3): The coroutine scope left the composition
+12-22 18:43:33.601  5040  5070 E PlayCatalog: ee1: The coroutine scope left the composition
+12-22 18:43:54.896  5144  5144 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 18:43:54.960  5144  5144 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-22 18:43:54.979  5144  5144 D AndroidRuntime: Shutting down VM
+12-22 18:43:58.525  5178  5178 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-22 18:43:58.564  5178  5178 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-22 18:43:58.585  5178  5178 D AndroidRuntime: Shutting down VM
+12-22 18:43:58.724  5211  5211 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-22 18:43:58.758  5211  5211 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-22 18:43:58.767  5211  5211 D AndroidRuntime: Shutting down VM
+12-22 18:43:58.801  5239  5239 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-22 18:43:58.837  5239  5239 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-22 18:43:58.846  5239  5239 D AndroidRuntime: Shutting down VM
+12-22 18:43:58.868  5268  5268 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<

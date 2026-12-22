@@ -1,0 +1,114 @@
+12-22 18:15:56.822  4233  4793 D PlayPluginNet: dizi91.life GET -> 200 ctype=text/html len=141200 charset=UTF-8
+12-22 18:15:56.863  4233  5094 D PlayPluginNet: dizilab.cc GET -> 200 ctype=text/html len=34774 charset=UTF-8
+12-22 18:15:56.924  4233  5077 D PlayPluginNet: img1.hsxcon.com GET -> 200 ctype=application/vnd.apple.mpegurl len=62077 charset=UTF-8
+12-22 18:15:56.928  4233  4793 D PlayPluginNet: ddizimom.biz GET -> 200 ctype=text/html len=297978 charset=UTF-8
+12-22 18:15:56.936  4233  5081 D PlayPluginNet: dizilla.la GET -> 200 ctype=text/html len=84038 charset=UTF-8 redirect->dizilla.so
+12-22 18:15:57.048  4233  4233 D PlayPlugin: Dizilab: eklenti 0 akış döndürdü, listeye 0 girdi
+12-22 18:15:57.062  4233  4233 D PlayPlugin: Dizilla: eklenti 0 akış döndürdü, listeye 0 girdi
+12-22 18:15:57.067  4233  4233 D PlayPlugin: DiziPal: istek tmdbId=4057 tür=tv sezon=1 bölüm=1
+12-22 18:15:57.068  4233  4233 D PlayPlugin: DiziPod: istek tmdbId=4057 tür=tv sezon=1 bölüm=1
+12-22 18:15:57.142  4233  4793 D PlayPluginNet: dizi91.life GET -> 200 ctype=text/html len=313364 charset=UTF-8
+12-22 18:15:57.219  4233  4793 D PlayPluginNet: ddizimom.biz GET -> 200 ctype=text/html len=241377 charset=UTF-8
+12-22 18:15:57.324  4233  5090 D PlayPluginNet: api.themoviedb.org GET -> 200 ctype=application/json len=7642 charset=UTF-8
+12-22 18:15:57.351  4233  4793 D PlayPluginNet: img.hsxcon.com GET -> 206 ctype=image/jpeg len=64 charset=UTF-8
+12-22 18:15:57.353  4233  4233 D PlayPlugin: BigBullApp Premium: eklenti 1 akış döndürdü, listeye 1 girdi
+12-22 18:15:57.355  4233  4233 D PlayPlugin: Dizirella: istek tmdbId=4057 tür=tv sezon=1 bölüm=1
+12-22 18:15:57.413  4233  5094 D PlayPluginNet: dcdlc9f2bddfff97.xyz GET -> 200 ctype=text/plain len=23 charset=UTF-8
+12-22 18:15:57.414  4233  4233 D PlayPlugin: DiziLife: eklenti 0 akış döndürdü, listeye 0 girdi
+12-22 18:15:57.415  4233  4233 D PlayPlugin: DiziRoll: istek tmdbId=4057 tür=tv sezon=1 bölüm=1
+12-22 18:15:57.459  4233  5094 D PlayPluginNet: api.themoviedb.org GET -> 200 ctype=application/json len=7642 charset=UTF-8
+12-22 18:15:57.487  4233  5090 D PlayPluginNet: pilavyerplay.top GET -> 200 ctype=text/html len=15284 charset=UTF-8
+12-22 18:15:57.496  4233  5094 D PlayPluginNet: dizimanya.com GET -> 200 ctype=text/html len=352586 charset=UTF-8
+12-22 18:15:57.547  4233  5094 D PlayPluginNet: v3-cinemeta.strem.io GET -> 200 ctype=application/json len=248615 charset=UTF-8
+12-22 18:15:57.572  4233  5090 D PlayPluginNet: api.themoviedb.org GET -> 200 ctype=application/json len=7642 charset=UTF-8
+12-22 18:15:57.607  4233  5094 D PlayPluginNet: pilavyerplay.top GET -> 200 ctype=application/vnd.apple.mpegurl len=135157 charset=UTF-8
+12-22 18:15:57.676  4233  5094 D PlayPluginNet: api.themoviedb.org GET -> 200 ctype=application/json len=7642 charset=UTF-8
+12-22 18:15:57.752  4233  5081 D PlayPluginNet: v3-cinemeta.strem.io GET -> 200 ctype=application/json len=248615 charset=UTF-8
+12-22 18:15:57.769  4233  5094 D PlayPluginNet: pilavyerplay.top GET -> 200 ctype=application/vnd.apple.mpegurl len=135157 charset=UTF-8
+12-22 18:15:57.914  4233  5090 D PlayPluginNet: dizirella.one GET -> 200 ctype=text/html len=79106 charset=UTF-8
+12-22 18:15:57.991  4233  4793 D PlayPluginNet: ksdpictures.site GET -> 200 ctype=text/html len=10305 charset=UTF-8
+12-22 18:15:58.007  4233  4793 D PlayPluginNet: pilavyer3.top GET -> 206 ctype=video/mp2t len=64 charset=UTF-8
+12-22 18:15:58.011  4233  4233 D PlayPlugin: DiziMom: eklenti 1 akış döndürdü, listeye 1 girdi
+12-22 18:15:58.013  4233  4233 D PlayPlugin: DiziSol: istek tmdbId=4057 tür=tv sezon=1 bölüm=1
+12-22 18:15:58.025  4233  4233 D PlayMatch: otomatik dublaj gecisi: eski=Enel (four.pichive.online) yeni=DiziMom (pilavyerplay.top) (gecis=1)
+12-22 18:15:58.030  4233  4233 D PlayMatch: ses kararı: neden=otomatik-dublaj-gecisi, eski=altyazılı/Enel, yeni=dublajlı/DiziMom
+12-22 18:15:58.033  4233  4233 D PlayMatch: kaynak başlatılıyor: DiziMom (pilavyerplay.top) başlangıç=1.1 dk
+12-22 18:15:58.073  4233  5048 D PlayPluginNet: dizirella.one GET -> 200 ctype=text/html len=352721 charset=UTF-8
+12-22 18:15:58.078  4233  5085 D PlayPluginNet: ksdpictures.site GET -> 200 ctype=application/vnd.apple.mpegurl len=179 charset=UTF-8
+12-22 18:15:58.161  4233  5048 D PlayPluginNet: ksdpictures.site GET -> 200 ctype=application/vnd.apple.mpegurl len=157985 charset=UTF-8
+12-22 18:15:58.260  4233  5048 D PlayPluginNet: api.themoviedb.org GET -> 200 ctype=application/json len=7642 charset=UTF-8
+12-22 18:15:58.268  4233  5081 D PlayPluginNet: diziroll.club GET -> 403 ctype=text/html len=27428 charset=UTF-8
+12-22 18:15:58.295  4233  5081 D PlayPluginNet: dizipal1607.com POST -> 405 ctype=null len=0 charset=UTF-8 redirect->dizipal1609.com
+12-22 18:15:58.465  4233  5048 D PlayPluginNet: pictures.spordunyasi.site GET -> 206 ctype=text/plain len=64 charset=UTF-8
+12-22 18:15:58.468  4233  4233 D PlayPlugin: Dizimanya: eklenti 1 akış döndürdü, listeye 1 girdi
+12-22 18:15:58.472  4233  4233 D PlayPlugin: Dizist: istek tmdbId=4057 tür=tv sezon=1 bölüm=1
+12-22 18:15:58.565  4233  4793 D PlayPluginNet: diziroll.club POST -> 200 ctype=application/json len=17847 charset=UTF-8
+12-22 18:15:58.588  4233  5048 D PlayPluginNet: dizisol.com GET -> 200 ctype=application/json len=3384 charset=UTF-8
+12-22 18:15:58.600  4233  5081 D PlayPluginNet: dizipod.com GET -> 200 ctype=text/html len=487870 charset=UTF-8
+12-22 18:15:58.683  4233  5081 D PlayPluginNet: api.themoviedb.org GET -> 200 ctype=application/json len=7642 charset=UTF-8
+12-22 18:15:58.774  4233  4793 D PlayPluginNet: v3-cinemeta.strem.io GET -> 200 ctype=application/json len=248615 charset=UTF-8
+12-22 18:15:58.788  4233  5081 D PlayPluginNet: dizirella.one GET -> 200 ctype=text/html len=369178 charset=UTF-8
+12-22 18:15:58.839  4233  5048 D PlayPluginNet: dizisol.com POST -> 200 ctype=application/json len=8780 charset=UTF-8
+12-22 18:15:58.986  4233  4233 I PlayMatch: video biçimi: 1280x720 bitrate=-1 konum=64910ms
+12-22 18:15:58.986  4233  4233 I PlayMatch: ses parçaları: audio/mp4a-latm 6k dil=en destek=evet seçili=evet etiketler=[en/-]
+12-22 18:15:59.007  4233  4233 I PlayMatch: Ses çözücü: decoder=OMX.google.aac.decoder süre=13ms
+12-22 18:15:59.007  4233  4233 I PlayMatch: ses biçimi: dil=en etiket=- kanal=6 bitrate=-1 tür=audio/mp4a-latm konum=64910ms
+12-22 18:15:59.007  4233  4793 D PlayPluginNet: dizipod.com GET -> 200 ctype=text/html len=519725 charset=UTF-8
+12-22 18:15:59.012  4233  5048 D PlayPluginNet: diziroll.club GET -> 200 ctype=text/html len=345954 charset=UTF-8
+12-22 18:15:59.012  4233  5094 D PlayPluginNet: dizipal1607.com POST -> 405 ctype=null len=0 charset=UTF-8 redirect->dizipal1609.com
+12-22 18:15:59.013  4233  4233 D PlayPlugin: DiziPal: eklenti 0 akış döndürdü, listeye 0 girdi
+12-22 18:15:59.014  4233  4233 D PlayPlugin: DiziWatch: istek tmdbId=4057 tür=tv sezon=1 bölüm=1
+12-22 18:15:59.055  4233  5090 D PlayPluginNet: load-mixi.dizisol30.workers.dev GET -> 200 ctype=application/json len=316 charset=UTF-8
+12-22 18:15:59.082  4233  5094 D PlayPluginNet: pal.dizisol50.workers.dev GET -> 200 ctype=application/json len=311 charset=UTF-8
+12-22 18:15:59.132  4233  4793 D PlayPluginNet: yabancidizim.com GET -> 404 ctype=text/html len=2307 charset=UTF-8
+12-22 18:15:59.279  4233  5081 D PlayPluginNet: api.themoviedb.org GET -> 200 ctype=application/json len=7642 charset=UTF-8
+12-22 18:15:59.283  4233  4233 D PlayPlugin: DiziWatch: eklenti 0 akış döndürdü, listeye 0 girdi
+12-22 18:15:59.284  4233  4233 D PlayPlugin: DiziYou: istek tmdbId=4057 tür=tv sezon=1 bölüm=1
+12-22 18:15:59.352  4233  4804 D PlayPluginNet: dizist.live GET -> 403 ctype=text/html len=27889 charset=UTF-8
+12-22 18:15:59.403  4233  4804 D PlayPluginNet: dizisol.com POST -> 200 ctype=application/json len=843 charset=UTF-8
+12-22 18:15:59.418  4233  4793 D PlayPluginNet: dizisol.com POST -> 200 ctype=application/json len=8639 charset=UTF-8
+12-22 18:15:59.438  4233  5090 D PlayPluginNet: dizipod.com GET -> 200 ctype=application/json len=250 charset=UTF-8
+12-22 18:15:59.473  4233  5048 D PlayPluginNet: dizirella.one GET -> 200 ctype=text/html len=46943 charset=UTF-8
+12-22 18:15:59.479  4233  4233 D PlayPlugin: Dizirella: eklenti 0 akış döndürdü, listeye 0 girdi
+12-22 18:15:59.480  4233  4233 D PlayPlugin: DMAX: istek tmdbId=4057 tür=tv sezon=1 bölüm=1
+12-22 18:15:59.481  4233  4804 D PlayPluginNet: diziroll.club GET -> 200 ctype=text/html len=173196 charset=UTF-8
+12-22 18:15:59.512  4233  4233 D PlayMatch: ilk kare: DiziMom (faz=Starting)
+12-22 18:15:59.513  4233  4233 D PlayMatch: kaynak araması oynatmaya öncelik için durduruluyor (ilk kareden 20408ms sonra, dublaj çalıyor)
+12-22 18:15:59.551  4233  4233 E PlayPlugin: DiziYou eklenti hatası: StandaloneCoroutine was cancelled
+12-22 18:15:59.551  4233  4233 E PlayPlugin: kotlinx.coroutines.JobCancellationException: StandaloneCoroutine was cancelled; job=StandaloneCoroutine{Cancelling}@ffd3081
+12-22 18:15:59.551  4233  4233 E PlayPlugin: Dizist eklenti hatası: StandaloneCoroutine was cancelled
+12-22 18:15:59.551  4233  4233 E PlayPlugin: kotlinx.coroutines.JobCancellationException: StandaloneCoroutine was cancelled; job=StandaloneCoroutine{Cancelling}@ffd3081
+12-22 18:15:59.551  4233  4233 E PlayPlugin: DiziRoll eklenti hatası: StandaloneCoroutine was cancelled
+12-22 18:15:59.551  4233  4233 E PlayPlugin: kotlinx.coroutines.JobCancellationException: StandaloneCoroutine was cancelled; job=StandaloneCoroutine{Cancelling}@ffd3081
+12-22 18:15:59.551  4233  4233 E PlayPlugin: DiziPod eklenti hatası: StandaloneCoroutine was cancelled
+12-22 18:15:59.551  4233  4233 E PlayPlugin: kotlinx.coroutines.JobCancellationException: StandaloneCoroutine was cancelled; job=StandaloneCoroutine{Cancelling}@ffd3081
+12-22 18:15:59.555  4233  4233 E PlayPlugin: DiziSol eklenti hatası: StandaloneCoroutine was cancelled
+12-22 18:15:59.555  4233  4233 E PlayPlugin: kotlinx.coroutines.JobCancellationException: StandaloneCoroutine was cancelled; job=StandaloneCoroutine{Cancelling}@ffd3081
+12-22 18:15:59.555  4233  4233 E PlayPlugin: DMAX eklenti hatası: StandaloneCoroutine was cancelled
+12-22 18:15:59.555  4233  4233 E PlayPlugin: kotlinx.coroutines.JobCancellationException: StandaloneCoroutine was cancelled; job=StandaloneCoroutine{Cancelling}@ffd3081
+12-22 18:15:59.754  4233  4233 D PlayMatch: süre kontrolü kaynak=DiziMom (pilavyerplay.top) süre=41.7 dk beklenen=40 dk tür=Tv -> Ok
+12-22 18:16:06.919  4233  4233 D PlayMatch: ses kararı: neden=turkce-ses-yok-kanitli-NotFoundOpeningFastAlternative, eski=dublajlı/DiziMom, yeni=altyazılı/Enel
+12-22 18:16:06.919  4233  4233 D PlayMatch: kaynak başlatılıyor: Enel (four.pichive.online) başlangıç=1.2 dk
+12-22 18:16:06.921  4233  4233 I PlayMatch: altyazı seçimi: kaynak=eklenti dil=tr sıra=2/16 neden=pickDefault
+12-22 18:16:06.923  4233  4233 I PlayMatch: altyazı seçimi: kaynak=eklenti dil=tr sıra=2/17 neden=pickDefault
+12-22 18:16:07.340  4233  5048 I PlayMatch: altyazı kodlaması=utf8
+12-22 18:16:08.386  4233  4233 I PlayMatch: ses parçaları: audio/mp4a-latm 2k dil=en destek=evet seçili=evet etiketler=[en/İngilizce]
+12-22 18:16:08.397  4233  4233 I PlayMatch: Ses çözücü: decoder=OMX.google.aac.decoder süre=4ms
+12-22 18:16:08.397  4233  4233 I PlayMatch: ses biçimi: dil=en etiket=İngilizce kanal=2 bitrate=-1 tür=audio/mp4a-latm konum=72055ms
+12-22 18:16:08.884  4233  4233 I PlayMatch: video biçimi: 1920x1080 bitrate=3970645 konum=72055ms
+12-22 18:16:09.896  4233  4233 D PlayMatch: ilk kare: Enel (faz=Starting)
+12-22 18:16:50.152  4233  4233 D PlayMatch: takılma kaynak=Enel sayı=0 toplam=0.0 sn oynama=0 dk
+12-22 18:16:50.152  4233  4233 D PlayMatch: takılma-ayrıntı kaynak=Enel bitHızı=3.97 Mbps bantTahmini=67.77 Mbps tampon=28.7 sn
+12-22 18:17:30.390  4233  4233 D PlaybackController: Video yüzeyi (TextureView) hazır bildirildi.
+12-22 18:17:30.390  4233  4233 D PlaybackController: Video yüzeyi (TextureView) hazır bildirildi.
+12-22 18:17:30.417  4233  4233 D PlayAddon: Anthology — Canlı TV: istek tür=tv kimlik=tv:BBCNews.tr
+12-22 18:17:31.304  4233  4233 D PlayMatch: kaynak başlatılıyor: Anthology — Canlı TV (vs-hls-push-ww-live.akamaized.net) başlangıç=0.0 dk
+12-22 18:17:31.810  4233  4233 I PlayMatch: ses parçaları: audio/mp4a-latm 0k dil=und destek=evet seçili=evet etiketler=[und/-]
+12-22 18:17:31.810  4233  4233 D PlayMatch: etiketsiz ses parçası sabitlendi: und/- (parça=1)
+12-22 18:17:32.183  4233  4233 I PlayMatch: Video çözücü: decoder=OMX.google.h264.decoder tür=yazılım süre=44ms
+12-22 18:17:32.183  4233  4233 I PlayMatch: video biçimi: 960x540 bitrate=1835960 konum=7184640ms
+12-22 18:17:32.207  4233  4233 I PlayMatch: Ses çözücü: decoder=OMX.google.aac.decoder süre=24ms
+12-22 18:17:32.208  4233  4233 I PlayMatch: ses biçimi: dil=en etiket=- kanal=2 bitrate=-1 tür=audio/mp4a-latm konum=7184640ms
+12-22 18:17:32.272  4233  4233 D PlayMatch: ilk kare: Anthology — Canlı TV (faz=Starting)
+12-22 18:18:37.224  4233  4233 D PlayMatch: takılma kaynak=Anthology — Canlı TV sayı=0 toplam=0.0 sn oynama=1 dk
+12-22 18:18:37.224  4233  4233 D PlayMatch: takılma-ayrıntı kaynak=Anthology — Canlı TV bitHızı=1.84 Mbps bantTahmini=85.81 Mbps tampon=15.7 sn

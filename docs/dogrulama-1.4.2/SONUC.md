@@ -522,3 +522,44 @@ Sonunda test depoları arayüzden kaldırıldı (cihazda `PlayTest` içeren ekle
 **Release (R8) regresyonu:** `Play-1.4.1.apk` (sürüm artırılmadı) `pm install -r`; her içerik 60 sn, sonra Geri. Örümcek-Adam (2002) oynuyor (`orumcek-60sn.png`), Joker (2019) oynuyor, Criminal Minds S1 B1 oynuyor, BBC News HD (Canlı TV, arayüzden) canlı yayın. Logcat 23:04:52–23:11:10, 11 732 satır: `FATAL EXCEPTION` 0, `VerifyError` 0, `ANR in` 0, crash tamponu boş; süreç (pid 14922) baştan sona aynı (`eklenti-guncelleme/regresyon/`).
 
 **Doğrulanamayanlar:** İngilizce arayüz cihazda görülmedi (bu Android sürümünde uygulama dili komutla değiştirilemedi; metinler yalnızca `StringResourcesTest` ile denetli). Gerçek depolarda Güncelle uygulanmadı (talimat gereği). Yeniden başlatma sırasında süren bir indirme (Faz 4/B) varsa süreç kapanınca kesilir ve açılışta kaldığı yerden sürer; bu durum denenmedi. Alt depo bulunan bir gerçek CloudStream deposunda güncelleme denenmedi (yalnızca birim test). Manifest özeti olan gerçek Nuvio deposu görülmedi; manifest özeti yolu yalnızca birim testli.
+
+
+## Yayın (2026-12-22)
+
+**Sürüm:** versionCode 54, versionName 1.4.2. PR #13 (`ozellik/1.4.2` → `main`) birleştirme commit'i `f14a751`; ağacı `ozellik/1.4.2`'nin son commit'i `110f0e6` ile aynı (`git diff` boş). Açıklamalı etiket `v1.4.2` → `f14a751`.
+
+**Release:** https://github.com/liberta09/Play/releases/tag/v1.4.2 — başlık "Play 1.4.2", taslak değil, ön sürüm değil; notlar CHANGELOG'un 1.4.2 bölümü (TR+EN); varlıklar `Play-1.4.2.apk` (68 122 468 bayt) ve `Play-1.4.2-SHA256.txt`.
+
+**SHA-256:** `47da1411f53bf9336e7f5539363cdc0531958388e2795aafe5ec95a84dba525a`. APK ve özet dosyası release adresinden yeniden indirildi; indirilen APK'nın özeti dosyadakiyle aynı (`sha256sum -c` OK). `releases/latest` → `tag_name` `v1.4.2`.
+
+### Yayın öncesi regresyon (ana LDPlayer, release APK)
+
+`Play-1.4.2.apk` `install -r` ile kuruldu: versionCode 54, versionName 1.4.2, DEBUGGABLE yok. Açılışta "Neler yeni" 1.4.2 maddeleriyle açıldı (`yayin/neler-yeni.png`). Filmler ve dizi `play://open` ile Detay'a açılıp Oynat'a basıldı; BBC News HD Canlı TV'den açıldı. Her biri ~60 sn, sonra Geri.
+
+| İçerik | 60. saniye | Geri | Ekran |
+|---|---|---|---|
+| Örümcek-Adam (2002) | oynuyor | Detay (%2) | `yayin/orumcek-60sn.png`, `-geri.png` |
+| Joker (2019) | Imu 1920×1040, Dublajlı (gömülü ses), 2:06 | Detay (%2) | `yayin/joker-60sn.png`, `-geri.png` |
+| Criminal Minds S1 B1 | Enel 1920×1080, 1:51 | Detay, 1. bölüm %5 | `yayin/criminal-detay.png`, `-60sn.png`, `-geri.png` |
+| BBC News HD (Canlı TV) | canlı yayın, 960×540 | Canlı TV | `yayin/bbc-60sn.png`, `-geri.png` |
+
+**Logcat** (18:11:34–18:18:40, 2404 satır): `FATAL EXCEPTION` 0, `VerifyError` 0, `ANR in` 0; crash tamponu boş; uygulama süreci (pid 4233) baştan sona aynı. Süzülmüş kayıt `yayin/logcat.txt`. Criminal Minds'ta geç gelen dublaja otomatik geçildi, 9 sn sonra Türkçe ses olmadığı etiketle kanıtlanınca altyazılı kaynağa dönüldü (dublaj ilkesiyle uyumlu, oynatma kesilmedi). **Birim testleri:** 1841 test, 0 hata (2 atlandı).
+
+### Uygulama içi güncelleme testi (PlayUpdate140, LDPlayer index 3)
+
+Örnekte zaten yayındaki 1.4.1 kuruluydu: kurulu `base.apk`'nın SHA-256'sı release `Play-1.4.1.apk` ile aynı (`3b72e029…d40d`), `last_whats_new_version` = 1.4.1; bu yüzden yeniden kurulmadı. Ana LDPlayer örneğine bu testte dokunulmadı.
+
+| Adım | Sonuç | Ekran |
+|---|---|---|
+| Uygulamayı aç | "Güncelleme mevcut — v1.4.2 sürümü çıktı" | `guncelleme/guncelleme-01-pencere.png` |
+| Güncelle | uygulama içinde indirme ilerlemesi | `guncelleme/guncelleme-02-indirme.png` |
+| İndirme + SHA-256 doğrulama | sistem kurulum ekranı açıldı | `guncelleme/guncelleme-03-sonra.png` |
+| Yükle | "Uygulama yüklendi" | `guncelleme/guncelleme-04-yuklendi.png` |
+| Aç | "Neler yeni" 1.4.2 maddeleriyle | `guncelleme/guncelleme-05-neler-yeni.png` |
+| Anladım | ana sayfa, Joker "İzlemeye devam et"te | `guncelleme/guncelleme-06-anasayfa.png` |
+| Sürüm | versionCode 54, versionName 1.4.2, DEBUGGABLE yok | — |
+| firstInstallTime | 2026-12-13 10:55:32 (değişmedi); lastUpdateTime 2026-12-22 18:43:10 | — |
+| Veriler | geçmiş (Joker 50:00/122:00), favori (Joker), profil "G", 3 addon, Room v9 — önce/sonra aynı | `guncelleme/veri-karsilastirma.txt` |
+| Logcat | `FATAL EXCEPTION` 0, `VerifyError` 0, `ANR in` 0; crash tamponu boş | `guncelleme/logcat.txt` |
+
+**Not:** Android 9'un Türkçe kurulum ekranı güncellemede de "Mevcut verileriniz kaybolacaktır" yazıyor (sistem çevirisi); veriler korundu.
