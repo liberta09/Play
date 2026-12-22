@@ -1177,6 +1177,77 @@ class SourceCoordinatorTest {
     }
 
     @Test
+    fun slowDubbedProviderAfterGraceStillAutoSwitches() = runTest {
+        // Power S01E02 benzeri: altyazılı ~1 sn'de, dublajlı ~20 sn'de gelir (ilk kareden ~18 sn sonra; bugünkü 10 sn'yi aşar).
+        val sub = stream(source1, "https://a/sub")
+        val dub = stream(source2, "https://b/dub", dub = true)
+        var cancellations = 0
+        val rig = Rig(this, flow {
+            emit(found(source1, sub))
+            delay(20_000)
+            emit(found(source2, dub))
+            try {
+                awaitCancellation()
+            } finally {
+                cancellations++
+            }
+        }, request = request)
+        rig.coordinator.start(null, emptyList(), 0)
+        advanceTimeBy(StartPolicy.DUB_WAIT_MS + 100)
+        assertEquals(sub.url, rig.lastUrl)
+        advanceTimeBy(1_000)
+        rig.coordinator.onFirstFrame()
+        rig.coordinator.setAudioTracksEvaluated()
+        rig.positionMs = 15_000
+        advanceTimeBy(PLAYBACK_DISCOVERY_GRACE_MS + 1_000)
+        assertTrue("dublaj beklenirken arama 10 sn'de kapanmaz", rig.coordinator.loading)
+        assertEquals(0, cancellations)
+
+        advanceTimeBy(6_000) // 20. sn: dublaj gelir
+        runCurrent()
+        assertEquals(dub.url, rig.lastUrl)
+        assertEquals(15_000L, rig.loaded.last().second)
+        assertEquals(SourceNotice.DubSwitched, rig.coordinator.notice)
+
+        // Dublaj ilk kareyi verince arama kapanır (pencere dublaj çalarken 10 sn; süre geçti).
+        advanceTimeBy(500)
+        rig.coordinator.onFirstFrame()
+        advanceTimeBy(1_100)
+        runCurrent()
+        assertFalse(rig.coordinator.loading)
+        assertEquals(1, cancellations)
+    }
+
+    @Test
+    fun subtitledOnlyDiscoveryStopsAfterThirtySeconds() = runTest {
+        val sub = stream(source1, "https://a/sub")
+        var cancellations = 0
+        val rig = Rig(this, flow {
+            emit(found(source1, sub))
+            try {
+                awaitCancellation()
+            } finally {
+                cancellations++
+            }
+        }, request = request)
+        rig.coordinator.start(null, emptyList(), 0)
+        advanceTimeBy(StartPolicy.DUB_WAIT_MS + 100)
+        rig.coordinator.onFirstFrame()
+        advanceTimeBy(DiscoveryWindowRules.EXTENDED_MS - 1_000)
+        assertTrue(rig.coordinator.loading)
+        advanceTimeBy(1_100)
+        runCurrent()
+        assertFalse(rig.coordinator.loading)
+        assertEquals(1, cancellations)
+
+        // Panel aramayı bugünkü gibi yeniden başlatabilir.
+        rig.coordinator.ensureSources()
+        runCurrent()
+        assertTrue(rig.coordinator.loading)
+        rig.coordinator.cancel()
+    }
+
+    @Test
     fun lateProviderResultsDoNotProbeAlternativeSizesDuringPlayback() = runTest {
         val initial = stream(source1, "https://a/initial.mp4", dub = true, size = null)
         val late = stream(source2, "https://b/late.mp4", dub = true, size = null)

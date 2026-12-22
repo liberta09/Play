@@ -89,10 +89,74 @@ class AudioLanguagePolicyTest {
         assertNull(AudioLanguagePolicy.choose(list, preferDub = true, streamDubbed = true))
     }
 
+    // 1.4.2 dublaj ilkesi: eski beklenti "dublajsız kaynakta etiketsiz parça yerine İngilizce seçilir" idi; bu, çalan Türkçe
+    // dublajı yalnızca etiket eksik diye İngilizceye çeviriyordu (Power S01E02 bildirimi). Artık etiketsiz + "eng" → dokunulmaz.
     @Test
-    fun `l - dublajsiz kaynakta etiketsiz parca yerine Ingilizce secilir`() {
+    fun `l - dublajsiz kaynakta etiketsiz secili parca ve eng varsa dokunulmaz`() {
         val list = tracks(t("und", selected = true), t("en"))
-        assertEquals(1, AudioLanguagePolicy.choose(list, preferDub = true, streamDubbed = false))
+        assertNull(AudioLanguagePolicy.choose(list, preferDub = true, streamDubbed = false))
+        val nullLang = tracks(t(null, selected = true), t("eng"))
+        assertNull(AudioLanguagePolicy.choose(nullLang, preferDub = true, streamDubbed = false))
+    }
+
+    @Test
+    fun `n - etiketsiz parca calarken liste sonradan eng ile buyurse de dokunulmaz ve parca sabitlenir`() {
+        val first = tracks(t(null, selected = true))
+        assertNull(AudioLanguagePolicy.choose(first, preferDub = true))
+        assertEquals(0, AudioLanguagePolicy.pinIndex(first, preferDub = true))
+        val later = tracks(t(null, selected = true), t("eng"))
+        assertNull(AudioLanguagePolicy.choose(later, preferDub = true))
+        assertEquals(0, AudioLanguagePolicy.pinIndex(later, preferDub = true))
+    }
+
+    @Test
+    fun `o - liste sonradan etiketli Turkce ile gelirse Turkceye gecilir ve sabitleme kalkar`() {
+        val later = tracks(t(null, selected = true), t("eng"), t("tur"))
+        assertEquals(AudioChoice(2, AudioLanguagePolicy.REASON_TURKISH), AudioLanguagePolicy.chooseWithReason(later, preferDub = true))
+        assertNull(AudioLanguagePolicy.pinIndex(later, preferDub = true))
+    }
+
+    @Test
+    fun `p - eng varsayilan ve etiketli Turkce varsa Turkceye gecilir`() {
+        val list = tracks(t("eng", selected = true), t("tr"))
+        assertEquals(AudioChoice(1, AudioLanguagePolicy.REASON_TURKISH), AudioLanguagePolicy.chooseWithReason(list, preferDub = true))
+    }
+
+    @Test
+    fun `q - eng calarken etiketsiz parca varsa dublajsiz kaynakta dokunulmaz`() {
+        val list = tracks(t("eng", selected = true), t(null))
+        assertNull(AudioLanguagePolicy.choose(list, preferDub = true, streamDubbed = false))
+        assertNull(AudioLanguagePolicy.pinIndex(list, preferDub = true))
+    }
+
+    @Test
+    fun `r - hicbir parca secili degilken etiketsiz parca Ingilizceden once gelir`() {
+        val list = tracks(t("eng"), t(null))
+        assertEquals(AudioChoice(1, AudioLanguagePolicy.REASON_UNLABELED_FIRST), AudioLanguagePolicy.chooseWithReason(list, preferDub = true))
+    }
+
+    @Test
+    fun `s - dublaj onceligi kapaliyken sabitleme yapilmaz`() {
+        assertNull(AudioLanguagePolicy.pinIndex(tracks(t(null, selected = true), t("eng")), preferDub = false))
+    }
+
+    @Test
+    fun `u - kullanici sesi elle sectiyse hicbir otomatik kural dokunmaz`() {
+        val list = tracks(t("eng", selected = true), t("tr"))
+        assertEquals(1, AudioLanguagePolicy.choose(list, preferDub = true))
+        assertNull(AudioLanguagePolicy.chooseWithReason(list, preferDub = true, userChose = true))
+        assertNull(AudioLanguagePolicy.pinIndex(tracks(t(null, selected = true), t("eng")), preferDub = true, userChose = true))
+    }
+
+    @Test
+    fun `t - nedenler gunluge yazilir`() {
+        val list = tracks(t("hi", selected = true), t("en"))
+        assertEquals(AudioChoice(1, AudioLanguagePolicy.REASON_ENGLISH), AudioLanguagePolicy.chooseWithReason(list, preferDub = true))
+        val dub = tracks(t("en", selected = true), t("und"))
+        assertEquals(
+            AudioChoice(1, AudioLanguagePolicy.REASON_DUB_UNLABELED),
+            AudioLanguagePolicy.chooseWithReason(dub, preferDub = true, streamDubbed = true),
+        )
     }
 
     @Test
@@ -108,7 +172,8 @@ class AudioLanguagePolicyTest {
 
     @Test
     fun `tercih edilen dil sirasi`() {
-        assertEquals(listOf("tr", "en"), AudioLanguagePolicy.preferredLanguages(preferDub = true))
+        // 1.4.2: dublaj önceliği açıkken oynatıcının ilk seçimine "en" verilmez (etiketsiz varsayılan Türkçe parça korunur).
+        assertEquals(listOf("tr"), AudioLanguagePolicy.preferredLanguages(preferDub = true))
         assertEquals(listOf("en"), AudioLanguagePolicy.preferredLanguages(preferDub = false))
     }
 }

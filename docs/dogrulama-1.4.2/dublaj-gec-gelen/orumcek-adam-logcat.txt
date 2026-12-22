@@ -1,0 +1,72 @@
+12-20 19:30:45.403 D/PlayCs  (11086): DiziYou: Success (1 MainAPI)
+12-20 19:30:47.199 D/PlayMatch(11086): Akış sonucu (Dragon): toplam=1 kabul=1 başlık='Spider-Man'
+12-20 19:30:48.052 D/PlayMatch(11086): Akış sonucu (Ace): toplam=1 kabul=1 başlık='Spider-Man'
+12-20 19:30:48.177 D/PlayMatch(11086): Akış sonucu (Imu): toplam=1 kabul=1 başlık='Spider-Man'
+12-20 19:30:48.715 D/PlayMatch(11086): Akış sonucu (Enel): toplam=1 kabul=1 başlık='Spider-Man'
+12-20 19:30:48.719 D/PlayMatch(11086): kaynak başlatılıyor: Imu (<sunucu>) başlangıç=0.0 dk
+12-20 19:30:49.030 D/PlayMatch(11086): Akış sonucu (Clover): toplam=1 kabul=1 başlık='Spider-Man'
+12-20 19:30:49.303 I/PlayMatch(11086): HLS yapısı: varyant=4 [1040p 2382556bps kodek=avc1.4d4028,mp4a.40.2 sesGrubu=audio0; 480p 705683bps kodek=avc1.4d401f,mp4a.40.2 sesGrubu=audio0; 1040p 202853bps kodek=avc1.4d4028 sesGrubu=-; 480p 62326bps kodek=avc1.4d401f sesGrubu=-] ses=2 [grup=audio0 ad=Türkçe dil=tr varsayılan=false adresli=true; grup=audio0 ad=English dil=en varsayılan=false adresli=true] muxedAudio=-
+12-20 19:30:49.336 I/PlayMatch(11086): ses parçaları: audio/mp4a-latm 2k dil=tr destek=evet seçili=evet; audio/mp4a-latm 2k dil=en destek=evet seçili=hayır etiketler=[tr/Türkçe; en/English]
+12-20 19:30:49.491 D/PlayMatch(11086): Akış sonucu (Kalgara): toplam=1 kabul=1 başlık='Spider-Man'
+12-20 19:30:49.669 D/PlayMatch(11086): Akış sonucu (JoyBoy): toplam=1 kabul=1 başlık='Spider-Man'
+12-20 19:30:50.054 D/PlayMatch(11086): Akış sonucu (Garp): toplam=1 kabul=1 başlık='Spider-Man'
+12-20 19:30:50.128 I/PlayMatch(11086): Video çözücü: decoder=OMX.google.h264.decoder tür=yazılım süre=24ms
+12-20 19:30:50.128 I/PlayMatch(11086): video biçimi: 886x480 bitrate=705683 konum=0ms
+12-20 19:30:50.182 D/PlayMatch(11086): ilk kare: Imu (faz=Starting)
+12-20 19:30:50.218 I/PlayMatch(11086): Ses çözücü: decoder=OMX.google.aac.decoder süre=8ms
+12-20 19:30:50.218 I/PlayMatch(11086): ses biçimi: dil=tr etiket=Türkçe kanal=2 bitrate=-1 tür=audio/mp4a-latm konum=0ms
+12-20 19:30:50.428 D/PlayMatch(11086): süre kontrolü kaynak=Imu (<sunucu>) süre=121.2 dk beklenen=121 dk tür=Movie -> Ok
+12-20 19:30:51.753 D/PlayMatch(11086): Akış sonucu (Rayleigh): toplam=1 kabul=1 başlık='Spider-Man'
+12-20 19:30:52.062 D/PlayMatch(11086): Akış sonucu (Noland): toplam=1 kabul=1 başlık='Spider-Man'
+12-20 19:30:52.821 I/PlayMatch(11086): video biçimi: 1920x1040 bitrate=2382556 konum=2390ms
+12-20 19:30:53.599 D/PlayMatch(11086): Akış sonucu (Shanks): toplam=1 kabul=1 başlık='Spider-Man'
+12-20 19:30:53.831 D/PlayMatch(11086): Akış sonucu (Shiki): toplam=1 kabul=1 başlık='Spider-Man'
+12-20 19:30:54.239 D/PlayMatch(11086): Akış sonucu (Roger): toplam=1 kabul=1 başlık='Spider-Man'
+12-20 19:30:54.256 D/PlayMatch(11086): Akış sonucu (Ryuma): toplam=1 kabul=1 başlık='Spider-Man'
+12-20 19:30:54.997 D/PlayMatch(11086): Akış sonucu (Jinbe): toplam=3 kabul=3 başlık='Spider-Man'
+12-20 19:30:55.057 D/PlayMatch(11086): Akış sonucu (Teach): toplam=1 kabul=1 başlık='Spider-Man'
+12-20 19:30:55.405 D/PlayMatch(11086): Akış sonucu (Urouge): toplam=1 kabul=1 başlık='Spider-Man'
+12-20 19:30:55.565 D/PlayMatch(11086): Akış sonucu (Xebec): toplam=1 kabul=1 başlık='Spider-Man'
+12-20 19:30:57.591 D/PlayMatch(11086): Akış sonucu (DDizimag): toplam=1 kabul=1 başlık='Spider-Man'
+12-20 19:30:57.733 D/PlayMatch(11086): Akış sonucu (DDiziBox): toplam=1 kabul=1 başlık='Spider-Man'
+12-20 19:30:58.077 D/PlayMatch(11086): Akış sonucu (DDizimag): toplam=1 kabul=1 başlık='Spider-Man'
+12-20 19:30:58.380 D/PlayMatch(11086): Akış sonucu (Dizibaba): toplam=1 kabul=1 başlık='Spider-Man'
+12-20 19:30:59.208 D/PlayMatch(11086): Akış sonucu (DiziBal): toplam=1 kabul=1 başlık='Spider-Man'
+12-20 19:30:59.944 D/PlayMatch(11086): Akış sonucu (DiziCehennemi): toplam=1 kabul=1 başlık='Spider-Man'
+12-20 19:30:59.981 D/PlayMatch(11086): Akış sonucu (DDiziBox): toplam=1 kabul=1 başlık='Spider-Man'
+12-20 19:31:00.182 D/PlayMatch(11086): kaynak araması oynatmaya öncelik için durduruluyor (ilk kareden 10000ms sonra, dublaj çalıyor)
+12-20 19:31:00.186 D/PlayCs  (11086): DiziCaN: search hata JobCancellationException: StandaloneCoroutine was cancelled
+12-20 19:31:00.186 D/PlayCs  (11086): kotlinx.coroutines.JobCancellationException: StandaloneCoroutine was cancelled; job=StandaloneCoroutine{Cancelling}@9a99144
+12-20 19:31:00.186 D/PlayCs  (11086): DiziCaN/DiziCaN: hata JobCancellationException: StandaloneCoroutine was cancelled (60 ms)
+12-20 19:31:00.187 D/PlayCs  (11086): DiziCaN: streams hata JobCancellationException: StandaloneCoroutine was cancelled
+12-20 19:31:00.188 D/PlayCs  (11086): DiziBox: search hata JobCancellationException: StandaloneCoroutine was cancelled
+12-20 19:31:00.188 D/PlayCs  (11086): kotlinx.coroutines.JobCancellationException: StandaloneCoroutine was cancelled; job=StandaloneCoroutine{Cancelling}@9a99144
+12-20 19:31:00.189 D/PlayCs  (11086): Dizibox/DiziBox: hata JobCancellationException: StandaloneCoroutine was cancelled (1974 ms)
+12-20 19:31:00.189 D/PlayCs  (11086): Dizibox: streams hata JobCancellationException: StandaloneCoroutine was cancelled
+12-20 19:31:00.191 D/PlayCs  (11086): BirAsyaDizi: search hata JobCancellationException: StandaloneCoroutine was cancelled
+12-20 19:31:00.191 D/PlayCs  (11086): kotlinx.coroutines.JobCancellationException: StandaloneCoroutine was cancelled; job=StandaloneCoroutine{Cancelling}@9a99144
+12-20 19:31:00.191 D/PlayCs  (11086): BirAsyaDizi/BirAsyaDizi: hata JobCancellationException: StandaloneCoroutine was cancelled (9197 ms)
+12-20 19:31:00.191 D/PlayCs  (11086): BirAsyaDizi: streams hata JobCancellationException: StandaloneCoroutine was cancelled
+12-20 19:31:00.193 D/PlayCs  (11086): CanliTV: search hata JobCancellationException: StandaloneCoroutine was cancelled
+12-20 19:31:00.193 D/PlayCs  (11086): kotlinx.coroutines.JobCancellationException: StandaloneCoroutine was cancelled; job=StandaloneCoroutine{Cancelling}@9a99144
+12-20 19:31:00.193 D/PlayCs  (11086): CanliTV/CanliTV: hata JobCancellationException: StandaloneCoroutine was cancelled (6641 ms)
+12-20 19:31:00.193 D/PlayCs  (11086): CanliTV: streams hata JobCancellationException: StandaloneCoroutine was cancelled
+12-20 19:31:00.194 D/PlayCs  (11086): DramaVakti: streams hata JobCancellationException: StandaloneCoroutine was cancelled
+12-20 19:31:00.194 D/PlayCs  (11086): Dizist: streams hata JobCancellationException: StandaloneCoroutine was cancelled
+12-20 19:31:00.195 D/PlayCs  (11086): Filmmirasim: streams hata JobCancellationException: StandaloneCoroutine was cancelled
+12-20 19:31:00.196 D/PlayCs  (11086): DiziboxIzle/DiziboxIzle: hata JobCancellationException: StandaloneCoroutine was cancelled (83 ms)
+12-20 19:31:00.196 D/PlayCs  (11086): DiziboxIzle: streams hata JobCancellationException: StandaloneCoroutine was cancelled
+12-20 19:31:00.212 D/PlayCs  (11086): OnlineFilmizle: streams hata JobCancellationException: StandaloneCoroutine was cancelled
+12-20 19:31:00.213 D/PlayCs  (11086): Onepacetr: streams hata JobCancellationException: StandaloneCoroutine was cancelled
+12-20 19:31:00.213 E/PlayPlugin(11086): kotlinx.coroutines.JobCancellationException: StandaloneCoroutine was cancelled; job=StandaloneCoroutine{Cancelling}@9a99144
+12-20 19:31:00.213 D/PlayCs  (11086): VenusFilmizle: streams hata JobCancellationException: StandaloneCoroutine was cancelled
+12-20 19:31:00.213 D/PlayCs  (11086): YesilCamTv: streams hata JobCancellationException: StandaloneCoroutine was cancelled
+12-20 19:31:00.213 E/PlayPlugin(11086): kotlinx.coroutines.JobCancellationException: StandaloneCoroutine was cancelled; job=StandaloneCoroutine{Cancelling}@9a99144
+12-20 19:31:00.213 E/PlayPlugin(11086): kotlinx.coroutines.JobCancellationException: StandaloneCoroutine was cancelled; job=StandaloneCoroutine{Cancelling}@9a99144
+12-20 19:31:00.213 E/PlayPlugin(11086): kotlinx.coroutines.JobCancellationException: StandaloneCoroutine was cancelled; job=StandaloneCoroutine{Cancelling}@9a99144
+12-20 19:31:00.213 D/PlayCs  (11086): OnlineDizi: streams hata JobCancellationException: StandaloneCoroutine was cancelled
+12-20 19:31:00.214 E/PlayPlugin(11086): kotlinx.coroutines.JobCancellationException: StandaloneCoroutine was cancelled; job=StandaloneCoroutine{Cancelling}@9a99144
+12-20 19:31:00.214 D/PlayCs  (11086): TLCtr: streams hata JobCancellationException: StandaloneCoroutine was cancelled
+12-20 19:31:00.216 E/PlayPlugin(11086): kotlinx.coroutines.JobCancellationException: StandaloneCoroutine was cancelled; job=StandaloneCoroutine{Cancelling}@9a99144
+12-20 19:31:00.224 D/PlayCs  (11086): AsyaDizi/AsyaDizi: hata JobCancellationException: StandaloneCoroutine was cancelled (12106 ms)
+12-20 19:31:00.224 D/PlayCs  (11086): AsyaDizi: streams hata JobCancellationException: StandaloneCoroutine was cancelled

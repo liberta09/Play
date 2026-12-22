@@ -59,6 +59,12 @@ sealed interface TurkishVerifyDecision {
 
     /** Değiştirilecek başka kaynak yok; mevcut kaynakta varsayılan sesle sürdür. */
     data class ContinueCurrent(val notice: TurkishAudioNotice) : TurkishVerifyDecision
+
+    /**
+     * Türkçe parça etiketle doğrulanamadı ama Türkçe olmadığına da kanıt yok (etiketsiz parça var): kaynak ve ses korunur,
+     * tarama biter, bildirim gösterilmez (1.4.2; [DubAudioRules.hasNonTurkishEvidence]).
+     */
+    data object KeepUnlabeled : TurkishVerifyDecision
 }
 
 /**
@@ -141,6 +147,10 @@ class TurkishAudioVerifier(
     private var requireVerifiedRevertStream: PlayableStream? = null
     private val verifiedUrls = HashSet<String>()
     private val failedDubUrls = HashSet<String>()
+    private val labelUnverifiedUrls = LinkedHashSet<String>()
+
+    /** Yalnızca ses etiketi doğrulanamadığı için taraması bırakılan (kaynağı korunan) dublajlı kaynaklar. */
+    val labelOnlyUrls: Set<String> get() = labelUnverifiedUrls
 
     /** Yeni bir akış denenmeye başlandığında çağrılır. */
     fun begin(
@@ -239,6 +249,13 @@ class TurkishAudioVerifier(
                 val timerStart = scanTimerStartedAtMs ?: return TurkishVerifyDecision.KeepWaiting
                 if (nowMs - timerStart < scanTimeoutMs) {
                     return TurkishVerifyDecision.KeepWaiting
+                }
+                if (!DubAudioRules.hasNonTurkishEvidence(tracks)) {
+                    // Etiket yokluğu "Türkçe değil" kanıtı değildir: çalan (muhtemelen Türkçe) ses ve kaynak korunur.
+                    labelUnverifiedUrls += stream.url
+                    scanning = false
+                    requireVerifiedRevertStream = null
+                    return TurkishVerifyDecision.KeepUnlabeled
                 }
                 return failCurrentStream(
                     stream = stream,

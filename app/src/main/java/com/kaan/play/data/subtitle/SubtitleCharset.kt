@@ -1,5 +1,6 @@
 package com.kaan.play.data.subtitle
 
+import android.util.Log
 import java.nio.ByteBuffer
 import java.nio.charset.CharacterCodingException
 import java.nio.charset.Charset
@@ -7,7 +8,12 @@ import java.nio.charset.CodingErrorAction
 import java.nio.charset.StandardCharsets
 
 /** Çözülmüş altyazı metni ve hangi kodlamayla çözüldüğü (günlük/test için). */
-data class DecodedSubtitle(val text: String, val charset: Charset)
+data class DecodedSubtitle(
+    val text: String,
+    val charset: Charset,
+    /** Günlükteki karar: utf8, utf8-karisik, onarildi ya da kod sayfası adı (windows-1254 …). */
+    val kind: String = charset.name().lowercase(),
+)
 
 /**
  * Altyazı dosyasının kodlamasını bulup metne çevirir. Türkçe altyazılar sık sık windows-1254 (ISO-8859-9) gelir; kodlama
@@ -15,6 +21,9 @@ data class DecodedSubtitle(val text: String, val charset: Charset)
  *
  * 1. BOM (UTF-8, UTF-16 LE/BE, UTF-32 LE/BE); BOM'suz UTF-16 (çok sayıda sıfır bayt).
  * 2. Katı UTF-8: bozuk bayt dizisi yoksa UTF-8'dir (Türkçe gibi 8 bitlik dosyaların rastgele geçerli UTF-8 çıkma olasılığı önemsizdir).
+ *    Katı UTF-8 tutmazsa ama yüksek baytlı dizilerin ≥ %90'ı (en az 5) geçerli UTF-8 ise dosya karışıktır: satır satır
+ *    çözülür, bozuk satırlar 3. adımın kuralıyla ([SubtitleTextRepair.decodeMixed]).
+ *    UTF-8 çıkan metinde çift kodlama ("Ä°htiyaÃ§") varsa onarılır ([SubtitleTextRepair.repairDoubleEncoding]).
  * 3. Eski kod sayfası: önce dil ipucu ([languageHint], addon'un verdiği etiket) ama Batı Avrupa ipucu / ipucu yoksa
  *    Türkçe'ye özgü baytlar (ı ş ğ İ Ş Ğ) belirgin biçimde baskınsa windows-1254; sonra yalnızca yüksek baytlardan oluşan
  *    (Kiril) metinse windows-1251; aksi halde windows-1252.
@@ -45,12 +54,39 @@ object SubtitleCharset {
     private val TURKISH_BYTES = intArrayOf(0xFD, 0xFE, 0xF0, 0xDD, 0xDE, 0xD0)
 
     fun decode(bytes: ByteArray, languageHint: String? = null): DecodedSubtitle {
-        bom(bytes)?.let { (charset, skip) -> return DecodedSubtitle(String(bytes, skip, bytes.size - skip, charset), charset) }
-        utf16WithoutBom(bytes)?.let { return DecodedSubtitle(String(bytes, it), it) }
-        strictUtf8(bytes)?.let { return DecodedSubtitle(it, UTF8) }
-        val charset = legacyCharset(bytes, SubtitleLanguages.normalize(languageHint))
-        return DecodedSubtitle(String(bytes, charset), charset)
+        val decoded = detect(bytes, languageHint)
+        // Günlüğe yalnızca karar yazılır (adres/dosya/metin yok).
+        Log.i("PlayMatch", "altyazı kodlaması=${decoded.kind}")
+        return decoded
     }
+
+    /** [decode] ile aynı, günlük yazmadan. */
+    fun detect(bytes: ByteArray, languageHint: String? = null): DecodedSubtitle {
+        bom(bytes)?.let { (charset, skip) ->
+            val text = String(bytes, skip, bytes.size - skip, charset)
+            return if (charset == UTF8) utf8Result(text, KIND_UTF8) else DecodedSubtitle(text, charset, kindOf(charset))
+        }
+        utf16WithoutBom(bytes)?.let { return DecodedSubtitle(String(bytes, it), it, kindOf(it)) }
+        strictUtf8(bytes)?.let { return utf8Result(it, KIND_UTF8) }
+        val language = SubtitleLanguages.normalize(languageHint)
+        // Çoğu UTF-8, birkaç satırı eski kod sayfası: satır satır çöz (bozuk satırlar eski kod sayfası kuralıyla).
+        if (SubtitleTextRepair.utf8Census(bytes).mostlyUtf8) {
+            return utf8Result(SubtitleTextRepair.decodeMixed(bytes) { legacyCharset(it, language) }, KIND_UTF8_MIXED)
+        }
+        val charset = legacyCharset(bytes, language)
+        return DecodedSubtitle(String(bytes, charset), charset, kindOf(charset))
+    }
+
+    const val KIND_UTF8 = "utf8"
+    const val KIND_UTF8_MIXED = "utf8-karisik"
+    const val KIND_REPAIRED = "onarildi"
+
+    private fun kindOf(charset: Charset) = charset.name().lowercase()
+
+    /** UTF-8 olarak çözülmüş metinde çift kodlama varsa onarır. */
+    private fun utf8Result(text: String, kind: String): DecodedSubtitle =
+        SubtitleTextRepair.repairDoubleEncoding(text)?.let { DecodedSubtitle(it, UTF8, KIND_REPAIRED) }
+            ?: DecodedSubtitle(text, UTF8, kind)
 
     private fun bom(b: ByteArray): Pair<Charset, Int>? {
         fun at(i: Int) = if (i < b.size) b[i].toInt() and 0xFF else -1

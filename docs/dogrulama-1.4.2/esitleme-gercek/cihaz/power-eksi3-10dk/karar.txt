@@ -1,0 +1,12 @@
+altyazı otomatik eşitleme başladı satır=1026 referans=konuşma
+altyazı otomatik eşitleme sonucu: karar=Reject ofset=-15090 hız=1.00000 skor=0.086 z=3.4 oran=1.08 uyum=1/3 altz=1.9 dilim=1800 satır=59 (uygulanmadı) süre=89ms
+altyazı otomatik eşitleme: aynı dilde 5 başka altyazı denenecek
+altyazı otomatik eşitleme aday 1/5 kaynak=internet sıra=2: karar=Reject ofset=21730 hız=1.00000 skor=0.072 z=3.4 oran=0.85 uyum=1/3 altz=1.1 dilim=1800 satır=69 süre=66ms
+altyazı otomatik eşitleme aday 2/5 kaynak=internet sıra=3: karar=Reject ofset=-2690 hız=1.00000 skor=0.039 z=3.2 oran=0.79 uyum=1/3 altz=2.7 dilim=1800 satır=31 süre=61ms
+altyazı otomatik eşitleme aday 3/5 kaynak=internet sıra=4: karar=Reject ofset=-12440 hız=1.00000 skor=0.039 z=3.1 oran=0.82 uyum=0/3 altz=2.5 dilim=1800 satır=31 süre=69ms
+altyazı otomatik eşitleme aday 4/5 kaynak=internet sıra=5: karar=Reject ofset=-15090 hız=1.00000 skor=0.086 z=3.4 oran=1.08 uyum=1/3 altz=1.9 dilim=1800 satır=59 süre=75ms
+altyazı otomatik eşitleme aday 5/5 kaynak=internet sıra=6: karar=Reject ofset=-2690 hız=1.00000 skor=0.039 z=3.2 oran=0.79 uyum=1/3 altz=2.7 dilim=1800 satır=31 süre=65ms
+altyazı otomatik eşitleme: başka altyazıların hiçbiri güvenilir değil (ya da süre doldu)
+
+# takılma/ANR/FATAL satırı: 0
+# sure_sn=188

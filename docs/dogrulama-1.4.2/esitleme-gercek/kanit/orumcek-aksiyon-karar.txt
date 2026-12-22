@@ -1,0 +1,10 @@
+altyazı otomatik eşitleme başladı satır=1183 referans=konuşma
+
+altyazı otomatik eşitleme sonucu: karar=Reject ofset=-90 hız=1.00000 skor=0.138 z=3.3 oran=1.09 dilim=1800 satır=21 (uygulanmadı) süre=82ms
+
+altyazı otomatik eşitleme: aynı dilde 1 başka altyazı denenecek
+
+altyazı otomatik eşitleme aday 1/1 kaynak=çeviri sıra=2: karar=Reject ofset=57750 hız=1.00000 skor=0.121 z=3.6 oran=0.95 dilim=1800 satır=37 süre=53ms
+
+altyazı otomatik eşitleme: başka altyazıların hiçbiri güvenilir değil (ya da süre doldu)
+

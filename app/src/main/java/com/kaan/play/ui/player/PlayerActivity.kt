@@ -36,6 +36,7 @@ import com.kaan.play.data.model.AgeRating
 import com.kaan.play.data.model.MediaDetail
 import com.kaan.play.data.model.MediaType
 import com.kaan.play.data.player.AudioLanguagePolicy
+import com.kaan.play.data.player.DubAudioRules
 import com.kaan.play.data.player.AudioPlayabilityRules
 import com.kaan.play.data.player.AudioTrackLearning
 import com.kaan.play.data.player.AutoRetryPolicy
@@ -401,7 +402,23 @@ class PlayerActivity : AppCompatActivity() {
             translationStore = if (offline == null) container.translatedSubtitles else null,
         )
         subtitles.start()
-        if (BuildConfig.DEBUG) scheduleDebugContentSwitch()
+        // Kullanıcı kararı 2026-12-21: dublajlı seste otomatik eşitleme yok (kural AutoSyncAudioRules). Özgün dil TMDB
+        // ayrıntısından (oturumda zaten istenir); 2 sn'de gelmezse bilinmiyor sayılır (yalnızca kaynağın dublaj işareti).
+        subtitles.autoSyncAudioCheck = {
+            val audio = controller.audioTracks().firstOrNull { it.selected }
+            val request = session.target.request
+            val original = if (request.tmdbId > 0) {
+                withTimeoutOrNull(2_000L) { sessionDetailAsync(request.type, request.tmdbId).await() }?.originalLanguage
+            } else {
+                null
+            }
+            com.kaan.play.data.subtitle.AutoSyncAudioRules.check(currentStream?.dubbed == true, audio?.language, audio?.label, original)
+        }
+        if (BuildConfig.DEBUG) {
+            // Teşhis: otomatik eşitleme erken bitmeden 3 dk dinlesin (gerçek veri dökümü için; yayında okunmaz).
+            subtitles.debugFullListen = intent.getBooleanExtra("play_autosync_full", false)
+            scheduleDebugContentSwitch()
+        }
         // Teşhis (yalnızca debug): videonun içindeki parçalar ve geçerli seçim.
         lifecycleScope.launch {
             snapshotFlow { subtitles.items.filterIsInstance<SubtitleItem.Embedded>().map { it.language } }
@@ -964,6 +981,9 @@ class PlayerActivity : AppCompatActivity() {
             isOffline = session.offline != null,
             isWatchPartyGuest = { val party = container.watchPartyManager.session.value; party != null && !party.isHost },
             onAutoDubSwitch = ::prepareAutoDubSwitch,
+            isRenderingCurrentLoad = {
+                controller.ui.firstFrameRendered && controller.player.playbackState == androidx.media3.common.Player.STATE_READY
+            },
         )
     }
 
@@ -1328,18 +1348,26 @@ class PlayerActivity : AppCompatActivity() {
             is TurkishVerifyDecision.TryNextDubbed -> {
                 audioVerificationScanning = false
                 audioVerificationNotice = decision.notice
-                coord.switchAfterUnverifiedDub(decision.stream)
+                coord.switchAfterUnverifiedDub(decision.stream, "turkce-ses-yok-kanitli-${decision.notice}")
                 true
             }
             is TurkishVerifyDecision.FallbackToAlternative -> {
                 audioVerificationScanning = false
                 audioVerificationNotice = decision.notice
-                coord.switchAfterUnverifiedDub(decision.stream)
+                coord.switchAfterUnverifiedDub(decision.stream, "turkce-ses-yok-kanitli-${decision.notice}")
                 true
             }
             is TurkishVerifyDecision.ContinueCurrent -> {
                 audioVerificationScanning = false
                 audioVerificationNotice = decision.notice
+                false
+            }
+            TurkishVerifyDecision.KeepUnlabeled -> {
+                // Etiket yok: Türkçe olmadığına kanıt yok, çalan ses ve kaynak korunur (1.4.2).
+                audioVerificationScanning = false
+                coord.markDubLabelOnly(stream.url)
+                coord.setAudioTracksEvaluated()
+                android.util.Log.d("PlayMatch", "Türkçe ses etiketle doğrulanamadı; etiketsiz parça var, kaynak ve ses korunuyor")
                 false
             }
         }
@@ -1352,7 +1380,10 @@ class PlayerActivity : AppCompatActivity() {
     private fun checkAudioPlayable() {
         val all = controller.allAudioTrackInfos()
         if (all.isEmpty()) return
-        android.util.Log.i("PlayMatch", "ses parçaları: ${AudioPlayabilityRules.describe(all)}")
+        android.util.Log.i(
+            "PlayMatch",
+            "ses parçaları: ${AudioPlayabilityRules.describe(all)} etiketler=[${all.joinToString("; ") { DubAudioRules.describeTrack(it) }}]",
+        )
         if (AudioPlayabilityRules.isUnplayable(all)) coordinator?.onAudioUnplayable()
     }
 
@@ -1373,7 +1404,8 @@ class PlayerActivity : AppCompatActivity() {
                 if (match != null && !match.selected) controller.selectAudio(match.index)
             } else if (session.offline == null) {
                 // Ses dili sırası (Kullanıcı kararı 2026-11-23): Türkçe dublaj (açıksa) → İngilizce → dosyanın varsayılanı.
-                AudioLanguagePolicy.choose(controller.allAudioTrackInfos(), preferDub, streamDubbed = currentStream?.dubbed == true)?.let(controller::selectAudio)
+                // 1.4.2: etiketsiz parça "Türkçe değil" sayılmaz; çalıyorsa sabitlenir, İngilizceye geçilmez.
+                applyAutoAudioChoice()
             } else if (preferDub) {
                 val turkish = tracks.firstOrNull { TurkishAudioTrackRules.isTurkishTrack(it.language, it.label) }
                 if (turkish != null && !turkish.selected) controller.selectAudio(turkish.index)
@@ -1413,6 +1445,33 @@ class PlayerActivity : AppCompatActivity() {
         }
         // Türkçe ses seçiliyken Türkçe altyazıya gerek yok; yoksa otomatik altyazı yeniden açılır.
         if (embeddedDub) subtitles.suppressAuto() else if (currentStream?.dubbed != true) subtitles.resumeAuto()
+    }
+
+    /** Sabitlenen etiketsiz parça (kaynak adresi + dizin): aynı parça için ayar tekrar tekrar gönderilmez. */
+    private var pinnedAudio: Pair<String, Int>? = null
+
+    /**
+     * Otomatik ses seçimi ([AudioLanguagePolicy.chooseWithReason]): değişiklik varsa tek satır karar günlüğü yazılır. Seçilecek
+     * parça yoksa ve dublaj önceliği açıkken etiketsiz parça çalıyorsa o parça sabitlenir ([AudioLanguagePolicy.pinIndex]):
+     * parça listesi sonradan değişse de oynatıcı kendi tercihiyle başka dile geçmez.
+     */
+    private fun applyAutoAudioChoice() {
+        val infos = controller.allAudioTrackInfos()
+        val choice = AudioLanguagePolicy.chooseWithReason(infos, preferDub, streamDubbed = currentStream?.dubbed == true, userChose = userAudioChosen)
+        if (choice != null) {
+            val old = infos.firstOrNull { it.isSelected }
+            val new = infos.firstOrNull { it.index == choice.index }
+            android.util.Log.d("PlayMatch", DubAudioRules.decisionLine(choice.reason, DubAudioRules.describeTrack(old), DubAudioRules.describeTrack(new)))
+            pinnedAudio = null
+            controller.selectAudio(choice.index)
+            return
+        }
+        val url = currentStream?.url ?: return
+        val pin = AudioLanguagePolicy.pinIndex(infos, preferDub, userChose = userAudioChosen) ?: return
+        if (pinnedAudio == url to pin) return
+        pinnedAudio = url to pin
+        android.util.Log.d("PlayMatch", "etiketsiz ses parçası sabitlendi: ${DubAudioRules.describeTrack(infos.firstOrNull { it.index == pin })} (parça=${infos.count { it.isSupported }})")
+        controller.selectAudio(pin)
     }
 
     /** Alt çubuktan "Sonraki ses izi": sıradaki ses parçasına geçer ve elle seçim sayılır. */

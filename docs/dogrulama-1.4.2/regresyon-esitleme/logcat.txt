@@ -1,0 +1,32 @@
+12-21 20:44:59.004 I/ActivityManager( 1605): Start proc 5223:com.kaan.play/u0a211 for activity com.kaan.play/.MainActivity
+12-21 20:48:23.289 D/PlayMatch( 5223): otomatik dublaj gecisi: eski=Ace (<sunucu>) yeni=DiziMom (<sunucu>) (gecis=1)
+12-21 20:48:23.289 D/PlayMatch( 5223): ses kararı: neden=otomatik-dublaj-gecisi, eski=altyazılı/Ace, yeni=dublajlı/DiziMom
+12-21 20:48:23.289 D/PlayMatch( 5223): kaynak başlatılıyor: DiziMom (<sunucu>) başlangıç=7.9 dk
+12-21 20:48:24.223 I/PlayMatch( 5223): ses parçaları: audio/mp4a-latm 6k dil=en destek=evet seçili=evet etiketler=[en/-]
+12-21 20:48:24.244 I/PlayMatch( 5223): video biçimi: 1280x720 bitrate=-1 konum=476101ms
+12-21 20:48:24.247 I/PlayMatch( 5223): Ses çözücü: decoder=OMX.google.aac.decoder süre=11ms
+12-21 20:48:24.247 I/PlayMatch( 5223): ses biçimi: dil=en etiket=- kanal=6 bitrate=-1 tür=audio/mp4a-latm konum=476101ms
+12-21 20:48:24.453 D/PlayMatch( 5223): ilk kare: DiziMom (faz=Starting)
+12-21 20:48:24.456 D/PlayMatch( 5223): kaynak araması oynatmaya öncelik için durduruluyor (ilk kareden 16468ms sonra, dublaj çalıyor)
+12-21 20:48:24.548 D/PlayMatch( 5223): süre kontrolü kaynak=DiziMom (<sunucu>) süre=41.7 dk beklenen=40 dk tür=Tv -> Ok
+12-21 20:48:31.851 D/PlayMatch( 5223): ses kararı: neden=turkce-ses-yok-kanitli-NotFoundOpeningFastAlternative, eski=dublajlı/DiziMom, yeni=altyazılı/Ace
+12-21 20:48:31.851 D/PlayMatch( 5223): kaynak başlatılıyor: Ace (<sunucu>) başlangıç=8.1 dk
+12-21 20:48:31.853 I/PlayMatch( 5223): altyazı seçimi: kaynak=eklenti dil=tr sıra=2/16 neden=pickDefault
+12-21 20:48:31.855 I/PlayMatch( 5223): altyazı seçimi: kaynak=eklenti dil=tr sıra=7/31 neden=pickSynced
+12-21 20:48:32.339 I/PlayMatch( 5223): ses parçaları: audio/mp4a-latm 0k dil=und destek=evet seçili=evet etiketler=[und/-]
+12-21 20:48:32.700 I/PlayMatch( 5223): video biçimi: 1920x1080 bitrate=4050386 konum=483401ms
+12-21 20:48:32.707 I/PlayMatch( 5223): Ses çözücü: decoder=OMX.google.aac.decoder süre=2ms
+12-21 20:48:32.707 I/PlayMatch( 5223): ses biçimi: dil=und etiket=- kanal=2 bitrate=-1 tür=audio/mp4a-latm konum=483401ms
+12-21 20:48:33.265 D/PlayMatch( 5223): ilk kare: Ace (faz=Starting)
+12-21 20:49:04.512 D/PlayMatch( 5223): takılma kaynak=Ace sayı=0 toplam=0.0 sn oynama=0 dk
+12-21 20:49:04.512 D/PlayMatch( 5223): takılma-ayrıntı kaynak=Ace bitHızı=4.05 Mbps bantTahmini=68.56 Mbps tampon=26.1 sn
+12-21 20:50:04.166 D/PlayMatch( 5223): kaynak başlatılıyor: Anthology — Canlı TV (<sunucu>) başlangıç=0.0 dk
+12-21 20:50:04.767 I/PlayMatch( 5223): ses parçaları: audio/mp4a-latm 0k dil=und destek=evet seçili=evet etiketler=[und/-]
+12-21 20:50:04.767 D/PlayMatch( 5223): etiketsiz ses parçası sabitlendi: und/- (parça=1)
+12-21 20:50:05.109 I/PlayMatch( 5223): Video çözücü: decoder=OMX.google.h264.decoder tür=yazılım süre=34ms
+12-21 20:50:05.109 I/PlayMatch( 5223): video biçimi: 960x540 bitrate=1835960 konum=7184640ms
+12-21 20:50:05.119 I/PlayMatch( 5223): Ses çözücü: decoder=OMX.google.aac.decoder süre=14ms
+12-21 20:50:05.119 I/PlayMatch( 5223): ses biçimi: dil=en etiket=- kanal=2 bitrate=-1 tür=audio/mp4a-latm konum=7184640ms
+12-21 20:50:05.158 D/PlayMatch( 5223): ilk kare: Anthology — Canlı TV (faz=Starting)
+12-21 20:51:04.694 D/PlayMatch( 5223): takılma kaynak=Anthology — Canlı TV sayı=0 toplam=0.0 sn oynama=0 dk
+12-21 20:51:04.694 D/PlayMatch( 5223): takılma-ayrıntı kaynak=Anthology — Canlı TV bitHızı=1.84 Mbps bantTahmini=93.05 Mbps tampon=13.4 sn

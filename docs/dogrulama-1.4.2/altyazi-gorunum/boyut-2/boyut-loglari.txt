@@ -1,0 +1,25 @@
+# PlaySubs "boyut:" satırları (debug, LDPlayer 1600x900, yoğunluk 240)
+# Joker (2019) yatay, Ace 1920x1080
+boyut: Small px=36.0 pencere=1600x900 alan=1600x866
+boyut: Normal px=48.0 pencere=1600x900 alan=1600x866
+boyut: Large px=63.0 pencere=1600x900 alan=1600x866
+boyut: ExtraLarge px=81.0 pencere=1600x900 alan=1600x866
+boyut: Huge px=101.3 pencere=1600x900 alan=1600x866
+# Joker dikey (oynatıcının döndür düğmesi)
+boyut: Small px=36.0 pencere=900x1600 alan=900x834
+boyut: Normal px=48.0 pencere=900x1600 alan=900x834
+boyut: Large px=63.0 pencere=900x1600 alan=900x834
+boyut: ExtraLarge px=72.7 pencere=900x1600 alan=900x834
+boyut: Huge px=81.8 pencere=900x1600 alan=900x834
+# Criminal Minds S1 B1 yatay, Ace 1920x1080
+boyut: Small px=36.0 pencere=1600x900 alan=1600x900
+boyut: Normal px=48.0 pencere=1600x900 alan=1600x900
+boyut: Large px=63.0 pencere=1600x900 alan=1600x900
+boyut: ExtraLarge px=81.0 pencere=1600x900 alan=1600x900
+boyut: Huge px=101.3 pencere=1600x900 alan=1600x900
+# Criminal Minds S1 B1 dikey
+boyut: Small px=36.0 pencere=900x1600 alan=900x843
+boyut: Normal px=48.0 pencere=900x1600 alan=900x843
+boyut: Large px=63.0 pencere=900x1600 alan=900x843
+boyut: ExtraLarge px=72.7 pencere=900x1600 alan=900x843
+boyut: Huge px=81.8 pencere=900x1600 alan=900x843

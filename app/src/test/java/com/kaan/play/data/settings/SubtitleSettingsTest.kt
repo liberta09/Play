@@ -90,6 +90,21 @@ class SubtitleSettingsTest {
     }
 
     @Test
+    fun oldStoredSizeNameIsStillReadAndAllCapsDefaultsOff() = runBlocking {
+        // 1.4.1'in yazdığı kayıt (allCaps anahtarı yok, eski boyut adı) aynen okunur, büyük harf kapalı gelir.
+        store.edit { it[stringPreferencesKey("subtitle_size")] = "ExtraLarge" }
+        assertEquals(SubtitleStyle(size = SubtitleSize.ExtraLarge), repo.subtitleStyle.first())
+    }
+
+    @Test
+    fun hugeSizeAndAllCapsAreStored() = runBlocking {
+        repo.updateSubtitleStyle { it.copy(size = SubtitleSize.Huge, allCaps = true) }
+        val stored = repo.subtitleStyle.first()
+        assertEquals(SubtitleSize.Huge, stored.size)
+        assertTrue(stored.allCaps)
+    }
+
+    @Test
     fun sizesGrowMonotonicallyAndNormalMatchesMedia3Default() {
         val fractions = SubtitleSize.entries.map { it.fraction }
         assertEquals(fractions.sorted(), fractions)

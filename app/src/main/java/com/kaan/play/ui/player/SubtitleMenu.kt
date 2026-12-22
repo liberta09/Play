@@ -433,14 +433,23 @@ private fun AutoSyncSection(subtitles: SubtitleController) {
 }
 
 @Composable
-private fun autoSyncMessage(state: AutoSyncState.Applied): String = stringResource(
-    if (state.rateChanged) R.string.subtitle_auto_sync_done_rate else R.string.subtitle_auto_sync_done,
-    signedSeconds(state.shiftMs),
-)
+private fun autoSyncMessage(state: AutoSyncState.Applied): String =
+    if (state.switched) {
+        stringResource(R.string.subtitle_auto_sync_switched)
+    } else {
+        stringResource(
+            if (state.rateChanged) R.string.subtitle_auto_sync_done_rate else R.string.subtitle_auto_sync_done,
+            signedSeconds(state.shiftMs),
+        )
+    }
 
 @Composable
 private fun autoSyncFailure(state: AutoSyncState.Failed): String = stringResource(
-    if (state.reason == AutoSyncFailure.NoAudio) R.string.subtitle_auto_sync_no_audio else R.string.subtitle_auto_sync_failed,
+    when (state.reason) {
+        AutoSyncFailure.NoAudio -> R.string.subtitle_auto_sync_no_audio
+        AutoSyncFailure.DubbedAudio -> R.string.subtitle_auto_sync_dubbed
+        AutoSyncFailure.NotConfident -> R.string.subtitle_auto_sync_failed
+    },
 )
 
 /**

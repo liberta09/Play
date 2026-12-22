@@ -95,6 +95,8 @@ data class MediaDetail(
     val cast: List<CastMember> = emptyList(),
     /** TMDB özgün başlığı (örn. İngilizce); eklenti eşleştirmesi için. Arayüzde gösterilmez. */
     val originalTitle: String? = null,
+    /** TMDB özgün dili (ISO 639-1, ör. "en", "tr"); otomatik eşitlemenin dublaj kuralı için. Arayüzde gösterilmez. */
+    val originalLanguage: String? = null,
     /** TMDB alternatif başlıkları (ülke/dil farkları); eklenti eşleştirmesi için. Arayüzde gösterilmez. */
     val alternativeTitles: List<String> = emptyList(),
     val similar: List<MediaSummary> = emptyList(),

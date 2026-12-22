@@ -1,0 +1,5 @@
+--------- beginning of main
+12-20 20:16:06.731 I/PlayMatch(23352): altyazı otomatik eşitleme başladı satır=1183 referans=konuşma
+--------- beginning of system
+12-20 20:19:06.990 I/PlayMatch(23352): altyazı otomatik eşitleme sonucu: karar=Reject ofset=50110 hız=0.96000 skor=0.171 z=3.7 oran=1.09 dilim=1800 satır=7 hız1_ofset=-41600 hız1_skor=0.121 (uygulanmadı) süre=66ms
+12-20 20:19:06.991 I/PlayMatch(23352): altyazı otomatik eşitleme: aynı dilde 0 başka altyazı denenecek

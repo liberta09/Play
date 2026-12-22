@@ -1,0 +1,9 @@
+altyazı otomatik eşitleme başladı satır=578 referans=konuşma (videoda 1 gömülü altyazı parçası var; ekranda gösterilmeden okunamadığı için kullanılmadı)
+altyazı otomatik eşitleme sonucu: karar=Reject ofset=54800 hız=1.00000 skor=0.084 z=3.5 oran=1.10 uyum=0/3 altz=2.2 dilim=1800 satır=43 (uygulanmadı) süre=83ms
+altyazı otomatik eşitleme: aynı dilde 1 başka altyazı denenecek
+altyazı otomatik eşitleme aday 1/1 kaynak=çeviri sıra=3: karar=Apply ofset=-34670 hız=1.04271 skor=0.182 z=7.1 oran=2.35 uyum=3/3 altz=4.3 dilim=1800 satır=32 hız1_ofset=-54000 hız1_skor=0.074 süre=83ms
+altyazı otomatik eşitleme: aday 1 seçildi
+altyazı seçimi: kaynak=çeviri dil=tr sıra=3/7 neden=otomatik-eşitleme
+
+# takılma/ANR/FATAL satırı: 0
+# sure_sn=188

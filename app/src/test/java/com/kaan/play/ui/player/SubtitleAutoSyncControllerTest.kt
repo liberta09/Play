@@ -76,7 +76,7 @@ class SubtitleAutoSyncControllerTest {
 
     private inner class Env(scope: TestScope, val dao: FakeSubtitleDao = FakeSubtitleDao(), spokenCues: List<SubtitleCue> = cues, truth: SubtitleSync = SubtitleSync.NONE, noise: Int = 12, from: Long = 1_200_000) {
         val host = FakeHost()
-        val speech = FakeSpeech(AutoSyncFixtures.speech(spokenCues, truth, from, 130_000, noiseBursts = noise), host).also { host.speech = it }
+        val speech = FakeSpeech(AutoSyncFixtures.speech(spokenCues, truth, from, 190_000, noiseBursts = noise), host).also { host.speech = it }
         private val loader = TrackLoader { track ->
             if (track.url == url) SubtitleLoad.Loaded(cues, "UTF-8", fromCache = false) else SubtitleLoad.Failed(SubtitleLoad.Reason.Http)
         }
@@ -111,7 +111,7 @@ class SubtitleAutoSyncControllerTest {
         env.controller.startAutoSync()
         runCurrent()
         assertTrue(env.controller.autoSync is AutoSyncState.Listening)
-        advanceTimeBy(130_000)
+        advanceTimeBy(190_000)
         runCurrent()
 
         val state = env.controller.autoSync
@@ -140,7 +140,7 @@ class SubtitleAutoSyncControllerTest {
     }
 
     @Test
-    fun `güçlü sonuçta 2 dk dolmadan erken biter`() = runTest {
+    fun `güçlü sonuçta 3 dk dolmadan erken biter`() = runTest {
         // Yoğun diyaloglu bölüm (30. dk): 50 sn'lik veride karar çıkar.
         val env = Env(this, truth = SubtitleSync(-6_000L), noise = 2, from = 1_800_000)
         runCurrent()
@@ -160,7 +160,7 @@ class SubtitleAutoSyncControllerTest {
         advanceTimeBy(60_000)
         assertTrue(env.controller.autoSync is AutoSyncState.Listening)
         env.host.playing = true
-        advanceTimeBy(130_000)
+        advanceTimeBy(190_000)
         runCurrent()
         assertTrue(env.controller.autoSync is AutoSyncState.Applied)
     }
@@ -187,7 +187,7 @@ class SubtitleAutoSyncControllerTest {
         runCurrent()
         env.controller.adjustOffset(-50_000)
         env.controller.startAutoSync()
-        advanceTimeBy(130_000)
+        advanceTimeBy(190_000)
         runCurrent()
         assertEquals(AutoSyncState.Failed(AutoSyncFailure.NotConfident), env.controller.autoSync)
         assertEquals(-50_000L, env.controller.offsetMs)
@@ -206,7 +206,7 @@ class SubtitleAutoSyncControllerTest {
         assertEquals(AutoSyncState.Idle, env.controller.autoSync)
         assertEquals(-50_000L, env.controller.offsetMs)
         assertEquals(1, env.speech.stopped)
-        advanceTimeBy(130_000)
+        advanceTimeBy(190_000)
         assertEquals(-50_000L, env.controller.offsetMs)
 
         env.controller.startAutoSync()
@@ -232,7 +232,7 @@ class SubtitleAutoSyncControllerTest {
         val env = Env(this, dao, truth = SubtitleSync(800L, rate))
         runCurrent()
         env.controller.startAutoSync()
-        advanceTimeBy(130_000)
+        advanceTimeBy(190_000)
         runCurrent()
         val state = env.controller.autoSync
         assertTrue("durum $state", state is AutoSyncState.Applied && state.rateChanged)

@@ -50,6 +50,12 @@ data class AutoSyncDecision(
     /** Hız düzeltmesi seçildiyse, karşılaştırma için 1 hızındaki en iyi kayma ve skoru (log). */
     val unitOffsetMs: Long? = null,
     val unitScore: Double = 0.0,
+    /** Dinlenen aralığın üç eşit parçasından kaçında seçilen eşleme belirgin tepe (alt-z ≥ [SubtitleAutoSync.AGREE_Z]) veriyor (0–3). */
+    val agree: Int = 0,
+    /** Üç parçanın alt-z değerlerinden ikinci büyüğü (bir parça müzikli/sessiz olabilir; en az iki parça uymalı). */
+    val partZ: Double = 0.0,
+    /** 1 dışı hızlı eşleme, son 10 sn çıkarılınca aynı güvenle tekrarlanmadığı için uygulanmadı ([AutoSyncRateConfirmation]). */
+    val rateUnconfirmed: Boolean = false,
 ) {
     enum class Verdict {
         /** Güvenilir: uygulanır. */
@@ -65,8 +71,9 @@ data class AutoSyncDecision(
     fun logSummary(): String =
         "karar=$verdict ofset=${sync?.offsetMs ?: "-"} hız=${sync?.rate?.let { "%.5f".format(java.util.Locale.ROOT, it) } ?: "-"} " +
             "skor=${"%.3f".format(java.util.Locale.ROOT, score)} z=${"%.1f".format(java.util.Locale.ROOT, zScore)} " +
-            "oran=${"%.2f".format(java.util.Locale.ROOT, ratio)} dilim=$bins satır=$cues" +
-            (unitOffsetMs?.let { " hız1_ofset=$it hız1_skor=${"%.3f".format(java.util.Locale.ROOT, unitScore)}" } ?: "")
+            "oran=${"%.2f".format(java.util.Locale.ROOT, ratio)} uyum=$agree/3 altz=${"%.1f".format(java.util.Locale.ROOT, partZ)} dilim=$bins satır=$cues" +
+            (unitOffsetMs?.let { " hız1_ofset=$it hız1_skor=${"%.3f".format(java.util.Locale.ROOT, unitScore)}" } ?: "") +
+            (if (rateUnconfirmed) " hız_teyidi=yok" else "")
 }
 
 /**
@@ -74,12 +81,12 @@ data class AutoSyncDecision(
  * ya da videonun gömülü altyazı zamanları) arasında en iyi kaymayı (dinlenen aralıkta −60…+60 sn) ve kare hızı oranını
  * ([RATES]) çapraz ilintiyle bulur. Güven = en iyi skorun ikinciye ve rastgeleye (skor dağılımına) göre üstünlüğü.
  *
- * Bellek ve süre sınırlıdır: referans en çok [MAX_BINS] dilim (2 dk), arama 7 oran × 1201 kayma × dilim sayısı (≈10 milyon basit
+ * Bellek ve süre sınırlıdır: referans en çok [MAX_BINS] dilim (3 dk), arama 7 oran × 1201 kayma × dilim sayısı (≈15 milyon basit
  * işlem); film uzunluğundan bağımsızdır (yalnızca dinlenen aralığın çevresindeki satırlar kullanılır).
  */
 object SubtitleAutoSync {
     const val BIN_MS = 100L
-    const val MAX_BINS = 1200
+    const val MAX_BINS = 1800
     const val SEARCH_MS = 60_000L
 
     /** Kare hızı adayları: 1 ve 23,976 / 24 / 25 arası dönüşümler. */
@@ -98,17 +105,26 @@ object SubtitleAutoSync {
     const val MIN_CUES = 6
 
     /**
-     * Son karar eşikleri (sentetik testlerle: doğru eşlemeler skor 0,54–1,0 / z 4,1–8,6 / oran 1,7–3,5; başka filmin altyazısı
-     * ve gürültü skor ≤ 0,27 / z ≤ 3,4 / oran ≤ 1,22).
+     * Son karar eşikleri (1.4.2, gerçek ses kayıtlarının ayarlama kümesinden; docs/dogrulama-1.4.2/SONUC.md "Gerçek seste
+     * eşitleme"): doğru eşlemeler z 5,1–7,9 / ikinci alt-z ≥ 2,9 / oran ≥ 1,4; başka bölümün ya da başka içeriğin altyazısı
+     * z ≤ 4,3. Skor eşiği yok: gerçek seste doğru eşlemenin skoru 0,14–0,25'tir, ayırt eden tepenin belirginliğidir.
      */
-    const val MIN_SCORE = 0.2
-    const val MIN_Z = 4.0
-    const val MIN_RATIO = 1.4
+    const val MIN_Z = 4.5
+    const val MIN_RATIO = 1.0
+
+    /** Alt pencere "uyuyor" sayılır: seçilen eşlemedeki alt-z en az bu kadar (log ve [AutoSyncDecision.agree]). */
+    const val AGREE_Z = 3.0
+
+    /** İkinci büyük alt-z en az bu kadar olmalı (son karar); erken bitişte üçünün en küçüğü [EARLY_PART_Z]. */
+    const val MIN_PART_Z = 2.5
+    const val EARLY_PART_Z = 3.0
+
+    /** Alt pencere uyumu: ±5 dilim (±0,5 sn). */
+    const val AGREE_BINS = 5
 
     /** Erken bitiş eşikleri (daha sıkı). */
-    const val EARLY_SCORE = 0.3
-    const val EARLY_Z = 4.0
-    const val EARLY_RATIO = 1.7
+    const val EARLY_Z = 6.0
+    const val EARLY_RATIO = 1.2
 
     /** 1'den farklı bir hız, ancak 1'in en iyisini bu kadar aşarsa seçilir (kısa pencerede yakın oranlar ayırt edilemez). */
     const val RATE_MARGIN = 0.04
@@ -123,33 +139,84 @@ object SubtitleAutoSync {
     const val DISTINCT_MS = 1500.0
 
     private const val SILENCE_POWER = 1e-7f
-    private const val DETREND_BINS = 50
-    private const val CLIP_DB = 12f
+    private const val FLOOR_DB = -70.0
+    private const val CLIP_DB = 12.0
 
     /**
-     * Konuşma dilimlerinden referans: konuşma bandı gücü (dB), çok sessiz dilimler taban değerde; ±5 sn'lik yerel ortalama
-     * çıkarılır (sahne boyu süren müzik/gürültü düzeyi), ±12 dB'ye kırpılır.
+     * Konuşma dilimlerinden referans: dilim başına birkaç ölçünün her biri ±[ReferenceWeights.detrendBins] dilimlik yerel ortalamasından
+     * farkı alınıp kırpılır, standartlaştırılır ve ağırlıkla toplanır:
+     * - bant: konuşma bandı gücü (dB; çok sessiz dilim taban değerde),
+     * - bant/toplam: bandın tüm sese oranı (dB; geniş bantlı müzik ve efektte düşer),
+     * - hece: 10 ms'lik alt dilimlerde bant gücünün ±1 dilimlik (300 ms) dalgalanması (konuşmanın hece ritmi; sürekli müzikte düşük),
+     * - değişim: bant gücünün bir önceki dilime göre mutlak değişimi.
+     * Dilimlerin çoğunda ek ölçü yoksa (eski kaynak, testler) yalnızca bant gücü kullanılır.
      */
-    fun speechReference(bins: List<SpeechBin>): AutoSyncReference {
+    fun speechReference(bins: List<SpeechBin>, weights: ReferenceWeights = ReferenceWeights.DEFAULT): AutoSyncReference {
         val sorted = bins.sortedBy { it.index }
         val n = sorted.size
         val idx = IntArray(n) { sorted[it].index }
-        val db = FloatArray(n) {
-            val b = sorted[it]
-            if (b.total < SILENCE_POWER) -70f else (10 * log10(b.band.toDouble() + 1e-10)).toFloat().coerceAtLeast(-70f)
+        val band = DoubleArray(n) { val b = sorted[it]; if (b.total < SILENCE_POWER) FLOOR_DB else db(b.band) }
+        val extras = n > 0 && sorted.count { it.sub.isNotEmpty() } * 2 >= n
+        val sum = DoubleArray(n)
+        val w = weights.detrendBins
+        addFeature(sum, standardize(detrend(idx, band, CLIP_DB, w)), weights.band)
+        if (extras) {
+            val ratio = DoubleArray(n) { band[it] - db(sorted[it].total) }
+            val flux = DoubleArray(n) { i -> if (i == 0 || idx[i] - idx[i - 1] != 1) 0.0 else abs(band[i] - band[i - 1]) }
+            val syllable = DoubleArray(n) { i -> syllableSpread(sorted, i) }
+            addFeature(sum, standardize(detrend(idx, ratio, CLIP_DB, w)), weights.ratio)
+            addFeature(sum, standardize(detrend(idx, syllable, CLIP_DB, w)), weights.syllable)
+            addFeature(sum, standardize(detrend(idx, flux, CLIP_DB, w)), weights.flux)
         }
-        val out = FloatArray(n)
-        // Yerel ortalama: dilim sırasına göre (aradaki boşluklar dinlenmemiş yer) iki işaretçili kayan pencere.
+        return AutoSyncReference(idx, FloatArray(n) { sum[it].toFloat() }, AutoSyncReference.Kind.Speech)
+    }
+
+    private fun db(p: Float): Double = (10 * log10(p.toDouble() + 1e-10)).coerceAtLeast(FLOOR_DB)
+
+    /** Dilim ve bitişik komşularındaki 10 ms'lik alt dilimlerin bant gücü (dB) standart sapması. */
+    private fun syllableSpread(bins: List<SpeechBin>, i: Int): Double {
+        var count = 0
+        var sum = 0.0
+        var sq = 0.0
+        for (j in maxOf(0, i - 1)..minOf(bins.size - 1, i + 1)) {
+            if (abs(bins[j].index - bins[i].index) > 1) continue
+            for (v in bins[j].sub) {
+                val d = db(v)
+                sum += d
+                sq += d * d
+                count++
+            }
+        }
+        if (count < 4) return 0.0
+        val mean = sum / count
+        return sqrt((sq / count - mean * mean).coerceAtLeast(0.0))
+    }
+
+    /** Yerel ortalama (±[window] dilim, dilim sırasına göre; aradaki boşluk dinlenmemiş yer) çıkarılır, ±[clip]'e kırpılır. */
+    private fun detrend(idx: IntArray, v: DoubleArray, clip: Double, window: Int): DoubleArray {
+        val n = v.size
+        val out = DoubleArray(n)
         var lo = 0
         var hi = 0
         var sum = 0.0
         for (i in 0 until n) {
-            while (hi < n && idx[hi] <= idx[i] + DETREND_BINS) { sum += db[hi]; hi++ }
-            while (idx[lo] < idx[i] - DETREND_BINS) { sum -= db[lo]; lo++ }
-            val mean = sum / (hi - lo)
-            out[i] = (db[i] - mean.toFloat()).coerceIn(-CLIP_DB, CLIP_DB)
+            while (hi < n && idx[hi] <= idx[i] + window) { sum += v[hi]; hi++ }
+            while (idx[lo] < idx[i] - window) { sum -= v[lo]; lo++ }
+            out[i] = (v[i] - sum / (hi - lo)).coerceIn(-clip, clip)
         }
-        return AutoSyncReference(idx, out, AutoSyncReference.Kind.Speech)
+        return out
+    }
+
+    /** Sıfır ortalama, birim sapma; değişmeyen ölçü sıfır olur (katkısı yok). */
+    private fun standardize(v: DoubleArray): DoubleArray {
+        if (v.isEmpty()) return v
+        val mean = v.average()
+        val sd = sqrt(v.sumOf { (it - mean) * (it - mean) } / v.size)
+        return if (sd < 1e-9) DoubleArray(v.size) else DoubleArray(v.size) { (v[it] - mean) / sd }
+    }
+
+    private fun addFeature(sum: DoubleArray, f: DoubleArray, weight: Double) {
+        for (i in sum.indices) sum[i] += weight * f[i]
     }
 
     /** Gömülü altyazı satırlarından referans (video zamanı aralıkları; [observed]: dinlenen dilimler). */
@@ -162,7 +229,21 @@ object SubtitleAutoSync {
     }
 
     /**
-     * [cues]: altyazının ham satırları (dosyadaki zamanlar; mevcut ofsetten bağımsız). [final]: veri toplama bitti (2 dk ya da
+     * Konuşma referansıyla eşleme: kullanıcıya giden tek giriş ([analyze] + 1 dışı hız teyidi, [AutoSyncRateConfirmation]).
+     * [bins] sıralı konuşma dilimleri; [final] [analyze] ile aynı anlamda.
+     */
+    fun decide(cues: List<SubtitleCue>, bins: List<SpeechBin>, final: Boolean): AutoSyncDecision {
+        val decision = analyze(cues, speechReference(bins), final)
+        if (bins.isEmpty()) return decision
+        val midVideoMs = (bins.first().index + bins.last().index) / 2L * BIN_MS
+        return AutoSyncRateConfirmation.confirm(decision, final, midVideoMs) {
+            val kept = bins.size - AutoSyncRateConfirmation.BACK_BINS
+            if (kept < MIN_BINS) null else analyze(cues, speechReference(bins.subList(0, kept)), final = false)
+        }
+    }
+
+    /**
+     * [cues]: altyazının ham satırları (dosyadaki zamanlar; mevcut ofsetten bağımsız). [final]: veri toplama bitti (3 dk ya da
      * kaynak tükendi); false iken yalnızca erken bitirecek kadar güçlü sonuç [AutoSyncDecision.Verdict.Apply] olur.
      */
     fun analyze(cues: List<SubtitleCue>, reference: AutoSyncReference, final: Boolean): AutoSyncDecision {
@@ -252,8 +333,11 @@ object SubtitleAutoSync {
 
         val sync = SubtitleSync(offset.roundToLong() / 10 * 10, rate)
         val cueCount = cuesInWindow(cues, sync, reference)
-        val strongEnough = n >= EARLY_MIN_BINS && best >= EARLY_SCORE && z >= EARLY_Z && ratio >= EARLY_RATIO
-        val enough = best >= MIN_SCORE && z >= MIN_Z && ratio >= MIN_RATIO
+        val parts = partZScores(cues, times, x, rate, bestK, steps)
+        val agree = parts.count { it >= AGREE_Z }
+        val partZ = parts[1]
+        val strongEnough = n >= EARLY_MIN_BINS && parts[2] >= EARLY_PART_Z && z >= EARLY_Z && ratio >= EARLY_RATIO
+        val enough = partZ >= MIN_PART_Z && z >= MIN_Z && ratio >= MIN_RATIO
         val verdict = when {
             cueCount < MIN_CUES -> if (final) AutoSyncDecision.Verdict.Reject else AutoSyncDecision.Verdict.Wait
             strongEnough -> AutoSyncDecision.Verdict.Apply
@@ -266,7 +350,50 @@ object SubtitleAutoSync {
             verdict, sync, best, z, ratio, n, cueCount,
             unitOffsetMs = if (bestRate == 0) null else (unitK - steps) * BIN_MS,
             unitScore = if (bestRate == 0) 0.0 else scores[0][unitK],
+            agree = agree,
+            partZ = partZ,
         )
+    }
+
+    /**
+     * Dinlenen dilimler üç eşit parçaya bölünür; her parçada aynı hızla tüm kaymaların skoru ayrı hesaplanır ve seçilen eşlemenin
+     * (±[AGREE_BINS] dilim) o parçadaki tepesi, parçanın tepeden uzak (±[DISTINCT_MS]) skor dağılımına göre z olarak ölçülür.
+     * Gerçek eşlemede konuşmalı her parça aynı yerde belirgin tepe verir; yanlış altyazıda ya da uymayan seste tepe tek bir
+     * parçanın rastlantısından gelir. Büyükten küçüğe sıralı üç değer döner (parçada ses yoksa 0).
+     */
+    private fun partZScores(cues: List<SubtitleCue>, times: DoubleArray, x: DoubleArray, rate: Double, bestK: Int, steps: Int): List<Double> {
+        val n = times.size
+        val coverage = Coverage(cues, rate, 0.0, (times.first() + times.last()) / 2)
+        val near = (DISTINCT_MS / BIN_MS).toInt()
+        val out = ArrayList<Double>(3)
+        for (p in 0 until 3) {
+            val from = p * n / 3
+            val to = (p + 1) * n / 3
+            if (to - from < 2) { out += 0.0; continue }
+            var mean = 0.0
+            for (i in from until to) mean += x[i]
+            mean /= (to - from)
+            val part = DoubleArray(to - from) { x[from + it] - mean }
+            var norm = 0.0
+            for (v in part) norm += v * v
+            norm = sqrt(norm)
+            if (norm < 1e-9) { out += 0.0; continue }
+            val partTimes = times.copyOfRange(from, to)
+            val row = DoubleArray(2 * steps + 1) { k -> coverage.correlate(partTimes, part, norm, (k - steps) * BIN_MS.toDouble(), rate) }
+            var peak = Double.NEGATIVE_INFINITY
+            for (k in maxOf(0, bestK - AGREE_BINS)..minOf(row.size - 1, bestK + AGREE_BINS)) peak = maxOf(peak, row[k])
+            var sum = 0.0
+            var sq = 0.0
+            var count = 0
+            for (k in row.indices) {
+                if (abs(k - bestK) <= near) continue
+                sum += row[k]; sq += row[k] * row[k]; count++
+            }
+            val m = sum / count
+            val sd = sqrt((sq / count - m * m).coerceAtLeast(0.0))
+            out += if (sd < 1e-9) 0.0 else (peak - m) / sd
+        }
+        return out.sortedDescending()
     }
 
     private fun undecided(final: Boolean, bins: Int) = AutoSyncDecision(
@@ -342,5 +469,21 @@ object SubtitleAutoSync {
             if (varY < 1e-9) return 0.0
             return dot / (normX * sqrt(varY))
         }
+    }
+}
+
+/**
+ * Konuşma referansındaki ölçülerin ağırlıkları ve yerel ortalama penceresi (±dilim). Varsayılan gerçek veriyle ayarlandı
+ * (docs/dogrulama-1.4.2/SONUC.md "Gerçek seste eşitleme"); başka değerler yalnızca ayar/değerlendirme testleri içindir.
+ */
+data class ReferenceWeights(
+    val band: Double = 1.0,
+    val ratio: Double = 1.0,
+    val syllable: Double = 1.0,
+    val flux: Double = 1.0,
+    val detrendBins: Int = 20,
+) {
+    companion object {
+        val DEFAULT = ReferenceWeights()
     }
 }

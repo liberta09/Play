@@ -1,0 +1,5 @@
+altyazı otomatik eşitleme başladı satır=571 referans=konuşma (videoda 1 gömülü altyazı parçası var; ekranda gösterilmeden okunamadığı için kullanılmadı)
+altyazı otomatik eşitleme sonucu: karar=Apply ofset=-34430 hız=1.04271 skor=0.187 z=6.9 oran=2.15 uyum=2/3 altz=4.1 dilim=1800 satır=34 hız1_ofset=56800 hız1_skor=0.073 önceki=-37430 süre=156ms
+
+# takılma/ANR/FATAL satırı: 0
+# sure_sn=188

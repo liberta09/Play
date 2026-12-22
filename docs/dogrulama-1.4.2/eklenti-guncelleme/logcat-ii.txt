@@ -1,0 +1,17 @@
+== (ii) sürüm arttı ==
+Sonra: pid 11467 -> 11467 (yeniden başlamadı)
+12-21 22:15:19.544 11467 11467 I PlayUpdate: denetim: depo=Play Test Nuvio tür=nuvio değişen=1 yeni=0 kalkan=0 denetlenemeyen=0
+12-21 22:15:23.044 11467 11467 I PlayUpdate: güncelleme: depo=1 güncellenen=1 atlanan=0 yeniden_başlat=false
+12-21 22:15:27.531 11467 11467 D PlayUpdate: denetim: depo=Play Test CS değişen=1 yeni=0 kalkan=0 indirilemeyen_liste=0
+12-21 22:15:27.531 11467 11467 I PlayUpdate: denetim: depo=Play Test CS tür=cloudstream değişen=1 yeni=0 kalkan=0
+12-21 22:15:30.977 11467 11515 D PlayUpdate: güncellendi: PlayTestA sürüm=1->2
+12-21 22:15:30.986 11467 11467 D PlayUpdate: uygulandı: depo=Play Test CS güncellenen=1 atlanan=0 kod_değişti=true
+12-21 22:15:30.986 11467 11467 I PlayUpdate: güncelleme: depo=1 güncellenen=1 atlanan=0 yeniden_başlat=true
+12-21 22:15:49.905 12176 12221 I PlayTestCs: PlayTestA kod=v2 yüklendi
+12-21 22:15:49.909 12176 12221 I PlayTestCs: PlayTestB kod=v1 yüklendi
+-- cihaz dosyaları:
+files/plugins/406.js: kod=n1-v2 sha256=08674cb5dbbf
+files/plugins/407.js: kod=n2-v1 sha256=cfaa8957cc08
+404.dex: PlayTestB  sha256=009da2cb4839 izin=-r--------
+405.dex: PlayTestA  sha256=fc7500cfc3f3 izin=-r--------
+bak_dosyasi=0

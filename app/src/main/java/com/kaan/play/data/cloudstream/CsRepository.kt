@@ -10,6 +10,7 @@ import com.kaan.play.data.db.AddonEntity
 import com.kaan.play.data.db.AddonType
 import com.kaan.play.data.db.PluginDao
 import com.kaan.play.data.db.PluginEntity
+import com.kaan.play.data.plugin.PluginUpdateRules
 import com.kaan.play.data.plugin.RepoInstallPolicy
 import com.kaan.play.data.net.PlayJson
 import kotlinx.serialization.json.JsonArray
@@ -25,10 +26,12 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
-import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
+import java.util.concurrent.atomic.AtomicLong
 
 private const val TAG = "PlayCs"
+/** Eklenti güncelleme günlüğü: yalnızca eklenti/depo adları ve sayılar; adres yazılmaz. */
+private const val UPDATE_TAG = "PlayUpdate"
 
 /** Kurulu bir CloudStream deposu özeti. */
 data class CsRepo(
@@ -54,6 +57,28 @@ data class InstalledCsPlugin(
 )
 
 data class CsRepoAdded(val repo: CsRepo, val installed: Int, val skipped: Int)
+
+/**
+ * Bir CloudStream deposunun güncelleme planı ([CsRepository.checkForUpdates]); adlar arayüz içindir.
+ * Değişen = sürüm arttı ya da `fileHash` yerel özetten farklı; eklenen = yeni internalName; kaldırılan = artık listede yok.
+ */
+class CsUpdatePlan(
+    val repoId: Long,
+    val repoName: String,
+    val changed: List<String>,
+    val added: List<String>,
+    val removed: List<String>,
+    internal val changedEntries: List<CsPluginEntry>,
+    internal val addedEntries: List<CsPluginEntry>,
+    internal val removedIds: List<Long>,
+    internal val subRepos: List<PluginRepoItem> = emptyList(),
+) {
+    val count: Int get() = changed.size + added.size + removed.size
+    val isEmpty: Boolean get() = count == 0
+}
+
+/** [CsRepository.applyUpdate] sonucu. [codeReplaced] true ise yeni kodun yüklenmesi için uygulama yeniden başlatılmalıdır. */
+data class CsUpdateResult(val updated: Int, val skipped: Int, val codeReplaced: Boolean)
 
 fun interface Cs3Downloader {
     suspend fun download(url: String, expectedHash: String, pluginId: Long): Cs3Contents
@@ -87,6 +112,10 @@ class CsRepository(
         val counts = plugins.groupingBy { it.repoId }.eachCount()
         rows.map { it.toCsRepo(counts[it.id] ?: 0) }
     }
+
+    /** Geçici dosya kimlikleri: paralel indirmelerde çakışmasın diye artan sayaç (satır kimliklerinden çok büyük). */
+    private val tempIds = AtomicLong(System.nanoTime())
+    private fun nextTempId(): Long = tempIds.incrementAndGet()
 
     val plugins: Flow<List<InstalledCsPlugin>> =
         pluginDao.observeOfType(AddonType.CLOUDSTREAM_REPO)
@@ -166,7 +195,7 @@ class CsRepository(
     suspend fun addDirectCs3(url: String, recordManual: Boolean = true): CsRepoAdded {
         if (addonDao.countBySourceUrl(url) > 0) throw AddonException(Kind.AlreadyAdded)
 
-        val tempId = System.nanoTime()
+        val tempId = nextTempId()
         val contents = cs3Downloader.download(url, "", tempId)
 
         val parsed = runCatching {
@@ -241,6 +270,157 @@ class CsRepository(
             installed = 1,
             skipped = 0,
         )
+    }
+
+    // ---------------------------------------------------------------------------
+    // Güncelle
+    // ---------------------------------------------------------------------------
+
+    /**
+     * Deponun eklenti listelerini yeniden indirip kurulu eklentilerle karşılaştırır ([PluginUpdateRules]).
+     * Bir liste indirilemezse kaldırılan hesaplanmaz (yanlışlıkla silinmesin); hiçbiri indirilemezse hata.
+     * Doğrudan `.cs3` deposunda dosya geçici olarak indirilip özeti karşılaştırılır, sonra silinir.
+     * @throws AddonException depo/listeler indirilemez ya da bozuksa.
+     */
+    suspend fun checkForUpdates(repoId: Long): CsUpdatePlan {
+        val repo = addonDao.byId(repoId) ?: throw AddonException(Kind.UnsupportedKind)
+        val existing = pluginDao.ofRepo(repoId)
+        if (existing.size == 1 && existing[0].scriptUrl == repo.sourceUrl) return checkDirect(repo, existing[0])
+
+        val root = CsRepoManifestParser.parseRoot(fetcher.fetch(repo.sourceUrl), baseUrl = repo.sourceUrl)
+        val lists = fetchAllPluginLists(root.pluginLists, repo.sourceUrl)
+        if (root.pluginLists.isNotEmpty() && lists.failedLists == root.pluginLists.size) {
+            throw AddonException(Kind.Network, "plugin lists")
+        }
+        val remoteByKey = lists.entries.associateBy { it.internalName }
+        val byKey = existing.associateBy { it.pluginId }
+        val diff = PluginUpdateRules.diff(
+            locals = existing.map { PluginUpdateRules.Local(it.pluginId, it.version, it.sha256) },
+            remotes = lists.entries.map {
+                PluginUpdateRules.Remote(it.internalName, it.version.toString(), normalizeSha256(it.fileHash))
+            },
+            checkFileWhenNoHash = false,
+        )
+        val removed = if (lists.failedLists == 0) diff.removed.mapNotNull { byKey[it] } else emptyList()
+        val changed = diff.changed.mapNotNull { remoteByKey[it] }
+        val added = diff.added.mapNotNull { remoteByKey[it] }
+        val subRepos = (root.subRepos + lists.subRepos)
+            .distinctBy { PluginRepoRequestRules.normalizeUrl(it.url) }
+            .filter { PluginRepoRequestRules.normalizeUrl(it.url) != PluginRepoRequestRules.normalizeUrl(repo.sourceUrl) }
+        Log.d(UPDATE_TAG, "denetim: depo=${repo.name} değişen=${changed.size} yeni=${added.size} kalkan=${removed.size} " +
+            "indirilemeyen_liste=${lists.failedLists}")
+        return CsUpdatePlan(
+            repoId = repoId,
+            repoName = repo.name,
+            changed = changed.map { it.name },
+            added = added.map { it.name },
+            removed = removed.map { it.name },
+            changedEntries = changed,
+            addedEntries = added,
+            removedIds = removed.map { it.id },
+            subRepos = subRepos,
+        )
+    }
+
+    private suspend fun checkDirect(repo: AddonEntity, row: PluginEntity): CsUpdatePlan {
+        val tempId = nextTempId()
+        val contents = try {
+            cs3Downloader.download(row.scriptUrl, "", tempId)
+        } finally {
+            store.delete(tempId)
+        }
+        val version = runCatching {
+            ((PlayJson.parseToJsonElement(contents.pluginManifest) as? JsonObject)?.get("version") as? JsonPrimitive)?.content
+        }.getOrNull() ?: row.version
+        val change = PluginUpdateRules.change(
+            PluginUpdateRules.Local(row.pluginId, row.version, row.sha256),
+            PluginUpdateRules.Remote(row.pluginId, version ?: "0", contents.sha256),
+            checkFileWhenNoHash = false,
+        )
+        val changed = change == PluginUpdateRules.Change.VersionUp || change == PluginUpdateRules.Change.HashChanged
+        val entry = CsPluginEntry(
+            internalName = row.pluginId, name = row.name, url = row.scriptUrl,
+            version = version?.toIntOrNull() ?: 1, apiVersion = 1,
+            // Uygulamada aynı dosya beklenir: arada değişirse özet tutmaz, eski kod kalır.
+            fileHash = contents.sha256, fileSize = contents.sizeBytes, authors = emptyList(),
+            description = row.description, language = row.contentLanguage,
+            tvTypes = row.supportedTypes.split(',').filter { it.isNotBlank() },
+        )
+        Log.d(UPDATE_TAG, "denetim: depo=${repo.name} (tek dosya) değişen=${if (changed) 1 else 0}")
+        return CsUpdatePlan(
+            repoId = repo.id,
+            repoName = repo.name,
+            changed = if (changed) listOf(row.name) else emptyList(),
+            added = emptyList(),
+            removed = emptyList(),
+            changedEntries = if (changed) listOf(entry) else emptyList(),
+            addedEntries = emptyList(),
+            removedIds = emptyList(),
+        )
+    }
+
+    /**
+     * [checkForUpdates] planını uygular. Değişen eklenti önce geçici dosyaya indirilir, özeti doğrulanır, sonra eskisinin
+     * yerine konur ([CsDexStore.replace]); indirme ya da doğrulama tutmazsa eski kod ve kayıt aynen kalır. Açık/kapalı durumu
+     * korunur; yeniler [RepoInstallPolicy]'ye göre gelir; listeden kalkanlar silinir; yeni alt depolar onaya gönderilir.
+     * Çalışan sağlayıcılar ([com.lagradost.cloudstream3.APIHolder]) değiştirilmez: yeni kod yeniden başlatınca yüklenir.
+     */
+    suspend fun applyUpdate(plan: CsUpdatePlan): CsUpdateResult {
+        val repo = addonDao.byId(plan.repoId) ?: throw AddonException(Kind.UnsupportedKind)
+        val existing = pluginDao.ofRepo(plan.repoId).associateBy { it.pluginId }
+        var updated = 0
+        var skipped = 0
+        var replaced = false
+        val gate = Semaphore(parallelDownloads)
+        val results = coroutineScope {
+            plan.changedEntries.mapNotNull { entry -> existing[entry.internalName]?.let { entry to it } }.map { (entry, row) ->
+                async(Dispatchers.IO) { gate.withPermit { replaceOne(entry, row) } }
+            }.awaitAll()
+        }
+        for (ok in results) if (ok) { updated++; replaced = true } else skipped++
+        skipped += plan.changedEntries.count { it.internalName !in existing }
+
+        val adds = if (plan.addedEntries.isNotEmpty()) downloadAll(plan.addedEntries, plan.repoId) else emptyList()
+        updated += adds.count { it.success }
+        skipped += adds.count { !it.success }
+
+        for (id in plan.removedIds) {
+            store.delete(id)
+            pluginDao.delete(id)
+            updated++
+        }
+        if (plan.subRepos.isNotEmpty()) onSubReposDiscovered?.invoke(repo.sourceUrl, plan.subRepos)
+        Log.d(UPDATE_TAG, "uygulandı: depo=${repo.name} güncellenen=$updated atlanan=$skipped kod_değişti=$replaced")
+        return CsUpdateResult(updated, skipped, replaced)
+    }
+
+    /** Tek eklentiyi güvenle yeniler; başarısızsa eski dosya ve kayıt aynen kalır. */
+    private suspend fun replaceOne(entry: CsPluginEntry, row: PluginEntity): Boolean {
+        val tempId = nextTempId()
+        val contents = try {
+            cs3Downloader.download(entry.url, entry.fileHash, tempId)
+        } catch (e: Exception) {
+            store.delete(tempId)
+            val reason = (e as? AddonException)?.kind?.name ?: e.javaClass.simpleName
+            Log.d(UPDATE_TAG, "atlandı: ${entry.name} neden=$reason (eski kod kaldı)")
+            return false
+        }
+        if (!PluginUpdateRules.matchesExpected(normalizeSha256(entry.fileHash), contents.sha256) || !store.replace(tempId, row.id)) {
+            store.delete(tempId)
+            Log.d(UPDATE_TAG, "atlandı: ${entry.name} neden=yerine-konamadı (eski kod kaldı)")
+            return false
+        }
+        val next = PluginUpdateRules.afterUpdate(
+            PluginUpdateRules.Installed(row.enabled, row.version, row.sha256), entry.version.toString(), contents.sha256,
+        )
+        pluginDao.updateInfo(
+            id = row.id, name = entry.name, version = next.version, description = entry.description,
+            filename = entry.url.substringAfterLast('/'), scriptUrl = entry.url,
+            supportedTypes = entry.tvTypes.joinToString(","), contentLanguage = entry.language, hasSettings = row.hasSettings,
+            sha256 = next.sha256, sizeBytes = contents.sizeBytes,
+        )
+        Log.d(UPDATE_TAG, "güncellendi: ${entry.name} sürüm=${row.version}->${next.version}")
+        return true
     }
 
     // ---------------------------------------------------------------------------
@@ -348,11 +528,14 @@ class CsRepository(
     private class PluginListsResult(
         val entries: List<CsPluginEntry>,
         val subRepos: List<PluginRepoItem>,
+        /** İndirilemeyen ya da çözümlenemeyen liste sayısı. */
+        val failedLists: Int = 0,
     )
 
     private suspend fun fetchAllPluginLists(listUrls: List<String>, baseUrl: String): PluginListsResult {
         val entries = mutableListOf<CsPluginEntry>()
         val discoveredSubRepos = mutableListOf<PluginRepoItem>()
+        var failed = 0
         for (listUrl in listUrls) {
             try {
                 val raw = fetcher.fetch(listUrl)
@@ -365,16 +548,19 @@ class CsRepository(
                         discoveredSubRepos += PluginRepoItem(name = nested.name, url = listUrl)
                         discoveredSubRepos += nested.subRepos
                     } else {
-                        Log.d(TAG, "fetchAllPluginLists: boş/çözümlenemedi host=${listUrl.toHttpUrlOrNull()?.host} bytes=${raw.length}")
+                        failed++
+                        Log.d(TAG, "fetchAllPluginLists: boş/çözümlenemedi bytes=${raw.length}")
                     }
                 }
             } catch (e: Exception) {
-                Log.d(TAG, "fetchAllPluginLists: indirilemedi host=${listUrl.toHttpUrlOrNull()?.host} ${e.javaClass.simpleName}: ${e.message}")
+                failed++
+                Log.d(TAG, "fetchAllPluginLists: indirilemedi ${e.javaClass.simpleName}")
             }
         }
         return PluginListsResult(
             entries = entries.distinctBy { it.internalName }.take(CsRepoManifestParser.MAX_PLUGINS),
             subRepos = discoveredSubRepos.distinctBy { PluginRepoRequestRules.normalizeUrl(it.url) },
+            failedLists = failed,
         )
     }
 
@@ -394,7 +580,7 @@ class CsRepository(
     private suspend fun downloadOne(entry: CsPluginEntry, repoId: Long): Dl {
         return try {
             // Geçici bir id ile geçici dosya yolu belirle; eklenti satırı eklendikten sonra gerçek id alınır.
-            val tempId = System.nanoTime()
+            val tempId = nextTempId()
             val contents = cs3Downloader.download(entry.url, entry.fileHash, tempId)
 
             // Veritabanı satırını ekle
@@ -429,7 +615,7 @@ class CsRepository(
 
             Dl(entry, true)
         } catch (e: AddonException) {
-            Log.d(TAG, "downloadOne: ${entry.internalName} başarısız host=${entry.url.toHttpUrlOrNull()?.host} kind=${e.kind} detail=${e.detail}")
+            Log.d(TAG, "downloadOne: ${entry.internalName} başarısız kind=${e.kind} detail=${e.detail}")
             val reason = when (e.kind) {
                 Kind.Http -> "http:${e.detail.orEmpty()}"
                 Kind.TooLarge -> "toolarge"

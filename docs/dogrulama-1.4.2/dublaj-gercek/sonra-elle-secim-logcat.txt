@@ -1,0 +1,4 @@
+12-20 18:47:10.536 D/PlayMatch( 2302): ses kararı: neden=elle-secim, eski=altyazılı/Ace, yeni=altyazılı/Enel
+12-20 18:47:10.536 D/PlayMatch( 2302): kaynak başlatılıyor: Enel (<sunucu>) başlangıç=2.5 dk
+12-20 18:47:13.251 D/PlayMatch( 2302): ilk kare: Enel (faz=Starting)
+12-20 18:47:13.275 D/PlayMatch( 2302): süre kontrolü kaynak=Enel (<sunucu>) süre=55.4 dk beklenen=45 dk tür=Tv -> Ok

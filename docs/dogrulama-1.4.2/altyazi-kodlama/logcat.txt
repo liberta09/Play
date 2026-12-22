@@ -1,0 +1,21 @@
+﻿12-20 15:09:22.395 D/PlaySubs(12432): videonun içindeki altyazılar: []
+12-20 15:09:22.396 D/PlaySubs(12432): seçim: kapalı
+12-20 15:09:22.751 D/PlaySubs(12432): altyazı içerik=tv:999999986:1:2 hatırlanan dil=yok
+12-20 15:09:23.025 D/PlaySubs(12432): kaynak=OpenSubtitles içerik=tt0000086:1:2 sonuç=0 diller={}
+12-20 15:09:25.180 D/PlaySubs(12432): kaynak=AltyazıDB içerik=tt0000086:1:2 sonuç=0 diller={}
+12-20 15:09:25.200 D/PlaySubs(12432): kaynak=AltyazıTR içerik=tt0000086:1:2 sonuç=0 diller={}
+12-20 15:09:26.326 D/PlaySubs(12432): seçim: Source Test Altyazi dil=tr
+12-20 15:09:26.355 I/PlayMatch(12432): altyazı kodlaması=utf8
+12-20 15:09:26.407 D/PlaySubs(12432): yüklendi tür=Source kaynak=Test Altyazi dil=tr satır=300 kodlama=UTF-8 önbellek=false
+12-20 15:11:22.218 D/PlaySubs(12432): seçim: Source Test Altyazi dil=tr
+12-20 15:11:22.229 I/PlayMatch(12432): altyazı kodlaması=windows-1254
+12-20 15:11:22.264 D/PlaySubs(12432): yüklendi tür=Source kaynak=Test Altyazi dil=tr satır=300 kodlama=windows-1254 önbellek=false
+12-20 15:11:22.279 D/PlaySubs(12432): altyazı dil kaydı içerik=tv:999999986 dil=tr
+12-20 15:11:41.340 D/PlaySubs(12432): seçim: Source Test Altyazi dil=tr
+12-20 15:11:41.413 I/PlayMatch(12432): altyazı kodlaması=onarildi
+12-20 15:11:41.423 D/PlaySubs(12432): yüklendi tür=Source kaynak=Test Altyazi dil=tr satır=300 kodlama=UTF-8 önbellek=false
+12-20 15:11:41.423 D/PlaySubs(12432): altyazı dil kaydı içerik=tv:999999986 dil=tr
+12-20 15:12:12.063 D/PlaySubs(12432): seçim: Source Test Altyazi dil=tr
+12-20 15:12:12.124 I/PlayMatch(12432): altyazı kodlaması=utf8-karisik
+12-20 15:12:12.134 D/PlaySubs(12432): yüklendi tür=Source kaynak=Test Altyazi dil=tr satır=300 kodlama=UTF-8 önbellek=false
+12-20 15:12:12.135 D/PlaySubs(12432): altyazı dil kaydı içerik=tv:999999986 dil=tr

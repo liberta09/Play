@@ -333,6 +333,7 @@ private fun DetailDto.toDetail(
         .take(CAST_COUNT)
         .map { CastMember(it.id, it.name.orEmpty(), it.character.orEmpty().trim(), it.profilePath) },
     originalTitle = (originalTitle ?: originalName)?.takeIf { it.isNotBlank() },
+    originalLanguage = originalLanguage?.takeIf { it.isNotBlank() },
     alternativeTitles = alternativeTitleList(),
     similar = RelatedMediaRanking.rank(
         type = type,

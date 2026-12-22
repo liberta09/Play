@@ -1,0 +1,12 @@
+# Power S01E01, DiziYou dublajlı, OpenSubtitles Türkçe altyazı (elle seçildi), 'Otomatik eşitle'ye basıldı. Kaynak: logcat PlayMatch (adres içeren satırlarda ana makine <sunucu> ile değiştirildi).
+# Aynı oturumun önceki satırları (21:45'te okundu; logcat ana tamponu sonra döndü):
+12-21 21:45:07.398  7279  7279 D PlayMatch: ses kararı: neden=otomatik-dublaj-gecisi, eski=altyazılı/Ace, yeni=dublajlı/DiziYou
+12-21 21:45:07.398  7279  7279 D PlayMatch: kaynak başlatılıyor: DiziYou (<sunucu>) başlangıç=0.3 dk
+12-21 21:45:08.391  7279  7279 D PlayMatch: ilk kare: DiziYou (faz=Starting)
+12-21 21:45:08.392  7279  7279 D PlayMatch: kaynak araması oynatmaya öncelik için durduruluyor (ilk kareden 20240ms sonra, dublaj çalıyor)
+
+12-21 21:46:27.939  7279  7279 I PlayMatch: altyazı seçimi: kaynak=internet dil=tr sıra=2/11 neden=elle
+12-21 21:46:46.347  7279  7279 I PlayMatch: altyazı otomatik eşitleme başlatılmadı: dublajlı ses neden=DubbedSource
+
+# 'otomatik eşitleme başladı' satırı: 0
+# FATAL/ANR/VerifyError: 0

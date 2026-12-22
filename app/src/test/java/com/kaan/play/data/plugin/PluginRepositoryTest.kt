@@ -535,6 +535,76 @@ class PluginRepositoryTest {
     }
 
     @Test
+    fun sameVersionChangedFileIsFoundByDownloadingWhenManifestHasNoHash() = runTest {
+        stock("a", "b")
+        plugins.addFetched(repoUrl, manifestText)
+        val repoId = db.addonRows.value.single().id
+        val a = db.pluginRows.value.first { it.pluginId == "a" }
+        plugins.setPluginEnabled(a.id, false)
+
+        // Yazar kodu değiştirdi, sürümü artırmadı, manifest özet vermiyor.
+        val newCode = "async function getStreams() { return [{url:'https://y/'}]; } module.exports = { getStreams };"
+        code["https://example.com/repo/providers/a.js"] = newCode
+        val plan = plugins.checkForUpdates(repoId)
+        assertEquals(listOf("Kaz a"), plan.changed)
+        assertTrue(plan.added.isEmpty() && plan.removed.isEmpty())
+
+        val before = fetched.count { it == "C:https://example.com/repo/providers/a.js" }
+        val result = plugins.applyUpdate(plan)
+        assertEquals(1, result.updated)
+        // Denetimde indirilen kod kullanıldı, yeniden indirilmedi.
+        assertEquals(before, fetched.count { it == "C:https://example.com/repo/providers/a.js" })
+        val row = db.pluginRows.value.first { it.pluginId == "a" }
+        assertEquals(newCode, store.files[row.id])
+        assertEquals(PluginRepository.sha256(newCode), row.sha256)
+        assertFalse("kapalı kazıyıcı kapalı kalmalı", row.enabled)
+        assertTrue(plugins.checkForUpdates(repoId).isEmpty)
+    }
+
+    @Test
+    fun manifestHashDecidesWithoutDownloadingAndBrokenFileKeepsOldCode() = runTest {
+        stock("a")
+        val goodHash = PluginRepository.sha256(good)
+        manifestText = manifest(scraper("a", extra = ""","sha256":"sha256-$goodHash""""))
+        plugins.addFetched(repoUrl, manifestText)
+        val repoId = db.addonRows.value.single().id
+
+        // Aynı sürüm, aynı özet: güncel ve kod indirilmez.
+        val downloadsBefore = fetched.count { it.startsWith("C:") }
+        assertTrue(plugins.checkForUpdates(repoId).isEmpty)
+        assertEquals(downloadsBefore, fetched.count { it.startsWith("C:") })
+
+        // Aynı sürüm, manifest yeni özet veriyor ama sunucudaki dosya ona uymuyor (bozuk): bulunur, uygulanınca eski kod kalır.
+        val other = "async function getStreams() { return [1]; } module.exports = { getStreams };"
+        manifestText = manifest(scraper("a", extra = ""","fileHash":"${PluginRepository.sha256(other)}""""))
+        val plan = plugins.checkForUpdates(repoId)
+        assertEquals(listOf("Kaz a"), plan.changed)
+        assertEquals(downloadsBefore, fetched.count { it.startsWith("C:") })
+        val r = plugins.applyUpdate(plan)
+        assertEquals(1, r.skipped)
+        assertEquals(good, store.files[db.pluginRows.value.single().id])
+        assertEquals(goodHash, db.pluginRows.value.single().sha256)
+
+        // Sunucu doğru dosyayı koyunca güncellenir.
+        code["https://example.com/repo/providers/a.js"] = other
+        val r2 = plugins.applyUpdate(plugins.checkForUpdates(repoId))
+        assertEquals(1, r2.updated)
+        assertEquals(other, store.files[db.pluginRows.value.single().id])
+    }
+
+    @Test
+    fun uncheckableFileIsReportedNotChanged() = runTest {
+        stock("a")
+        manifestText = manifest(scraper("a"))
+        plugins.addFetched(repoUrl, manifestText)
+        val repoId = db.addonRows.value.single().id
+        failing["https://example.com/repo/providers/a.js"] = AddonException(Kind.Http, "404")
+        val plan = plugins.checkForUpdates(repoId)
+        assertTrue(plan.isEmpty)
+        assertEquals(listOf("Kaz a"), plan.uncheckable)
+    }
+
+    @Test
     fun fileStoreWritesAtomicallyAndUsesOnlyNumbersAsNames() {
         val dir = java.io.File.createTempFile("plugins", "").also { it.delete(); it.mkdirs() }
         try {

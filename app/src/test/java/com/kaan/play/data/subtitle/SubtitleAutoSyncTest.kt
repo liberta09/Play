@@ -81,6 +81,19 @@ class SubtitleAutoSyncTest {
     }
 
     @Test
+    fun `hız düzeltmeli doğru eşleme teyitten geçer`() {
+        // decide = analyze + 1 dışı hız teyidi (son 10 sn çıkarılınca da aynı eşleme eşikleri geçmeli).
+        val cues = dialogue(4, 7_200_000)
+        val rate = 25.0 / (24000.0 / 1001.0)
+        val truth = SubtitleSync(1_100L, rate)
+        val d = SubtitleAutoSync.decide(cues, speech(cues, truth, 3_000_000, 120_000), final = true)
+        assertEquals(d.logSummary(), AutoSyncDecision.Verdict.Apply, d.verdict)
+        assertEquals(rate, d.sync!!.rate, 1e-9)
+        assertMapping(truth, d.sync, 3_060_000)
+        assertTrue(!d.rateUnconfirmed)
+    }
+
+    @Test
     fun `filmin başlarında 25 - 24 oranı, 1 hızındaki yakın kaymaya tercih edilir`() {
         // Gerçek cihaz örneği (25 kare/sn için hazırlanmış altyazı, 6. dakika): 1 hızında ≈17 sn kayma da aranan aralıkta;
         // dinlenen 2 dk içinde satır aralıkları %4 gerilmiş olduğundan oranlı eşleme ayırt edilir. Log 1 hızının en iyisini de yazar.
@@ -170,9 +183,11 @@ class SubtitleAutoSyncTest {
     }
 
     @Test
-    fun `güçlü sonuçta 2 dk beklenmeden erken biter`() {
+    fun `güçlü sonuçta 3 dk beklenmeden erken biter`() {
+        // 1.4.2: erken bitiş eşiği sıkılaştı (gerçek seste eski algoritma 50 sn'de z 8,6 ile yanlış uyguluyordu). Eski
+        // 60 sn'lik pencere (z 4,5–5,9) artık beklenir; 90 sn'de karar çıkar (yine 3 dk dolmadan).
         val cues = dialogue(13, 7_200_000)
-        val ref = SubtitleAutoSync.speechReference(speech(cues, SubtitleSync(-2_300L), 900_000, 60_000, noiseBursts = 3))
+        val ref = SubtitleAutoSync.speechReference(speech(cues, SubtitleSync(-2_300L), 1_800_000, 90_000, noiseBursts = 3))
         val d = SubtitleAutoSync.analyze(cues, ref, final = false)
         assertEquals(d.logSummary(), AutoSyncDecision.Verdict.Apply, d.verdict)
         assertEquals(-2_300.0, d.sync!!.offsetMs.toDouble(), 300.0)
@@ -184,7 +199,7 @@ class SubtitleAutoSyncTest {
         val cues = dialogue(14, 3 * 3_600_000L)
         assertTrue("satır ${cues.size}", cues.size > 1000)
         val collector = SpeechCollector()
-        val all = speech(cues, SubtitleSync(5_000L), 10_200_000, 150_000)
+        val all = speech(cues, SubtitleSync(5_000L), 10_200_000, 200_000)
         collector.add(all)
         assertEquals(SubtitleAutoSync.MAX_BINS, collector.size)
         assertTrue(collector.full)
@@ -261,6 +276,21 @@ class SpeechBandMeterTest {
         assertTrue("bant içi $inBand", inBand > 0.8)
         assertTrue("60 Hz $low", low < 0.05)
         assertTrue("12 kHz $high", high < 0.05)
+    }
+
+    @Test
+    fun `alçak ve yüksek bant ölçüleri ile 10 ms alt dilimler`() {
+        val rate = 48_000
+        val lowBins = run(SpeechBandMeter(rate).apply { reset(0) }, tone(60.0, rate, 1_000)).drop(2)
+        val highBins = run(SpeechBandMeter(rate).apply { reset(0) }, tone(9_000.0, rate, 1_000)).drop(2)
+        val midBins = run(SpeechBandMeter(rate).apply { reset(0) }, tone(1_000.0, rate, 1_000)).drop(2)
+        assertTrue(lowBins.all { it.low / it.total > 0.8 && it.high / it.total < 0.05 })
+        assertTrue(highBins.all { it.high / it.total > 0.8 && it.low / it.total < 0.05 })
+        assertTrue(midBins.all { it.low / it.total < 0.1 && it.high / it.total < 0.1 })
+        assertTrue(midBins.all { it.sub.size == 10 })
+        // Alt dilimlerin ortalaması dilimin bant gücüdür.
+        val b = midBins.first()
+        assertEquals(b.band.toDouble(), b.sub.average(), b.band * 0.01)
     }
 
     @Test

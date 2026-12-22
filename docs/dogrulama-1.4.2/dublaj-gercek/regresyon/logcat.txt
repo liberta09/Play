@@ -1,0 +1,23 @@
+# Release (R8) regresyonu, düzeltme sonrası (4cea097), LDPlayer, 2026-12-20 18:51:01-18:57:39 (logcat -v time, tamamı)
+# Sayım (tam kayıt, 10785 satır): FATAL EXCEPTION=0, VerifyError=0, 'ANR in'=0, crash tamponu boş; uygulama süreci pid 3479 baştan sona aynı.
+# Aşağıda yalnızca com.kaan.play süreç/etkinlik, FATAL / VerifyError / ANR ve PlayMatch kaynak satırları (sunucu adları çıkarıldı).
+
+12-20 18:51:01.543 I/ActivityManager( 1606): START u0 {flg=0x10000000 cmp=com.kaan.play/.MainActivity} from uid 2000
+12-20 18:51:01.607 I/ActivityManager( 1606): Start proc 3479:com.kaan.play/u0a211 for activity com.kaan.play/.MainActivity
+12-20 18:51:02.238 I/ActivityManager( 1606): Displayed com.kaan.play/.MainActivity: +694ms
+12-20 18:51:47.521 I/ActivityManager( 1606): START u0 {cmp=com.kaan.play/.ui.player.PlayerActivity (has extras)} from uid 10211
+12-20 18:51:51.274 D/PlayMatch( 3479): kaynak başlatılıyor: Imu (<sunucu>) başlangıç=0.6 dk
+12-20 18:51:52.639 D/PlayMatch( 3479): ilk kare: Imu (faz=Starting)
+12-20 18:52:02.641 D/PlayMatch( 3479): kaynak araması oynatmaya öncelik için durduruluyor (ilk kareden 10000ms sonra)
+12-20 18:53:22.838 I/ActivityManager( 1606): START u0 {cmp=com.kaan.play/.ui.player.PlayerActivity (has extras)} from uid 10211
+12-20 18:53:26.444 D/PlayMatch( 3479): kaynak başlatılıyor: Imu (<sunucu>) başlangıç=6.2 dk
+12-20 18:53:28.024 D/PlayMatch( 3479): ilk kare: Imu (faz=Starting)
+12-20 18:53:35.851 I/ActivityManager( 1606): Start proc 4444:com.android.chrome:sandboxed_process0/u0i26 for webview_service com.kaan.play/org.chromium.content.app.SandboxedProcessService0
+12-20 18:53:38.025 D/PlayMatch( 3479): kaynak araması oynatmaya öncelik için durduruluyor (ilk kareden 10000ms sonra)
+12-20 18:54:58.650 I/ActivityManager( 1606): START u0 {cmp=com.kaan.play/.ui.player.PlayerActivity (has extras)} from uid 10211
+12-20 18:55:02.311 D/PlayMatch( 3479): kaynak başlatılıyor: Ace (<sunucu>) başlangıç=3.3 dk
+12-20 18:55:06.774 D/PlayMatch( 3479): ilk kare: Ace (faz=Starting)
+12-20 18:55:16.777 D/PlayMatch( 3479): kaynak araması oynatmaya öncelik için durduruluyor (ilk kareden 10000ms sonra)
+12-20 18:56:34.368 I/ActivityManager( 1606): START u0 {cmp=com.kaan.play/.ui.player.PlayerActivity (has extras)} from uid 10211
+12-20 18:56:34.868 D/PlayMatch( 3479): kaynak başlatılıyor: Anthology — Canlı TV (<sunucu>) başlangıç=0.0 dk
+12-20 18:56:36.044 D/PlayMatch( 3479): ilk kare: Anthology — Canlı TV (faz=Starting)

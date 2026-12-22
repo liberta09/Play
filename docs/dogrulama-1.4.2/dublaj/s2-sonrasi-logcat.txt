@@ -1,0 +1,23 @@
+﻿12-20 14:46:11.591 D/PlayMatch(11090): Akış sonucu (Test Altyazi): toplam=1 kabul=1 başlık='DublajTesti'
+12-20 14:46:11.603 D/PlayMatch(11090): Akış sonucu (Test Dublaj): toplam=1 kabul=1 başlık='DublajTesti'
+12-20 14:46:14.970 D/PlayMatch(11090): kaynak başlatılıyor: Test Altyazi (127.0.0.1) başlangıç=0.0 dk
+12-20 14:46:15.137 I/PlayMatch(11090): ses parçaları: audio/mp4a-latm 1k dil=en destek=evet seçili=evet etiketler=[en/-]
+12-20 14:46:15.198 I/PlayMatch(11090): Video çözücü: decoder=OMX.google.h264.decoder tür=yazılım süre=16ms
+12-20 14:46:15.198 I/PlayMatch(11090): video biçimi: 320x180 bitrate=-1 konum=0ms
+12-20 14:46:15.199 I/PlayMatch(11090): Ses çözücü: decoder=OMX.google.aac.decoder süre=13ms
+12-20 14:46:15.199 I/PlayMatch(11090): ses biçimi: dil=en etiket=- kanal=1 bitrate=-1 tür=audio/mp4a-latm konum=0ms
+12-20 14:46:15.200 D/PlayMatch(11090): ilk kare: Test Altyazi (faz=Starting)
+12-20 14:46:15.204 D/PlayMatch(11090): süre kontrolü kaynak=Test Altyazi (127.0.0.1) süre=20.0 dk beklenen=? dk tür=Tv -> Unknown
+12-20 14:46:21.656 D/PlayMatch(11090): otomatik dublaj gecisi: eski=Test Altyazi (127.0.0.1) yeni=Test Dublaj (127.0.0.1) (gecis=1)
+12-20 14:46:21.656 D/PlayMatch(11090): ses kararı: neden=otomatik-dublaj-gecisi, eski=altyazılı/Test Altyazi, yeni=dublajlı/Test Dublaj
+12-20 14:46:21.657 D/PlayMatch(11090): kaldığı yer: başlangıç=0.0 konum=0.1 süre=20.0 dk oynanan=6450 ms sarıldı=false -> 0.1 dk
+12-20 14:46:21.657 D/PlayMatch(11090): kaynak başlatılıyor: Test Dublaj (127.0.0.1) başlangıç=0.1 dk
+12-20 14:46:21.838 I/PlayMatch(11090): ses parçaları: audio/mp4a-latm 1k dil=und destek=evet seçili=evet; audio/mp4a-latm 1k dil=und destek=evet seçili=hayır etiketler=[und/-; und/-]
+12-20 14:46:21.849 I/PlayMatch(11090): video biçimi: 320x180 bitrate=-1 konum=6380ms
+12-20 14:46:21.850 I/PlayMatch(11090): ses biçimi: dil=und etiket=- kanal=1 bitrate=-1 tür=audio/mp4a-latm konum=6380ms
+12-20 14:46:21.855 D/PlayMatch(11090): ilk kare olayı yok sayıldı (eski kaynaktan kalma): Test Dublaj
+12-20 14:46:21.864 D/PlayMatch(11090): süre kontrolü kaynak=Test Dublaj (127.0.0.1) süre=20.0 dk beklenen=? dk tür=Tv -> Unknown
+12-20 14:46:22.108 D/PlayMatch(11090): ilk kare koruma penceresinden sonra doğrulandı: Test Dublaj
+12-20 14:46:22.108 D/PlayMatch(11090): ilk kare: Test Dublaj (faz=Starting)
+12-20 14:46:29.114 D/PlayMatch(11090): Türkçe ses etiketle doğrulanamadı; etiketsiz parça var, kaynak ve ses korunuyor
+12-20 14:46:32.110 D/PlayMatch(11090): kaynak araması oynatmaya öncelik için durduruluyor (ilk kareden 10000ms sonra)

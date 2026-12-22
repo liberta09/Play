@@ -218,7 +218,9 @@ fun SourcePanel(
     val current = if (coordinator == null) offlineStream else coordinator.current?.takeIf {
         coordinator.phase == SourcePhase.Playing || coordinator.phase == SourcePhase.Starting
     }
-    var staged by remember { mutableStateOf(current) }
+    // Kullanıcının panelde dokunduğu kaynak; dokunulmadıysa panel çalanı canlı gösterir ve Uygula kaynağa dokunmaz (SourcePanelRules).
+    var userPick by remember { mutableStateOf<PlayableStream?>(null) }
+    val staged = SourcePanelRules.shown(userPick, current)
     var subChoice by remember { mutableStateOf<SubChoice>(SubChoice.Keep) }
     var sort by remember { mutableStateOf(SourceSort.Recommended) }
     var filter by remember { mutableStateOf(AudioFilter.All) }
@@ -248,8 +250,8 @@ fun SourcePanel(
         onDismiss = onDismiss,
         onApply = {
             onDismiss()
-            val pick = staged
-            if (coordinator != null && pick != null && pick.url != current?.url) coordinator.pick(pick)
+            val pick = userPick
+            if (coordinator != null && pick != null && SourcePanelRules.shouldSwitch(pick.url, current?.url)) coordinator.pick(pick)
             when (val c = subChoice) {
                 SubChoice.Keep -> Unit
                 SubChoice.Off -> subtitles.choose(null)
@@ -316,7 +318,7 @@ fun SourcePanel(
                             embeddedDub = embeddedDub,
                             sizeText = if (ctx.isLive) null else SizeText.format(SourceRanking.sizeOf(s, ctx.sizes), locale),
                             blacklisted = ctx.isBlacklistedHost(s.url),
-                            onClick = { staged = s },
+                            onClick = { userPick = s },
                             modifier = if (staged?.url == s.url) Modifier.focusRequester(focus) else Modifier,
                         )
                     }

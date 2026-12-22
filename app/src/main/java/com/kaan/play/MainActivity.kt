@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kaan.play.data.settings.ThemeMode
 import com.kaan.play.data.settings.ThemeRules
+import com.kaan.play.data.link.OpenLinkParser
 import com.kaan.play.data.plugin.DeepLink
 import com.kaan.play.data.subtitle.DebugEndpoints
 import com.kaan.play.ui.player.PlayerNoticeLogic
@@ -88,6 +89,11 @@ class MainActivity : AppCompatActivity() {
                 if (uri.host == "127.0.0.1" || uri.host == "localhost") {
                     com.kaan.play.data.cloudstream.PlayNetworkGuard.allowLoopbackPort(uri.port)
                 }
+            }
+            // Sahte eklenti deposu sunucusu (eklenti güncelleme denetimi): --ei play_test_repo_port N (adb reverse ile).
+            // Yalnızca bu loopback portu açılır; yayın derlemesinde okunmaz.
+            intent.getIntExtra("play_test_repo_port", 0).takeIf { it in 1..65535 }?.let {
+                com.kaan.play.data.cloudstream.PlayNetworkGuard.allowLoopbackPort(it)
             }
             if (intent.hasExtra("simulate_release")) {
                 PlayerNoticeLogic.simulateRelease = intent.getBooleanExtra("simulate_release", false)
@@ -321,6 +327,9 @@ class MainActivity : AppCompatActivity() {
                     if (intent?.hasExtra("play_test_offline_seconds") == true) {
                         playIntent.putExtra("play_test_offline_seconds", intent.getIntExtra("play_test_offline_seconds", 0))
                     }
+                    if (intent?.getBooleanExtra("play_autosync_full", false) == true) {
+                        playIntent.putExtra("play_autosync_full", true)
+                    }
                     if (intent?.hasExtra("play_sleep_test_seconds") == true) {
                         playIntent.putExtra("play_sleep_test_seconds", intent.getIntExtra("play_sleep_test_seconds", 0))
                     }
@@ -378,6 +387,9 @@ class MainActivity : AppCompatActivity() {
                 if (intent?.hasExtra("play_test_offline_seconds") == true) {
                     playIntent.putExtra("play_test_offline_seconds", intent.getIntExtra("play_test_offline_seconds", 0))
                 }
+                if (intent?.getBooleanExtra("play_autosync_full", false) == true) {
+                    playIntent.putExtra("play_autosync_full", true)
+                }
                 if (intent?.hasExtra("play_sleep_test_seconds") == true) {
                     playIntent.putExtra("play_sleep_test_seconds", intent.getIntExtra("play_sleep_test_seconds", 0))
                 }
@@ -424,7 +436,17 @@ class MainActivity : AppCompatActivity() {
         when (uri.scheme) {
             "https" -> container.pendingAddonUrl.value = uri.toString()
             DeepLink.SCHEME -> {
-                if (uri.host == "party") {
+                if (uri.host == OpenLinkParser.HOST) {
+                    // play://open: yalnızca Detay açılır; geçersizse uygulama her zamanki gibi açılır.
+                    val params = if (uri.isHierarchical) uri.queryParameterNames.associateWith { uri.getQueryParameters(it) } else emptyMap()
+                    val link = OpenLinkParser.parse(uri.scheme, uri.host, params)
+                    if (link != null) {
+                        android.util.Log.i("PlayLink", link.logLine())
+                        container.pendingOpenLink.value = link
+                    } else {
+                        android.util.Log.i("PlayLink", "PlayLink open geçersiz bağlantı")
+                    }
+                } else if (uri.host == "party") {
                     val code = if (uri.isHierarchical) uri.getQueryParameter("code") else null
                     if (!code.isNullOrBlank()) {
                         container.pendingPartyCode.value = code.trim().uppercase()

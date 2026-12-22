@@ -1,0 +1,25 @@
+﻿12-20 14:39:42.788 D/PlayMatch(10603): Akış sonucu (Test Altyazi): toplam=1 kabul=1 başlık='DublajTesti'
+12-20 14:39:42.790 D/PlayMatch(10603): Akış sonucu (Test Dublaj): toplam=1 kabul=1 başlık='DublajTesti'
+12-20 14:39:46.214 D/PlayMatch(10603): kaynak başlatılıyor: Test Altyazi (127.0.0.1) başlangıç=0.0 dk
+12-20 14:39:46.388 I/PlayMatch(10603): ses parçaları: audio/mp4a-latm 1k dil=en destek=evet seçili=evet etiketler=[en/-]
+12-20 14:39:46.443 I/PlayMatch(10603): Video çözücü: decoder=OMX.google.h264.decoder tür=yazılım süre=13ms
+12-20 14:39:46.443 I/PlayMatch(10603): video biçimi: 320x180 bitrate=-1 konum=0ms
+12-20 14:39:46.444 I/PlayMatch(10603): Ses çözücü: decoder=OMX.google.aac.decoder süre=4ms
+12-20 14:39:46.444 I/PlayMatch(10603): ses biçimi: dil=en etiket=- kanal=1 bitrate=-1 tür=audio/mp4a-latm konum=0ms
+12-20 14:39:46.449 D/PlayMatch(10603): ilk kare: Test Altyazi (faz=Starting)
+12-20 14:39:46.451 D/PlayMatch(10603): süre kontrolü kaynak=Test Altyazi (127.0.0.1) süre=20.0 dk beklenen=? dk tür=Tv -> Unknown
+12-20 14:39:52.849 D/PlayMatch(10603): otomatik dublaj gecisi: eski=Test Altyazi (127.0.0.1) yeni=Test Dublaj (127.0.0.1) (gecis=1)
+12-20 14:39:52.849 D/PlayMatch(10603): ses kararı: neden=otomatik-dublaj-gecisi, eski=altyazılı/Test Altyazi, yeni=dublajlı/Test Dublaj
+12-20 14:39:52.849 D/PlayMatch(10603): kaldığı yer: başlangıç=0.0 konum=0.1 süre=20.0 dk oynanan=6398 ms sarıldı=false -> 0.1 dk
+12-20 14:39:52.850 D/PlayMatch(10603): kaynak başlatılıyor: Test Dublaj (127.0.0.1) başlangıç=0.1 dk
+12-20 14:39:53.019 I/PlayMatch(10603): ses parçaları: audio/mp4a-latm 1k dil=und destek=evet seçili=evet; audio/mp4a-latm 1k dil=und destek=evet seçili=hayır etiketler=[und/-; und/-]
+12-20 14:39:53.030 I/PlayMatch(10603): video biçimi: 320x180 bitrate=-1 konum=6324ms
+12-20 14:39:53.032 I/PlayMatch(10603): ses biçimi: dil=und etiket=- kanal=1 bitrate=-1 tür=audio/mp4a-latm konum=6324ms
+12-20 14:39:53.052 D/PlayMatch(10603): ilk kare olayı yok sayıldı (eski kaynaktan kalma): Test Dublaj
+12-20 14:39:53.065 D/PlayMatch(10603): süre kontrolü kaynak=Test Dublaj (127.0.0.1) süre=20.0 dk beklenen=? dk tür=Tv -> Unknown
+12-20 14:40:00.304 D/PlayMatch(10603): Türkçe ses etiketle doğrulanamadı; etiketsiz parça var, kaynak ve ses korunuyor
+12-20 14:40:02.888 D/PlayMatch(10603): kaynak başlatılıyor: Test Altyazi (127.0.0.1) başlangıç=0.1 dk
+12-20 14:40:03.065 I/PlayMatch(10603): ses parçaları: audio/mp4a-latm 1k dil=en destek=evet seçili=evet etiketler=[en/-]
+12-20 14:40:03.075 I/PlayMatch(10603): video biçimi: 320x180 bitrate=-1 konum=6324ms
+12-20 14:40:03.080 I/PlayMatch(10603): ses biçimi: dil=en etiket=- kanal=1 bitrate=-1 tür=audio/mp4a-latm konum=6324ms
+12-20 14:40:03.088 D/PlayMatch(10603): ilk kare: Test Altyazi (faz=Starting)

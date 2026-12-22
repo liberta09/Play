@@ -189,6 +189,19 @@ class PlaybackController(
 
     override fun speechActivity(): SpeechActivitySource = speechTap
 
+    private val dumpDir = java.io.File(context.applicationContext.filesDir, "autosync")
+
+    /** Yalnızca debug: otomatik eşitleme dökümü `files/autosync/` altına (yalnızca sayılar; bkz. AutoSyncDump). */
+    override fun autoSyncDump(json: String) {
+        if (!com.kaan.play.BuildConfig.DEBUG) return
+        Thread {
+            runCatching {
+                dumpDir.mkdirs()
+                java.io.File(dumpDir, "dump-${System.currentTimeMillis()}.json").writeText(json)
+            }
+        }.start()
+    }
+
     override fun isPlaying(): Boolean = player.isPlaying
 
     val player: ExoPlayer = run {
@@ -243,12 +256,57 @@ class PlaybackController(
                 ) {
                     Log.i("PlayMatch", "Ses çözücü: decoder=$decoderName süre=${initializationDurationMs}ms")
                 }
+
+                // Tanı (adres yok): çözücüye giren ses/video biçimi değişince dil, etiket, kanal ve bit hızı yazılır.
+                // Aynı ses parçası içinde HLS varyantı değişip dil değişirse burada görünür.
+                override fun onAudioInputFormatChanged(
+                    eventTime: AnalyticsListener.EventTime,
+                    format: Format,
+                    decoderReuseEvaluation: androidx.media3.exoplayer.DecoderReuseEvaluation?,
+                ) {
+                    Log.i("PlayMatch", "ses biçimi: ${describeFormat(format)} konum=${eventTime.currentPlaybackPositionMs}ms")
+                }
+
+                override fun onVideoInputFormatChanged(
+                    eventTime: AnalyticsListener.EventTime,
+                    format: Format,
+                    decoderReuseEvaluation: androidx.media3.exoplayer.DecoderReuseEvaluation?,
+                ) {
+                    Log.i("PlayMatch", "video biçimi: ${format.width}x${format.height} bitrate=${format.bitrate} konum=${eventTime.currentPlaybackPositionMs}ms")
+                }
+
+                override fun onTimelineChanged(eventTime: AnalyticsListener.EventTime, reason: Int) {
+                    if (com.kaan.play.BuildConfig.DEBUG) logHlsStructure(exo)
+                }
             })
             // Altyazı varsayılan olarak kapalıdır; seçilince açılır (videonun içindekiler Media3'le, diğerleri kendi katmanımızla).
             exo.trackSelectionParameters = exo.trackSelectionParameters.buildUpon()
                 .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
                 .build()
         }
+    }
+
+    private var loggedHlsManifest: Any? = null
+
+    /** Biçim özeti (adres yok): dil, etiket, kanal, bit hızı, tür. */
+    private fun describeFormat(format: Format): String =
+        "dil=${format.language ?: "und"} etiket=${format.label ?: "-"} kanal=${format.channelCount} " +
+            "bitrate=${format.bitrate} tür=${format.sampleMimeType ?: format.codecs ?: "?"}"
+
+    /** Debug: HLS ana listesinin yapısı (varyantların bit hızı/ses grubu, ses yorumlamalarının dili/adı); adres yazılmaz. */
+    @OptIn(UnstableApi::class)
+    private fun logHlsStructure(exo: ExoPlayer) {
+        val manifest = exo.currentManifest as? androidx.media3.exoplayer.hls.HlsManifest ?: return
+        if (loggedHlsManifest === manifest.multivariantPlaylist) return
+        loggedHlsManifest = manifest.multivariantPlaylist
+        val mv = manifest.multivariantPlaylist
+        val variants = mv.variants.joinToString("; ") { v ->
+            "${v.format.height}p ${v.format.bitrate}bps kodek=${v.format.codecs ?: "?"} sesGrubu=${v.audioGroupId ?: "-"}"
+        }
+        val audios = mv.audios.joinToString("; ") { r ->
+            "grup=${r.groupId} ad=${r.name} dil=${r.format.language ?: "und"} varsayılan=${r.format.selectionFlags and C.SELECTION_FLAG_DEFAULT != 0} adresli=${r.url != null}"
+        }
+        Log.i("PlayMatch", "HLS yapısı: varyant=${mv.variants.size} [$variants] ses=${mv.audios.size} [$audios] muxedAudio=${mv.muxedAudioFormat?.let(::describeFormat) ?: "-"}")
     }
 
     var speed: Float

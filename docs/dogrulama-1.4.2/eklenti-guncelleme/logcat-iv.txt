@@ -1,0 +1,13 @@
+== (iv) eklenti eklendi / kaldırıldı ==
+12-21 22:16:19.071 12176 12176 I PlayUpdate: denetim: depo=Play Test Nuvio tür=nuvio değişen=0 yeni=1 kalkan=1 denetlenemeyen=0
+12-21 22:16:22.532 12176 12176 I PlayUpdate: güncelleme: depo=1 güncellenen=2 atlanan=0 yeniden_başlat=false
+12-21 22:16:30.053 12176 12176 D PlayUpdate: denetim: depo=Play Test CS değişen=0 yeni=1 kalkan=1 indirilemeyen_liste=0
+12-21 22:16:30.053 12176 12176 I PlayUpdate: denetim: depo=Play Test CS tür=cloudstream değişen=0 yeni=1 kalkan=1
+12-21 22:16:33.507 12176 12176 D PlayUpdate: uygulandı: depo=Play Test CS güncellenen=2 atlanan=0 kod_değişti=false
+12-21 22:16:33.508 12176 12176 I PlayUpdate: güncelleme: depo=1 güncellenen=2 atlanan=0 yeniden_başlat=false
+-- cihaz dosyaları:
+files/plugins/406.js: kod=n1-v2 sha256=08674cb5dbbf
+files/plugins/408.js: kod=n3-v1 sha256=27600de7e53a
+405.dex: PlayTestA  sha256=fc7500cfc3f3 izin=-r--------
+409.dex: PlayTestC  sha256=9504043e03ed izin=-r--------
+bak_dosyasi=0

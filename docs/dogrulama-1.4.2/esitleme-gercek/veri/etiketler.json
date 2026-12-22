@@ -1,0 +1,177 @@
+[
+ {
+  "ad": "cm-s1b1",
+  "dosya": "cm-s1b1.json",
+  "ses": "orijinal",
+  "kume": "ayar",
+  "dogru": {
+   "ofsetMs": -50
+  },
+  "dizi": "cm",
+  "bolum": "1"
+ },
+ {
+  "ad": "dallas-s1b1-ceviri-a",
+  "dosya": "dallas-s1b1-ceviri-a.json",
+  "ses": "orijinal",
+  "kume": "ayar",
+  "dogru": {
+   "ofsetMs": -34000,
+   "hiz": 1.0416666666666667
+  },
+  "dizi": "dallas",
+  "bolum": "1"
+ },
+ {
+  "ad": "dallas-s1b1-ceviri-b",
+  "dosya": "dallas-s1b1-ceviri-b.json",
+  "ses": "orijinal",
+  "kume": "dogrulama",
+  "dogru": {
+   "ofsetMs": -33900,
+   "hiz": 1.0416666666666667
+  },
+  "dizi": "dallas",
+  "bolum": "1"
+ },
+ {
+  "ad": "dallas-s1b2-ceviri",
+  "dosya": "dallas-s1b2-ceviri.json",
+  "ses": "orijinal",
+  "kume": "dogrulama",
+  "dogru": {
+   "ofsetMs": -32700,
+   "hiz": 1.0416666666666667
+  },
+  "dizi": "dallas",
+  "bolum": "2"
+ },
+ {
+  "ad": "cm-s1b2",
+  "dosya": "cm-s1b2.json",
+  "ses": "orijinal",
+  "kume": "dogrulama",
+  "dogru": {
+   "ofsetMs": -2400
+  },
+  "dizi": "cm",
+  "bolum": "2"
+ },
+ {
+  "ad": "power-s1b1",
+  "dosya": "power-s1b1.json",
+  "ses": "orijinal",
+  "kume": "ayar",
+  "dogru": {
+   "ofsetMs": -15100
+  },
+  "dizi": "power",
+  "bolum": "1"
+ },
+ {
+  "ad": "power-s1b2",
+  "dosya": "power-s1b2.json",
+  "ses": "orijinal",
+  "kume": "dogrulama",
+  "dogru": {
+   "ofsetMs": -11950
+  },
+  "dizi": "power",
+  "bolum": "2"
+ },
+ {
+  "ad": "orumcek-az-konusma",
+  "dosya": "orumcek-az-konusma.json",
+  "ses": "orijinal",
+  "kume": "dogrulama",
+  "dogru": {
+   "ofsetMs": -500
+  },
+  "dizi": "orumcek",
+  "bolum": null
+ },
+ {
+  "ad": "orumcek-diyalog",
+  "dosya": "orumcek-diyalog.json",
+  "ses": "orijinal",
+  "kume": "ayar",
+  "dogru": {
+   "ofsetMs": -250
+  },
+  "dizi": "orumcek",
+  "bolum": null
+ },
+ {
+  "ad": "joker-1",
+  "dosya": "joker-1.json",
+  "ses": "orijinal",
+  "kume": "ayar",
+  "dogru": {
+   "ofsetMs": -100
+  },
+  "dizi": "joker",
+  "bolum": null
+ },
+ {
+  "ad": "joker-2",
+  "dosya": "joker-2.json",
+  "ses": "orijinal",
+  "kume": "dogrulama",
+  "dogru": {
+   "ofsetMs": 7300
+  },
+  "dizi": "joker",
+  "bolum": null
+ },
+ {
+  "ad": "orumcek-aksiyon",
+  "dosya": "orumcek-aksiyon.json",
+  "ses": "orijinal",
+  "kume": "dogrulama",
+  "dogru": {
+   "ofsetMs": -100
+  },
+  "dizi": "orumcek",
+  "bolum": null
+ },
+ {
+  "ad": "dub-1",
+  "dosya": "dub-1.json",
+  "ses": "dublaj",
+  "kume": "ayar",
+  "dogru": null,
+  "dizi": "orumcek",
+  "bolum": null
+ },
+ {
+  "ad": "dub-2",
+  "dosya": "dub-2.json",
+  "ses": "dublaj",
+  "kume": "dogrulama",
+  "dogru": null,
+  "dizi": "power",
+  "bolum": "1"
+ },
+ {
+  "ad": "power-s1b1-20dk",
+  "dosya": "power-s1b1-20dk.json",
+  "ses": "orijinal",
+  "kume": "dogrulama",
+  "dogru": {
+   "ofsetMs": -15100
+  },
+  "dizi": "power",
+  "bolum": "1"
+ },
+ {
+  "ad": "power-s1b1-22dk",
+  "dosya": "power-s1b1-22dk.json",
+  "ses": "orijinal",
+  "kume": "dogrulama",
+  "dogru": {
+   "ofsetMs": -13400
+  },
+  "dizi": "power",
+  "bolum": "1"
+ }
+]

@@ -1,0 +1,24 @@
+﻿12-20 14:07:46.926 D/PlayMatch( 5920): kaynak başlatılıyor: AniZone başlangıç=0.0 dk
+12-20 14:07:47.990 I/PlayMatch( 5920): ses parçaları: audio/mp4a-latm 2k dil=ja destek=evet seçili=hayır; audio/mp4a-latm 2k dil=en destek=evet seçili=evet
+12-20 14:07:52.808 D/PlayMatch( 5920): kaynak başlatılıyor: Dahmermovies başlangıç=0.0 dk
+12-20 14:08:04.148 W/PlayMatch( 5920): Ağ veya HLS canlı pencere hatası yakalandı (ERROR_CODE_IO_BAD_HTTP_STATUS): akış tazeleniyor pos=0 deneme=1
+12-20 14:08:06.539 D/PlayMatch( 5920): kaynak başlatılıyor: Reanime başlangıç=0.0 dk
+12-20 14:08:10.004 I/PlayMatch( 5920): ses parçaları: audio/mp4a-latm 2k dil=ja destek=evet seçili=hayır; audio/mp4a-latm 2k dil=en destek=evet seçili=evet
+12-20 14:10:12.140 D/PlayMatch( 5920): kaynak başlatılıyor: Noland başlangıç=2.0 dk
+12-20 14:10:13.993 I/PlayMatch( 5920): ses parçaları: audio/mp4a-latm 6k dil=en destek=evet seçili=evet
+12-20 14:12:59.288 D/PlayMatch( 6845): kaynak başlatılıyor: DiziBOX TV başlangıç=0.0 dk
+12-20 14:12:59.819 I/PlayMatch( 6845): HLS yapısı: varyant=1 [1080p 5000000bps kodek=? sesGrubu=-] ses=0 [] muxedAudio=-
+12-20 14:13:00.178 I/PlayMatch( 6845): ses parçaları: audio/mp4a-latm 2k dil=und destek=evet seçili=evet
+12-20 14:13:00.222 I/PlayMatch( 6845): ses biçimi: dil=und etiket=- kanal=2 bitrate=-1 tür=audio/mp4a-latm konum=0ms
+12-20 14:16:10.331 D/PlayMatch( 6845): kaynak başlatılıyor: Noland başlangıç=3.2 dk
+12-20 14:16:10.779 I/PlayMatch( 6845): HLS yapısı: varyant=1 [720p 3000000bps kodek=? sesGrubu=audio] ses=1 [grup=audio ad=English dil=en varsayılan=false adresli=true] muxedAudio=-
+12-20 14:16:11.529 I/PlayMatch( 6845): ses parçaları: audio/mp4a-latm 6k dil=en destek=evet seçili=evet
+12-20 14:16:11.561 I/PlayMatch( 6845): ses biçimi: dil=en etiket=English kanal=6 bitrate=-1 tür=audio/mp4a-latm konum=189565ms
+12-20 14:20:24.397 D/PlayMatch( 8372): kaynak başlatılıyor: DiziBOX TV başlangıç=0.0 dk
+12-20 14:20:24.940 I/PlayMatch( 8372): HLS yapısı: varyant=1 [1080p 5000000bps kodek=? sesGrubu=-] ses=0 [] muxedAudio=-
+12-20 14:20:25.294 I/PlayMatch( 8372): ses parçaları: audio/mp4a-latm 2k dil=und destek=evet seçili=evet
+12-20 14:20:25.346 I/PlayMatch( 8372): ses biçimi: dil=und etiket=- kanal=2 bitrate=-1 tür=audio/mp4a-latm konum=0ms
+12-20 14:22:47.561 D/PlayMatch( 8372): kaynak başlatılıyor: Noland başlangıç=2.4 dk
+12-20 14:22:48.021 I/PlayMatch( 8372): HLS yapısı: varyant=1 [720p 3000000bps kodek=? sesGrubu=audio] ses=1 [grup=audio ad=English dil=en varsayılan=false adresli=true] muxedAudio=-
+12-20 14:22:48.716 I/PlayMatch( 8372): ses parçaları: audio/mp4a-latm 6k dil=en destek=evet seçili=evet
+12-20 14:22:48.740 I/PlayMatch( 8372): ses biçimi: dil=en etiket=English kanal=6 bitrate=-1 tür=audio/mp4a-latm konum=141700ms
