@@ -1,6 +1,6 @@
 # Changelog / Değişiklik günlüğü
 
-## Yayınlanmamış
+## [1.4.2] — 2026-12-22
 
 ### Türkçe
 - Düzeltme: Türkçe dublajlı kaynak, ses parçası dil etiketi taşımadığında İngilizceye ya da altyazılı kaynağa geçiyordu. Etiketsiz ses artık "Türkçe değil" sayılmaz; otomatik geçişlerde dublajlı kaynaklar önce denenir. Kaynak paneli açıkken dublajlı kaynağa geçildiyse, kaynağa dokunmadan Uygula'ya basmak artık eski (altyazılı) kaynağa döndürmez. Dublajlı kaynak geç gelirse film hemen başlar, dublaj gelince aynı saniyeden Türkçeye geçilir (arama oynatma başladıktan sonra en çok 30 sn açık kalır).
