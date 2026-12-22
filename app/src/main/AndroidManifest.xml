@@ -30,6 +30,8 @@
             <action android:name="android.intent.action.SEND" />
             <data android:mimeType="image/png" />
         </intent>
+        <!-- İzlenenler sağlayıcısı çağıranın imzasını doğrular (WatchedItemsProvider). -->
+        <package android:name="com.kaan.watchlist" />
     </queries>
 
     <application
@@ -135,6 +137,12 @@
             android:name="androidx.media3.exoplayer.scheduler.PlatformScheduler$PlatformSchedulerService"
             android:exported="true"
             android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <!-- Watch List'e salt okunur izlenenler (yalnızca com.kaan.watchlist + imza; docs/watchlist-izlenenler.md). -->
+        <provider
+            android:name=".data.watchlist.WatchedItemsProvider"
+            android:authorities="com.kaan.play.watched"
+            android:exported="true" />
 
         <!-- Güncelleme APK'sını sistem kurulum ekranına vermek için (yalnızca cache/updates, bkz. res/xml/update_paths.xml). -->
         <provider

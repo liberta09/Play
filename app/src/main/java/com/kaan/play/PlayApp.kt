@@ -21,6 +21,10 @@ class PlayApp : Application(), SingletonImageLoader.Factory {
     lateinit var container: AppContainer
         private set
 
+    /** Henüz kurulmadıysa null (ContentProvider'lar Application.onCreate'ten önce başlar). */
+    val containerOrNull: AppContainer?
+        get() = if (::container.isInitialized) container else null
+
     companion object {
         lateinit var appContext: android.content.Context
             private set
