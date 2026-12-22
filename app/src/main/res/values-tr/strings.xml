@@ -164,7 +164,7 @@
     <string name="notify_new_episode_body">%1$d. sezon %2$d. bölüm yayınlandı</string>
     <string name="whats_new_title">Bu sürümde neler yeni?</string>
     <string name="whats_new_dismiss">Anladım</string>
-    <string name="whats_new_message">• Bölüm ve filmlerde izleme ilerlemesi\n• Altyazı her zaman izlediğin içeriğe ait: oynatıcı açıkken içerik değişse de\n• İzlemeye devam et, seçtiğin altyazıyı ve senkron ayarını geri getirir\n• Altyazı otomatik eşitleme doğru kare hızını daha iyi seçer\n• Canlı TV: başlık dar ekranda artık sıkışmıyor</string>
+    <string name="whats_new_message">• Türkçe dublaj artık başka dile geçmiyor; geç gelen dublaja kendiliğinden geçilir\n• Bozuk Türkçe altyazı harfleri düzeldi\n• Daha büyük altyazı, belirgin kalın yazı ve Tümü büyük harf seçeneği\n• Otomatik eşitleme gerçek film seslerinde çalışıyor (dublajlı seste kapalı)\n• Eklenti depolarında güncelleme denetimi\n• play://open bağlantısı içeriğin sayfasını açar</string>
     <string name="about_version">Sürüm %1$s</string>
     <string name="about_telegram">Telegram topluluğu</string>
     <string name="about_telegram_title">Telegram Topluluğumuz</string>

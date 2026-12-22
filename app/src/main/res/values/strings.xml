@@ -177,7 +177,7 @@
     <string name="notify_new_episode_body">Season %1$d, Episode %2$d aired</string>
     <string name="whats_new_title">What is new in Play?</string>
     <string name="whats_new_dismiss">Got it</string>
-    <string name="whats_new_message">• Watch progress on episodes and movies\n• Subtitles now always belong to what you are watching, also when the content changes while the player is open\n• Continue watching brings back the subtitle you picked and its sync offset\n• Auto-sync picks the right frame rate more often\n• Live TV: the title no longer squeezes on narrow screens</string>
+    <string name="whats_new_message">• Turkish dub no longer switches to another language; a late dub is picked up automatically\n• Garbled Turkish subtitle letters are fixed\n• Bigger subtitles, a clearer bold and an All caps option\n• Auto-sync now works on real movie audio (off for dubbed audio)\n• Update checks for addon repositories\n• play://open links open the title page</string>
     <!-- Dil adları her zaman kendi dillerinde yazılır. -->
     <string name="language_english" translatable="false">English</string>
     <string name="language_turkish" translatable="false">Türkçe</string>
