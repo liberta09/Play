@@ -1,6 +1,7 @@
 package com.kaan.play.data.sync
 
 import com.kaan.play.data.sync.local.LocalSyncMerge
+import com.kaan.play.data.watchlist.WatchedShareRules
 
 import android.util.Base64
 import androidx.datastore.core.DataStore
@@ -48,6 +49,15 @@ class LocalProfileRepository(val store: DataStore<Preferences>) {
         val list = decodeProfiles(prefs[PROFILES] ?: "")
         if (curId.isNullOrEmpty()) list.firstOrNull() else list.firstOrNull { it.id == curId } ?: list.firstOrNull()
     }.distinctUntilChanged()
+
+    /** Watch List'e izlenenleri verilen profil (null = Kapalı); kural [WatchedShareRules.effectiveProfile]. */
+    val watchListProfileId: Flow<String?> = store.data.map { prefs ->
+        WatchedShareRules.effectiveProfile(prefs[WATCHLIST_PROFILE], decodeProfiles(prefs[PROFILES] ?: "").map { it.id })
+    }.distinctUntilChanged()
+
+    suspend fun setWatchListProfile(profileId: String?) {
+        store.edit { it[WATCHLIST_PROFILE] = profileId ?: WatchedShareRules.PROFILE_OFF }
+    }
 
     suspend fun allProfiles(): List<LocalProfileSummary> = profiles.first()
 
@@ -158,8 +168,13 @@ class LocalProfileRepository(val store: DataStore<Preferences>) {
 
     suspend fun deleteProfile(profileId: String) {
         store.edit { prefs ->
-            val list = decodeProfiles(prefs[PROFILES] ?: "").filterNot { it.id == profileId }
+            val before = decodeProfiles(prefs[PROFILES] ?: "")
+            val list = before.filterNot { it.id == profileId }
             prefs[PROFILES] = encodeProfiles(list)
+            val watchList = prefs[WATCHLIST_PROFILE]
+            WatchedShareRules.storedAfterDelete(watchList, before.map { it.id }, profileId)
+                ?.takeIf { it != watchList }
+                ?.let { prefs[WATCHLIST_PROFILE] = it }
             val deletedHist = decodeDeletedHistory(prefs[DELETED_HISTORY] ?: "").filterNot { it.profileId == profileId }
             prefs[DELETED_HISTORY] = encodeDeletedHistory(deletedHist)
             if (prefs[ID] == profileId) {
@@ -461,6 +476,7 @@ class LocalProfileRepository(val store: DataStore<Preferences>) {
             it.remove(BACKUPS)
             it.remove(USER_ID)
             it.remove(PROFILE_SETUP_COMPLETE)
+            it.remove(WATCHLIST_PROFILE)
         }
     }
 
@@ -496,6 +512,7 @@ class LocalProfileRepository(val store: DataStore<Preferences>) {
                 }
             }
             if (remappedIds.isNotEmpty()) {
+                remapWatchListProfile(prefs, remappedIds)
                 val currentPending = decodeBackups(prefs[PENDING_REMAPS] ?: "").toMutableMap()
                 for ((oldD, oldK) in currentPending.toMap()) {
                     remappedIds[oldK]?.let { currentPending[oldD] = it }
@@ -535,6 +552,7 @@ class LocalProfileRepository(val store: DataStore<Preferences>) {
                 }
             }
             if (result.remappedIds.isNotEmpty()) {
+                remapWatchListProfile(prefs, result.remappedIds)
                 val currentPending = decodeBackups(prefs[PENDING_REMAPS] ?: "").toMutableMap()
                 for ((oldD, oldK) in currentPending.toMap()) {
                     result.remappedIds[oldK]?.let { currentPending[oldD] = it }
@@ -544,6 +562,11 @@ class LocalProfileRepository(val store: DataStore<Preferences>) {
             }
         }
         return result
+    }
+
+    private fun remapWatchListProfile(prefs: androidx.datastore.preferences.core.MutablePreferences, remappedIds: Map<String, String>) {
+        val stored = prefs[WATCHLIST_PROFILE] ?: return
+        WatchedShareRules.remapStored(stored, remappedIds)?.let { prefs[WATCHLIST_PROFILE] = it }
     }
 
     suspend fun getPendingRemappedIds(): Map<String, String> {
@@ -636,6 +659,8 @@ class LocalProfileRepository(val store: DataStore<Preferences>) {
         private val PEER_CODE = stringPreferencesKey("sync_local_peer_code")
         private val DELETED_HISTORY = stringPreferencesKey("sync_deleted_history")
         private val DELETED_FAVORITES = stringPreferencesKey("sync_deleted_favorites")
+        /** Cihaza özel; senkron yüküne girmez. Yoksa varsayılan (ilk profil), [WatchedShareRules.PROFILE_OFF] = Kapalı. */
+        private val WATCHLIST_PROFILE = stringPreferencesKey("watchlist_share_profile")
 
         private val SummaryListSerializer = ListSerializer(LocalProfileSummary.serializer())
         private val DeletedHistoryListSerializer = ListSerializer(DeletedHistoryItem.serializer())
