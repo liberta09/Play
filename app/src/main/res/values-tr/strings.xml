@@ -952,6 +952,9 @@
     <string name="settings_remember_last_profile">Son profili hatırla</string>
     <string name="settings_remember_last_profile_summary_on">Uygulama açılışında son profil otomatik seçilir</string>
     <string name="settings_remember_last_profile_summary_off">Her açılışta profili sen seç</string>
+    <string name="settings_watchlist_profile">Watch List\'e aktarılacak profil</string>
+    <string name="settings_watchlist_profile_summary">Watch List yalnızca bu profilin bitirdiği içerikleri okuyabilir</string>
+    <string name="settings_watchlist_profile_off">Kapalı</string>
     <string name="settings_cloud_sync">Bulut hesabı ve senkronizasyon</string>
     <string name="settings_cloud_sync_summary">E-posta ile giriş; cihazlar arası otomatik eşitleme</string>
     <string name="settings_wifi_sync">Wi-Fi senkronizasyonu</string>

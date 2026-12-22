@@ -971,6 +971,9 @@
     <string name="settings_remember_last_profile">Remember last profile</string>
     <string name="settings_remember_last_profile_summary_on">Last profile is selected automatically on startup</string>
     <string name="settings_remember_last_profile_summary_off">Select profile manually on each startup</string>
+    <string name="settings_watchlist_profile">Profile shared with Watch List</string>
+    <string name="settings_watchlist_profile_summary">Watch List can read only the finished titles of this profile</string>
+    <string name="settings_watchlist_profile_off">Off</string>
     <string name="settings_cloud_sync">Cloud account &amp; sync</string>
     <string name="settings_cloud_sync_summary">Sign in with email; auto sync across devices</string>
     <string name="settings_wifi_sync">Wi-Fi synchronization</string>
