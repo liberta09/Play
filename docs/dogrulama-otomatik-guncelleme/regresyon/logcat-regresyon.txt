@@ -1,0 +1,17 @@
+# Regresyon logcat özeti (2026-12-26, release 1.4.2, LDPlayer). Tam logcat başka uygulamaların adreslerini içerdiği için eklenmedi.
+FATAL EXCEPTION=0 VerifyError=0 'ANR in'=0 crash-tamponu=0 satır
+
+12-26 12:56:48.647 20054 20099 I PlayUpdate: denetim: depo=AltyaziDB Subtitles tür=addon değişen=0
+12-26 12:56:48.973 20054 20099 I PlayUpdate: denetim: depo=AltyaziTR tür=addon değişen=0
+12-26 12:56:49.198 20054 20099 I PlayUpdate: denetim: depo=Play Özel Kataloglar tür=addon değişen=0
+12-26 12:56:49.484 20054 20099 I PlayUpdate: denetim: depo=Anthology — Canlı TV tür=addon değişen=0
+12-26 12:56:49.957 20054 20099 I PlayUpdate: denetim: depo=DiziBOX TV for Nuvio tür=nuvio değişen=0 yeni=0 kalkan=0 denetlenemeyen=0
+12-26 12:56:50.316 20054 20095 I PlayUpdate: denetim: depo=HDFilmCehennemi for Nuvio tür=nuvio değişen=0 yeni=0 kalkan=0 denetlenemeyen=0
+12-26 12:56:52.951 20054 20097 I PlayUpdate: denetim: depo=All-in-One-Nuvio tür=nuvio değişen=0 yeni=1 kalkan=0 denetlenemeyen=0
+12-26 12:56:58.756 20054 20096 I PlayUpdate: denetim: depo=izlelan tür=nuvio değişen=0 yeni=0 kalkan=0 denetlenemeyen=0
+12-26 12:57:07.467 20054 20096 I PlayUpdate: denetim: depo=BigBullApp tür=nuvio değişen=0 yeni=0 kalkan=0 denetlenemeyen=0
+12-26 12:57:07.847 20054 20096 D PlayUpdate: denetim: depo=BigBullApp değişen=0 yeni=0 kalkan=0 indirilemeyen_liste=0
+12-26 12:57:07.847 20054 20096 I PlayUpdate: denetim: depo=BigBullApp tür=cloudstream değişen=0 yeni=0 kalkan=0
+12-26 12:57:07.847 20054 20096 I PlayUpdate: tümünü denetle: depo=10 güncelleme_olan=1 denetlenemeyen=0 eklenti_değişikliği=1
+12-26 12:57:08.349 20054 20096 I PlayUpdate: güncelleme: depo=1 güncellenen=0 atlanan=1 kod_değişti=false
+12-26 12:57:08.349 20054 20096 I PlayUpdate: otomatik: öğe=10 denetlenen=10 denetlenemeyen=0 güncellenen=0 atlanan=1 başarılı=true

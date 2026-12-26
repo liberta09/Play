@@ -1,0 +1,23 @@
+--------- beginning of system
+--------- beginning of main
+12-29 06:26:53.399 I/PlayTestCs(15426): PlayAutoTest kod=v1 yuklendi
+12-29 06:27:11.992 I/PlayUpdate(15426): denetim: depo=AltyaziDB Subtitles tür=addon değişen=0
+12-29 06:27:12.502 I/PlayUpdate(15426): denetim: depo=AltyaziTR tür=addon değişen=0
+12-29 06:27:12.855 I/PlayUpdate(15426): denetim: depo=Play Özel Kataloglar tür=addon değişen=0
+12-29 06:27:13.085 I/PlayUpdate(15426): denetim: depo=Anthology — Canlı TV tür=addon değişen=0
+12-29 06:27:13.457 I/PlayUpdate(15426): denetim: depo=PlayAutoTest Katalog tür=addon değişen=0
+12-29 06:27:13.849 I/PlayUpdate(15426): denetim: depo=DiziBOX TV for Nuvio tür=nuvio değişen=0 yeni=0 kalkan=0 denetlenemeyen=0
+12-29 06:27:14.213 I/PlayUpdate(15426): denetim: depo=HDFilmCehennemi for Nuvio tür=nuvio değişen=0 yeni=0 kalkan=0 denetlenemeyen=0
+12-29 06:27:16.816 I/PlayUpdate(15426): denetim: depo=All-in-One-Nuvio tür=nuvio değişen=0 yeni=1 kalkan=0 denetlenemeyen=0
+12-29 06:27:23.328 I/PlayUpdate(15426): denetim: depo=izlelan tür=nuvio değişen=0 yeni=0 kalkan=0 denetlenemeyen=0
+12-29 06:27:34.094 I/PlayUpdate(15426): denetim: depo=BigBullApp tür=nuvio değişen=0 yeni=0 kalkan=0 denetlenemeyen=0
+12-29 06:27:34.745 I/PlayUpdate(15426): denetim: depo=PlayAutoTest Nuvio tür=nuvio değişen=0 yeni=0 kalkan=0 denetlenemeyen=0
+12-29 06:27:35.091 D/PlayUpdate(15426): denetim: depo=BigBullApp değişen=0 yeni=0 kalkan=0 indirilemeyen_liste=0
+12-29 06:27:35.091 I/PlayUpdate(15426): denetim: depo=BigBullApp tür=cloudstream değişen=0 yeni=0 kalkan=0
+12-29 06:27:35.565 D/PlayUpdate(15426): denetim: depo=PlayAutoTest CS değişen=1 yeni=0 kalkan=0 indirilemeyen_liste=0
+12-29 06:27:35.565 I/PlayUpdate(15426): denetim: depo=PlayAutoTest CS tür=cloudstream değişen=1 yeni=0 kalkan=0
+12-29 06:27:35.565 I/PlayUpdate(15426): tümünü denetle: depo=13 güncelleme_olan=2 denetlenemeyen=0 eklenti_değişikliği=2
+12-29 06:27:36.144 D/PlayUpdate(15426): güncellendi: PlayAutoTest CS sürüm=1->2
+12-29 06:27:36.144 D/PlayUpdate(15426): uygulandı: depo=PlayAutoTest CS güncellenen=1 atlanan=0 kod_değişti=true
+12-29 06:27:36.144 I/PlayUpdate(15426): güncelleme: depo=2 güncellenen=1 atlanan=1 kod_değişti=true
+12-29 06:27:36.144 I/PlayUpdate(15426): otomatik: öğe=13 denetlenen=13 denetlenemeyen=0 güncellenen=1 atlanan=1 başarılı=false
