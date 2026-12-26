@@ -62,7 +62,7 @@ class PluginUpdateViewModel(private val updater: PluginUpdater) : ViewModel() {
         _busy.value = target.key
         viewModelScope.launch {
             try {
-                val found = target.check()
+                val found = updater.checkOne(target)
                 if (found == null) _events.emit(UpdateEvent.UpToDate) else _plan.value = listOf(found)
             } catch (e: CancellationException) {
                 throw e

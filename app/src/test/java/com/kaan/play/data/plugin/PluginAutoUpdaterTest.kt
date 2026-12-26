@@ -58,6 +58,20 @@ class PluginAutoUpdaterTest {
         assertEquals(false, installed.getValue("B").enabled)
     }
 
+    /** Tek öğe denetimi de motordan geçer: planı eski sayılmaz, uygulanır; hata çağırana atılır. */
+    @Test
+    fun singleCheckThroughEngineIsApplied() = runTest {
+        val plan = PluginUpdateEngine.checkOne(upgrading("A", 2))!!
+        assertEquals(UpdateApplyResult(1, 0, false), PluginUpdateEngine.applyAll(listOf(plan)))
+        assertEquals(2, installed.getValue("A").version)
+        try {
+            PluginUpdateEngine.checkOne(failing("B"))
+            org.junit.Assert.fail("hata atılmalı")
+        } catch (e: AddonException) {
+            assertEquals(AddonException.Kind.Network, e.kind)
+        }
+    }
+
     @Test
     fun notRunWithin24Hours() = runTest {
         lastSuccess = now - day / 2

@@ -51,19 +51,27 @@ class PluginUpdater(
     private val addons: AddonRepository,
 ) {
 
-    fun nuvio(repo: PluginRepo) = UpdateTarget(nuvioKey(repo.id), repo.name) {
-        val p = plugins.checkForUpdates(repo.id)
-        log("denetim: depo=${repo.name} tür=nuvio değişen=${p.changed.size} yeni=${p.added.size} kalkan=${p.removed.size} " +
-            "denetlenemeyen=${p.uncheckable.size}")
+    /**
+     * [removeMissing] false ise (otomatik güncelleme) depodan kalkan eklentiler plana girmez, yerinde kalır; yalnızca
+     * değişenler güncellenir ve yeniler eklenir. Elle güncellemede (true) kalkanlar pencerede gösterilip onayla silinir.
+     */
+    fun nuvio(repo: PluginRepo, removeMissing: Boolean = true) = UpdateTarget(nuvioKey(repo.id), repo.name) {
+        val checked = plugins.checkForUpdates(repo.id)
+        log("denetim: depo=${repo.name} tür=nuvio değişen=${checked.changed.size} yeni=${checked.added.size} kalkan=${checked.removed.size} " +
+            "denetlenemeyen=${checked.uncheckable.size}${keptNote(removeMissing, checked.removed.size)}")
+        val p = if (removeMissing) checked else checked.copy(removed = emptyList(), removedIds = emptyList())
         if (p.isEmpty) null else PendingRepoUpdate(repo.name, RepoKind.Nuvio, p.changed, p.added, p.removed) {
             val r = plugins.applyUpdate(p)
             UpdateOutcome(r.updated, r.skipped, codeReplaced = false)
         }
     }
 
-    fun cs(repo: CsRepo) = UpdateTarget(csKey(repo.id), repo.name) {
-        val p = csRepos.checkForUpdates(repo.id)
-        log("denetim: depo=${repo.name} tür=cloudstream değişen=${p.changed.size} yeni=${p.added.size} kalkan=${p.removed.size}")
+    /** [removeMissing] için bkz. [nuvio]. */
+    fun cs(repo: CsRepo, removeMissing: Boolean = true) = UpdateTarget(csKey(repo.id), repo.name) {
+        val checked = csRepos.checkForUpdates(repo.id)
+        log("denetim: depo=${repo.name} tür=cloudstream değişen=${checked.changed.size} yeni=${checked.added.size} " +
+            "kalkan=${checked.removed.size}${keptNote(removeMissing, checked.removed.size)}")
+        val p = if (removeMissing) checked else checked.withoutRemovals()
         if (p.isEmpty) null else PendingRepoUpdate(repo.name, RepoKind.CloudStream, p.changed, p.added, p.removed) {
             val r = csRepos.applyUpdate(p)
             UpdateOutcome(r.updated, r.skipped, r.codeReplaced)
@@ -80,19 +88,29 @@ class PluginUpdater(
     }
 
     /** "Tümünü denetle" sırası: adresle kurulan addon'lar, Nuvio depoları, CloudStream depoları. */
-    fun targets(addonList: List<Addon>, nuvioRepos: List<PluginRepo>, cloudstreamRepos: List<CsRepo>): List<UpdateTarget> =
+    fun targets(
+        addonList: List<Addon>,
+        nuvioRepos: List<PluginRepo>,
+        cloudstreamRepos: List<CsRepo>,
+        removeMissing: Boolean = true,
+    ): List<UpdateTarget> =
         addonList.filter { it.sourceUrl.startsWith("http", ignoreCase = true) }.map(::addon) +
-            nuvioRepos.map(::nuvio) + cloudstreamRepos.map(::cs)
+            nuvioRepos.map { nuvio(it, removeMissing) } + cloudstreamRepos.map { cs(it, removeMissing) }
 
-    /** Kurulu her şey (otomatik güncelleme için). */
-    suspend fun allTargets(): List<UpdateTarget> =
-        targets(addons.updatableAddons(), plugins.repos.first(), csRepos.repos.first())
+    /** Otomatik güncelleme: kurulu her şey; hiçbir eklenti silinmez (kalkanlar yerinde kalır). */
+    suspend fun autoTargets(): List<UpdateTarget> =
+        targets(addons.updatableAddons(), plugins.repos.first(), csRepos.repos.first(), removeMissing = false)
+
+    /** Tek öğe denetimi (depo kartındaki düğme); motordan geçer. Hata çağırana atılır (ileti gösterilsin). */
+    suspend fun checkOne(target: UpdateTarget): PendingRepoUpdate? = PluginUpdateEngine.checkOne(target)
 
     suspend fun checkAll(targets: List<UpdateTarget>, beforeEach: suspend (index: Int) -> Unit = {}): UpdateCheckResult =
         PluginUpdateEngine.checkAll(targets, beforeEach)
 
     suspend fun applyAll(found: List<PendingRepoUpdate>, beforeEach: suspend (index: Int) -> Unit = {}): UpdateApplyResult =
         PluginUpdateEngine.applyAll(found, beforeEach)
+
+    private fun keptNote(removeMissing: Boolean, removed: Int) = if (!removeMissing && removed > 0) " kalkan_korunur=$removed" else ""
 
     private fun log(message: String) {
         Log.i(TAG, message)
@@ -144,6 +162,14 @@ object PluginUpdateEngine {
         log("tümünü denetle: depo=${targets.size} güncelleme_olan=${found.size} denetlenemeyen=${failed.size} " +
             "eklenti_değişikliği=${found.sumOf { it.changed.size + it.added.size + it.removed.size }}")
         return UpdateCheckResult(found, checked, failed)
+    }
+
+    /**
+     * Tek öğeyi denetler (kilit altında, denetim kuşağı damgalanır; böylece [applyAll] planı eski saymaz).
+     * Hata yutulmaz, çağırana atılır.
+     */
+    suspend fun checkOne(target: UpdateTarget): PendingRepoUpdate? = lock.withLock {
+        target.check()?.also { it.generation = generation }
     }
 
     /** Bulunanları uygular; birinin hatası diğerlerini durdurmaz, hata veren öğenin eski hâli kalır. */

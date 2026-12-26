@@ -526,7 +526,7 @@ class AppContainer(context: Context) {
             saveSuccess = { settings.setPluginAutoUpdateLastSuccess(it) },
             lastAttempt = { settings.pluginAutoUpdateLastAttempt() },
             saveAttempt = { settings.setPluginAutoUpdateLastAttempt(it) },
-            targets = { pluginUpdater.allTargets() },
+            targets = { pluginUpdater.autoTargets() },
             isPlaying = { com.kaan.play.ui.player.PlayerActivity.isOpen() },
         )
     }
