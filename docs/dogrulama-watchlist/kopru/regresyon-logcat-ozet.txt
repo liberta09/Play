@@ -1,0 +1,10 @@
+12-26 11:23:14.312  6779  6779 I PlayLink: PlayLink open type=movie tmdb=557
+12-26 11:23:14.321  5881  5985 I WatchListShare: Play izlenecekleri okudu: 2 kayıt
+12-26 11:23:14.322  6779  7914 I PlayWatchList: İzlenecekler okundu: 2 kayıt
+12-26 11:24:42.664  6779  6779 I PlayLink: PlayLink open type=movie tmdb=475557
+12-26 11:26:05.354  6779  6779 I PlayLink: PlayLink open type=tv tmdb=4057
+12-26 11:27:59.197  5881  5895 I WatchListShare: Play izlenecekleri okudu: 2 kayıt
+12-26 11:27:59.201  6779  8314 I PlayWatchList: İzlenecekler okundu: 2 kayıt
+12-26 11:27:59.208  5881  5895 I WatchListShare: Play izlenecekleri okudu: 2 kayıt
+12-26 11:27:59.208  6779  8751 I PlayWatchList: İzlenecekler okundu: 2 kayıt
+satır: 11350

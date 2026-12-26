@@ -49,3 +49,7 @@ fun openInPlay(context: Context, type: String, tmdbId: Int, season: Int? = null,
 ```
 
 Etkinlik dışından (`Application` bağlamı) çağırırken `intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)` ekleyin.
+
+## Ters yön: izlenenler
+
+Watch List, Play'de bitirilen film ve bölümleri salt okunur bir sağlayıcıdan okuyabilir: `watchlist-izlenenler.md`.

@@ -62,7 +62,7 @@ import com.kaan.play.ui.tv.rememberFocusMemory
 import com.kaan.play.ui.tv.rememberInitialFocus
 import kotlinx.coroutines.launch
 
-private enum class OpenDialog { Language, NavBarPosition, Poster }
+private enum class OpenDialog { Language, NavBarPosition, Poster, WatchListProfile }
 private enum class DataConfirmAction { ClearCache, ClearHistory, ClearFavorites, ResetSettings }
 
 private data class ConfirmSpec(
@@ -120,6 +120,8 @@ fun SettingsScreen(
     val collections by container.collections.collections.collectAsStateWithLifecycle(initialValue = emptyList())
     val activeProfile by container.localProfile.activeProfile.collectAsStateWithLifecycle(initialValue = null)
     val rememberLastProfile by container.settings.rememberLastProfile.collectAsStateWithLifecycle(initialValue = true)
+    val allProfiles by container.localProfile.profiles.collectAsStateWithLifecycle(initialValue = emptyList())
+    val watchListProfileId by container.localProfile.watchListProfileId.collectAsStateWithLifecycle(initialValue = null)
 
     var language by remember { mutableStateOf(AppLanguage.choice()) }
     var dialog by remember { mutableStateOf<OpenDialog?>(null) }
@@ -417,6 +419,20 @@ fun SettingsScreen(
                 },
             )
 
+            // Watch List'e aktarılacak profil
+            PlayCardRow(
+                title = stringResource(R.string.settings_watchlist_profile),
+                subtitle = stringResource(R.string.settings_watchlist_profile_summary),
+                value = allProfiles.firstOrNull { it.id == watchListProfileId }?.name
+                    ?: stringResource(R.string.settings_watchlist_profile_off),
+                icon = PlayIcons.Share,
+                iconTint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .navBarReturnEdge(topBarFocusRequester, includeTop = false, includeBottom = false)
+                    .focusMemory(focus, "watchlist_profile"),
+                onClick = { dialog = OpenDialog.WatchListProfile },
+            )
+
             // Bulut hesabı ve senkronizasyon
             PlayCardRow(
                 title = stringResource(R.string.settings_cloud_sync),
@@ -584,6 +600,20 @@ fun SettingsScreen(
             },
             onDismiss = { dialog = null },
         )
+        OpenDialog.WatchListProfile -> {
+            val offLabel = stringResource(R.string.settings_watchlist_profile_off)
+            ChoiceDialog(
+                title = stringResource(R.string.settings_watchlist_profile),
+                options = listOf<String?>(null) + allProfiles.map { it.id },
+                selected = watchListProfileId,
+                label = { id -> allProfiles.firstOrNull { it.id == id }?.name ?: offLabel },
+                onSelect = {
+                    scope.launch { container.localProfile.setWatchListProfile(it) }
+                    dialog = null
+                },
+                onDismiss = { dialog = null },
+            )
+        }
         OpenDialog.Poster -> AlertDialog(
             onDismissRequest = { dialog = null },
             title = { Text(stringResource(R.string.settings_poster_url_title)) },

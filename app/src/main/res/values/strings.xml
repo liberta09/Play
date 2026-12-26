@@ -367,6 +367,7 @@
 
     <!-- Kütüphane -->
     <string name="library_favorites">Favorites</string>
+    <string name="library_watchlist">Watch List: To watch</string>
     <string name="library_favorites_empty">No favorites yet. Tap the heart on a title to add it here.</string>
     <string name="library_history">History</string>
     <string name="library_history_empty">Nothing watched yet.</string>
@@ -971,6 +972,9 @@
     <string name="settings_remember_last_profile">Remember last profile</string>
     <string name="settings_remember_last_profile_summary_on">Last profile is selected automatically on startup</string>
     <string name="settings_remember_last_profile_summary_off">Select profile manually on each startup</string>
+    <string name="settings_watchlist_profile">Profile shared with Watch List</string>
+    <string name="settings_watchlist_profile_summary">Watch List reads this profile\'s watched, in-progress and favorite titles; its to-watch list appears in this profile\'s Library</string>
+    <string name="settings_watchlist_profile_off">Off</string>
     <string name="settings_cloud_sync">Cloud account &amp; sync</string>
     <string name="settings_cloud_sync_summary">Sign in with email; auto sync across devices</string>
     <string name="settings_wifi_sync">Wi-Fi synchronization</string>
