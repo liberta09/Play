@@ -22,6 +22,8 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items as rowItems
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -45,6 +47,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import com.kaan.play.data.watchlist.WatchListImportRules
 import coil3.compose.AsyncImage
 import com.kaan.play.R
 import com.kaan.play.data.db.DownloadEntity
@@ -85,8 +90,10 @@ fun LibraryScreen(
     contentFocusRequester: FocusRequester? = null,
     topBarFocusRequester: FocusRequester? = null,
 ) {
-    val vm = containerViewModel { LibraryViewModel(it.library, it.downloads, it.settings) }
+    val vm = containerViewModel { LibraryViewModel(it.library, it.downloads, it.settings, it.localProfile, it.watchListReader) }
     val favorites by vm.favorites.collectAsStateWithLifecycle()
+    val watchList by vm.watchList.collectAsStateWithLifecycle()
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refreshWatchList() }
     val history by vm.history.collectAsStateWithLifecycle()
     var confirmClear by remember { mutableStateOf(false) }
     val downloads by vm.downloads.collectAsStateWithLifecycle()
@@ -153,6 +160,17 @@ fun LibraryScreen(
                             Icon(PlayIcons.HeartFilled, contentDescription = removeLabel, tint = MaterialTheme.colorScheme.primary)
                         }
                     },
+                )
+            }
+        }
+
+        // Watch List: İzlenecekler (yalnızca Watch List için seçilen profilde ve liste doluyken).
+        if (watchList.isNotEmpty()) {
+            fullWidth {
+                WatchListRow(
+                    items = watchList,
+                    onOpenDetail = onOpenDetail,
+                    itemModifier = { item -> Modifier.focusMemory(focus, "wl-${item.type}-${item.tmdbId}") },
                 )
             }
         }
@@ -297,6 +315,32 @@ private fun EmptyText(text: String, modifier: Modifier = Modifier) {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier.padding(vertical = 8.dp),
     )
+}
+
+/** Watch List'in izlenecekleri: yatay afiş sırası; dokununca (Tamam) Detay açılır. */
+@Composable
+private fun WatchListRow(
+    items: List<WatchListImportRules.Item>,
+    onOpenDetail: (MediaType, Int) -> Unit,
+    itemModifier: @Composable (WatchListImportRules.Item) -> Modifier,
+) {
+    Column(modifier = Modifier.fillMaxWidth().padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SectionTitle(stringResource(R.string.library_watchlist))
+        val smaller = com.kaan.play.ui.theme.LocalPlayPerformancePolicy.current.useSmallerPosters
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            rowItems(items, key = { "wl-${it.type}-${it.tmdbId}" }) { item ->
+                PosterCard(
+                    title = item.title,
+                    subtitle = stringResource(if (item.type == MediaType.Movie) R.string.type_movie else R.string.type_series),
+                    imageUrl = TmdbImages.url(item.posterPath, TmdbImages.posterSize(smaller)),
+                    tmdbId = item.tmdbId,
+                    mediaType = item.type,
+                    onClick = { onOpenDetail(item.type, item.tmdbId) },
+                    modifier = Modifier.width(CardMinWidth).then(itemModifier(item)),
+                )
+            }
+        }
+    }
 }
 
 @Composable

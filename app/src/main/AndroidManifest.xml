@@ -32,6 +32,8 @@
         </intent>
         <!-- İzlenenler sağlayıcısı çağıranın imzasını doğrular (WatchedItemsProvider). -->
         <package android:name="com.kaan.watchlist" />
+        <!-- Watch List'in izlenecekler listesi (WatchListReader; docs/watchlist-izlenenler.md). -->
+        <provider android:authorities="com.kaan.watchlist.list" />
     </queries>
 
     <application

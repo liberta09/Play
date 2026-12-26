@@ -318,6 +318,11 @@ class AppContainer(context: Context) {
     /** Medya içeriği yoklaması: indirme öncesi ve oynatma öncesi (HTML/sahte kaynak engeli). */
     val sourceProbe: SourceProbe by lazy { SourceProbe(httpClient) }
 
+    /** Watch List'in izlenecekler listesi; canlı okunur, veritabanına yazılmaz. */
+    val watchListReader: com.kaan.play.data.watchlist.WatchListReader by lazy {
+        com.kaan.play.data.watchlist.WatchListReader(appContext)
+    }
+
     val localProfile: LocalProfileRepository by lazy {
         LocalProfileRepository(
             PreferenceDataStoreFactory.create { appContext.preferencesDataStoreFile("profile_sync") }
