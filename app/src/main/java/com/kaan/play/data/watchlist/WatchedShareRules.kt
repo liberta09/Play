@@ -1,5 +1,6 @@
 package com.kaan.play.data.watchlist
 
+import com.kaan.play.data.db.FavoriteEntity
 import com.kaan.play.data.db.WatchHistoryEntity
 import com.kaan.play.data.library.WatchRules
 import com.kaan.play.data.model.MediaType
@@ -20,6 +21,20 @@ object WatchedShareRules {
     const val COL_EPISODE = "episode"
     const val COL_WATCHED_AT = "watched_at"
     val COLUMNS: List<String> = listOf(COL_TYPE, COL_TMDB_ID, COL_SEASON, COL_EPISODE, COL_WATCHED_AT)
+
+    const val PATH_PROGRESS = "progress"
+    const val COL_POSITION_MS = "position_ms"
+    const val COL_DURATION_MS = "duration_ms"
+    const val COL_UPDATED_AT = "updated_at"
+    const val COL_TITLE = "title"
+    const val COL_POSTER_PATH = "poster_path"
+    val PROGRESS_COLUMNS: List<String> = listOf(
+        COL_TYPE, COL_TMDB_ID, COL_SEASON, COL_EPISODE, COL_POSITION_MS, COL_DURATION_MS, COL_UPDATED_AT, COL_TITLE, COL_POSTER_PATH,
+    )
+
+    const val PATH_FAVORITES = "favorites"
+    const val COL_ADDED_AT = "added_at"
+    val FAVORITE_COLUMNS: List<String> = listOf(COL_TYPE, COL_TMDB_ID, COL_ADDED_AT, COL_TITLE, COL_POSTER_PATH)
 
     /** Okumasına izin verilen tek uygulama. */
     const val WATCHLIST_PACKAGE = "com.kaan.watchlist"
@@ -54,6 +69,75 @@ object WatchedShareRules {
             }
             .sortedByDescending { it.watchedAt }
             .toList()
+
+    data class ProgressItem(
+        val type: String,
+        val tmdbId: Int,
+        val season: Int,
+        val episode: Int,
+        val positionMs: Long,
+        val durationMs: Long,
+        val updatedAt: Long,
+        val title: String,
+        val posterPath: String?,
+    )
+
+    data class FavoriteItem(
+        val type: String,
+        val tmdbId: Int,
+        val addedAt: Long,
+        val title: String,
+        val posterPath: String?,
+    )
+
+    /**
+     * Yarım kalanlar: her içeriğin (film ya da dizi; tür + TMDB kimliği) EN SON izlenen satırı alınır ve yalnızca o satır
+     * [WatchRules.isResumable] ise (≥ 30 sn, süre biliniyor, %90'ı geçmemiş) verilir. Dizide son izlenen bölüm bitmişse
+     * dizi gelmez (eski yarım bölüm öne çıkmaz). Play'in kendi "İzlemeye devam et" satırıyla aynı seçim. Yeni önce.
+     */
+    fun progress(rows: List<WatchHistoryEntity>): List<ProgressItem> =
+        rows.asSequence()
+            .filter { it.tmdbId > 0 }
+            .groupBy { it.type to it.tmdbId }
+            .values
+            .mapNotNull { group -> group.maxWithOrNull(compareBy<WatchHistoryEntity>({ it.lastWatchedAt }, { it.id })) }
+            .filter { WatchRules.isResumable(it.positionMs, it.durationMs) }
+            .map { row ->
+                val movie = row.type == MediaType.Movie
+                ProgressItem(
+                    type = if (movie) "movie" else "tv",
+                    tmdbId = row.tmdbId,
+                    season = if (movie) 0 else row.season,
+                    episode = if (movie) 0 else row.episode,
+                    positionMs = row.positionMs,
+                    durationMs = row.durationMs,
+                    updatedAt = row.lastWatchedAt,
+                    title = row.title,
+                    posterPath = tmdbPosterPath(row.posterPath),
+                )
+            }
+            .sortedByDescending { it.updatedAt }
+
+    /** Favoriler: yalnızca TMDB kimliği olanlar, tür + kimlik başına bir satır, yeni eklenen önce. */
+    fun favorites(rows: List<FavoriteEntity>): List<FavoriteItem> =
+        rows.asSequence()
+            .filter { it.tmdbId > 0 }
+            .sortedByDescending { it.addedAt }
+            .distinctBy { it.type to it.tmdbId }
+            .map { row ->
+                FavoriteItem(
+                    type = if (row.type == MediaType.Movie) "movie" else "tv",
+                    tmdbId = row.tmdbId,
+                    addedAt = row.addedAt,
+                    title = row.title,
+                    posterPath = tmdbPosterPath(row.posterPath),
+                )
+            }
+            .toList()
+
+    /** Yalnızca TMDB görsel yolu (`/abc.jpg`) verilir; eklenti afişi gibi tam adresler verilmez. */
+    fun tmdbPosterPath(value: String?): String? =
+        value?.trim()?.takeIf { it.startsWith("/") && !it.startsWith("//") && it.length > 1 }
 
     /**
      * Paylaşılan profil: ayar yoksa ilk (ana) profil (tek profil varsa o); "Kapalı" ya da artık olmayan bir profil
