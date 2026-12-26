@@ -1,0 +1,7 @@
+--------- beginning of main
+--------- beginning of system
+12-26 13:51:37.055 D/PlayUpdate(24356): denetim: depo=PlayTek CS değişen=1 yeni=0 kalkan=0 indirilemeyen_liste=0
+12-26 13:51:37.055 I/PlayUpdate(24356): denetim: depo=PlayTek CS tür=cloudstream değişen=1 yeni=0 kalkan=0
+12-26 13:51:51.309 D/PlayUpdate(24356): güncellendi: PlayTek CS A sürüm=1->2
+12-26 13:51:51.309 D/PlayUpdate(24356): uygulandı: depo=PlayTek CS güncellenen=1 atlanan=0 kod_değişti=true
+12-26 13:51:51.310 I/PlayUpdate(24356): güncelleme: depo=1 güncellenen=1 atlanan=0 kod_değişti=true

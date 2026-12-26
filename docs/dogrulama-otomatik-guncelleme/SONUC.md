@@ -22,7 +22,7 @@ Tek motor: elle "Tümünü denetle" ile otomatik güncelleme aynı kodu kullanı
 
 ## Birim testleri
 
-`./gradlew testDebugUnitTest` (son kural değişikliğinden sonra): **Tam takım 1906 test, 0 hata, 2 atlanan, BUILD SUCCESSFUL.**
+`./gradlew testDebugUnitTest`: ilk turda 1906 test; PR #16 düzeltmelerinden sonra **tam takım 1910 test, 0 hata, 2 atlanan, BUILD SUCCESSFUL.**
 
 | Test | Sayı | Kapsadığı |
 |---|---|---|
@@ -55,7 +55,23 @@ Tur C sırasında başarı kuralı eski hâlindeydi (`başarılı=false`, çünk
 
 Bulgu: gerçek izlelan deposu bir turda 49 değişiklik gösterdi (depodaki gerçek değişiklik; sonraki turda 0).
 
-## Regresyon ("Test" profili, aynı release)
+## PR #16 incelemesi düzeltmeleri (2026-12-26, ikinci tur)
+
+İki sorun aynı dalda düzeltildi; release yeniden derlenip kuruldu (veri silinmedi), yeni sahte depolarla (yine geçici gizli gist; test sonunda silindi, iki depo arayüzden kaldırıldı, veritabanında ve diskte 0) denendi.
+
+**1) Tek depo güncellemesi çalışmıyordu.** `PluginUpdateViewModel.checkOne` planı motorun dışında kuruyordu; denetim kuşağı -1 kaldığı için `PluginUpdateEngine.applyAll` onu "eski-plan" diye atlıyordu (pencere çıkıyor, "Güncelle" hiçbir şey yapmıyordu). Önce bunu yakalayan `PluginRepositoryTest.singleRepoCheckFromCardIsApplied` yazıldı ve eski kodda **başarısız oldu** (`expected:<1.[1].0> but was:<1.[0].0>`). Düzeltme: tek denetim de motordan geçer (`PluginUpdateEngine.checkOne`: ortak kilit + kuşak damgası); ağ ve `AddonException` iletileri eskisi gibi (hata çağırana atılır). Ek test `PluginAutoUpdaterTest.singleCheckThroughEngineIsApplied`.
+
+**2) Otomatik güncelleme hiçbir eklentiyi silmez.** `PluginUpdater.autoTargets()` hedefleri `removeMissing = false` ile kurar: Nuvio planından ve CloudStream planından (`CsUpdatePlan.withoutRemovals`) kalkanlar çıkarılır; yalnızca silme içeren depo boş plan olur, otomatikte güncelleme sayılmaz, Toast'a girmez. Elle güncelleme (kart düğmesi ve "Tümünü denetle") değişmedi: kalkanlar "Kaldırılacak" diye listelenir, onaylanınca silinir. Günlükte otomatikte korunan sayısı `kalkan_korunur=N`. Testler: `PluginRepositoryTest.automaticUpdateNeverRemovesButManualUpdateDoes` (Nuvio), `CsRepositoryUpdateTest.automaticUpdateNeverRemovesButManualUpdateDoes` (CloudStream).
+
+| Tur | Ne denendi | Sonuç | Kanıt |
+|---|---|---|---|
+| Nuvio tek denetim | Depoda N1 1.0.0→1.1.0; "Kurulu tüm depolar"da PlayTek Nuvio kartının denetle düğmesi → Güncelle | Pencere "Güncellenecek: PlayTek N1"; N1 1.1.0, dosya kod=v2, depo 1.1.0, "Güncellendi" | `tek-denetim/01`, `02`, `logcat-tek-denetim.txt` |
+| CloudStream tek denetim | CS A sürüm 1→2 (yeni `.cs3`); kart düğmesi → Güncelle | A sürüm 2, `527.dex` özeti v2 dex'iyle aynı (`bc69aa1c…`), salt okunur; elle akışta yeniden başlatma penceresi çıktı ("Sonra" seçildi) | `tek-denetim/03`, `04`, `logcat-tek-denetim.txt` |
+| I — otomatik silmez | Depodan N2 ve CS B kaldırıldı, saat ileri alındı | `kalkan_korunur=1` (PlayTek Nuvio, PlayTek CS; ayrıca gerçek BigBullApp CS'de 1); bu depolar "güncelleme_olan"a girmedi; N2 ve B kayıtlarıyla ve dosyalarıyla yerinde. Toast "50 eklenti güncellendi" gerçek depolardaki güncellemelerden (izlelan 49 + BigBullApp 1) | `I-otomatik-silmez-toast.png`, `logcat-I-otomatik-silmez.txt` |
+| Elle silme | "Tümünü denetle" penceresi | "Kaldırılacak: PlayTek N2", "Kaldırılacak: PlayTek CS B" (ve gerçek BigBullApp'te "Cizgimax") listelendi; kullanıcı verisine dokunmamak için Vazgeç denildi | `tek-denetim/05` |
+| Elle silme | PlayTek Nuvio ve PlayTek CS kart düğmeleri → Güncelle | N2 ve CS B kayıtları ve dosyaları (`529.js`, `526.dex`) silindi | `tek-denetim/06`, `07`, `08`, `logcat-elle-silme.txt` |
+
+## Regresyon ("Test" profili, düzeltilmiş release; ikinci tur ilk turun dosyalarının yerine yazıldı)
 
 | İçerik | 60 sn oynadı | Geri | Kanıt |
 |---|---|---|---|
@@ -64,7 +80,7 @@ Bulgu: gerçek izlelan deposu bir turda 49 değişiklik gösterdi (depodaki ger�
 | Criminal Minds S1 B1 | evet | ana ekrana döndü | `regresyon/criminal-minds-s1b1-60sn.png` |
 | BBC News HD (Canlı TV) | evet | ana ekrana döndü | `regresyon/bbc-news-hd-60sn.png` |
 
-Bu sürecin logcat'i: FATAL EXCEPTION 0, VerifyError 0, "ANR in" 0, crash tamponu boş (`regresyon/logcat-regresyon.txt`; tam logcat başka bileşenlerin adreslerini içerdiği için eklenmedi). Aynı açılışta saat geri alındığı için otomatik güncelleme yeniden çalıştı: `öğe=10 denetlenen=10 güncellenen=0 atlanan=1 başarılı=true`.
+Bu sürecin logcat'i: FATAL EXCEPTION 0, VerifyError 0, "ANR in" 0, crash tamponu boş (`regresyon/logcat-regresyon.txt`; tam logcat başka bileşenlerin adreslerini içerdiği için eklenmedi). Bu açılışta saat geri alındığı için otomatik güncelleme yeniden çalıştı: `öğe=10 denetlenen=10 güncellenen=0 atlanan=1 başarılı=true`. İlk turdaki regresyon (önceki derleme) da aynı sonuçla geçmişti.
 
 ## Günlük
 
