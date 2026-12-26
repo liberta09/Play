@@ -6,6 +6,7 @@ import com.kaan.play.data.db.AddonEntity
 import com.kaan.play.data.db.AddonType
 import com.kaan.play.data.net.PlayJson
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 data class Addon(
@@ -19,6 +20,9 @@ data class Addon(
     /** Addon uç noktaları bunun altındadır: `{baseUrl}/stream/movie/tt123.json`. */
     val baseUrl: String get() = AddonUrl.baseOf(sourceUrl)
 }
+
+/** Bir addon'un doğrulanmış manifest güncellemesi ([AddonRepository.checkForUpdate]). */
+class AddonUpdatePlan(val id: Long, val name: String, internal val old: AddonManifest, internal val manifest: AddonManifest)
 
 /** Addon yönetiminin tek kapısı. Faz 1'de yalnızca [AddonType.NUVIO_ADDON] eklenebilir. */
 class AddonRepository(
@@ -94,6 +98,36 @@ class AddonRepository(
     }
 
     suspend fun byId(id: Long): Addon? = dao.byId(id)?.toAddon()
+
+    /** Güncellenebilir addon'lar: adresle (http/https) kurulmuş Nuvio addon'ları; dosyadan yüklenen katalog girmez. */
+    suspend fun updatableAddons(): List<Addon> =
+        dao.observeOfType(AddonType.NUVIO_ADDON).first().map { it.toAddon() }.filter { isRemote(it.sourceUrl) }
+
+    /**
+     * Manifest'i yeniden indirip [AddonManifestUpdateRules] ile doğrular. Değişmemişse null.
+     * @throws AddonException indirilemez ya da yeni manifest doğrulanamazsa (eski manifest kalır).
+     */
+    suspend fun checkForUpdate(id: Long): AddonUpdatePlan? {
+        val entity = dao.byId(id) ?: throw AddonException(Kind.UnsupportedKind)
+        if (!isRemote(entity.sourceUrl)) return null
+        val stored = entity.toAddon().manifest
+        return when (val d = AddonManifestUpdateRules.decide(stored, fetcher.fetch(entity.sourceUrl))) {
+            AddonManifestUpdateRules.Decision.Unchanged -> null
+            is AddonManifestUpdateRules.Decision.Rejected -> throw AddonException(Kind.InvalidField, d.reason)
+            is AddonManifestUpdateRules.Decision.Update -> AddonUpdatePlan(id, entity.name, stored, d.manifest)
+        }
+    }
+
+    /** Doğrulanmış manifest'i yazar; satır kimliği, açık/kapalı durumu ve katalog anahtarları aynen kalır. */
+    suspend fun applyUpdate(plan: AddonUpdatePlan) {
+        val m = plan.manifest
+        dao.updateInfo(
+            id = plan.id, name = m.name, version = m.version, description = m.description,
+            manifestJson = AddonManifestUpdateRules.encode(m),
+        )
+    }
+
+    private fun isRemote(url: String) = url.startsWith("https://", ignoreCase = true) || url.startsWith("http://", ignoreCase = true)
 
     private fun AddonEntity.toAddon() = Addon(
         id = id,

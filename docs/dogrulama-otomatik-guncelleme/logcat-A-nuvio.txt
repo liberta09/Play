@@ -1,0 +1,66 @@
+--------- beginning of system
+--------- beginning of main
+12-27 10:21:02.286 I/PlayTestCs(12875): PlayAutoTest kod=v1 yuklendi
+12-27 10:21:08.142 I/PlayUpdate(12875): denetim: depo=AltyaziDB Subtitles tür=addon değişen=0
+12-27 10:21:08.494 I/PlayUpdate(12875): denetim: depo=AltyaziTR tür=addon değişen=0
+12-27 10:21:08.841 I/PlayUpdate(12875): denetim: depo=Play Özel Kataloglar tür=addon değişen=0
+12-27 10:21:09.067 I/PlayUpdate(12875): denetim: depo=Anthology — Canlı TV tür=addon değişen=0
+12-27 10:21:09.276 I/PlayUpdate(12875): denetim: depo=PlayAutoTest Katalog tür=addon değişen=0
+12-27 10:21:09.658 I/PlayUpdate(12875): denetim: depo=DiziBOX TV for Nuvio tür=nuvio değişen=0 yeni=0 kalkan=0 denetlenemeyen=0
+12-27 10:21:10.041 I/PlayUpdate(12875): denetim: depo=HDFilmCehennemi for Nuvio tür=nuvio değişen=0 yeni=0 kalkan=0 denetlenemeyen=0
+12-27 10:21:12.677 I/PlayUpdate(12875): denetim: depo=All-in-One-Nuvio tür=nuvio değişen=0 yeni=1 kalkan=0 denetlenemeyen=0
+12-27 10:21:19.061 I/PlayUpdate(12875): denetim: depo=izlelan tür=nuvio değişen=0 yeni=0 kalkan=0 denetlenemeyen=0
+12-27 10:21:27.727 I/PlayUpdate(12875): denetim: depo=BigBullApp tür=nuvio değişen=0 yeni=0 kalkan=0 denetlenemeyen=0
+12-27 10:21:28.039 I/PlayUpdate(12875): denetim: depo=PlayAutoTest Nuvio tür=nuvio değişen=1 yeni=0 kalkan=0 denetlenemeyen=0
+12-27 10:21:28.380 D/PlayUpdate(12875): denetim: depo=BigBullApp değişen=44 yeni=50 kalkan=0 indirilemeyen_liste=0
+12-27 10:21:28.380 I/PlayUpdate(12875): denetim: depo=BigBullApp tür=cloudstream değişen=44 yeni=50 kalkan=0
+12-27 10:21:28.482 D/PlayUpdate(12875): denetim: depo=PlayAutoTest CS değişen=0 yeni=0 kalkan=0 indirilemeyen_liste=0
+12-27 10:21:28.482 I/PlayUpdate(12875): denetim: depo=PlayAutoTest CS tür=cloudstream değişen=0 yeni=0 kalkan=0
+12-27 10:21:28.482 I/PlayUpdate(12875): tümünü denetle: depo=13 güncelleme_olan=3 denetlenemeyen=0 eklenti_değişikliği=96
+12-27 10:21:29.520 D/PlayUpdate(12875): güncellendi: NowTV sürüm=7->10
+12-27 10:21:29.565 D/PlayUpdate(12875): güncellendi: DiziBak sürüm=6->9
+12-27 10:21:29.726 D/PlayUpdate(12875): güncellendi: Onepacetr sürüm=13->16
+12-27 10:21:29.914 D/PlayUpdate(12875): güncellendi: OpenAnime sürüm=2->5
+12-27 10:21:29.988 D/PlayUpdate(12875): güncellendi: OnlineDizi sürüm=17->20
+12-27 10:21:30.258 D/PlayUpdate(12875): güncellendi: Rectv sürüm=11->14
+12-27 10:21:30.343 D/PlayUpdate(12875): güncellendi: OnlineFilmizle sürüm=8->11
+12-27 10:21:30.601 D/PlayUpdate(12875): güncellendi: SeiCode sürüm=10->14
+12-27 10:21:30.716 D/PlayUpdate(12875): güncellendi: RoketDizi sürüm=12->15
+12-27 10:21:30.885 D/PlayUpdate(12875): güncellendi: SelcukFlix sürüm=21->25
+12-27 10:21:30.962 D/PlayUpdate(12875): güncellendi: PuhuTV sürüm=10->13
+12-27 10:21:31.245 D/PlayUpdate(12875): güncellendi: SetFilmIzle sürüm=17->20
+12-27 10:21:31.294 D/PlayUpdate(12875): güncellendi: Shortizle sürüm=6->9
+12-27 10:21:31.463 D/PlayUpdate(12875): güncellendi: ShowTV sürüm=12->16
+12-27 10:21:31.610 D/PlayUpdate(12875): güncellendi: Sezonlukdizi sürüm=20->24
+12-27 10:21:31.805 D/PlayUpdate(12875): güncellendi: SinemaCX sürüm=12->16
+12-27 10:21:32.054 D/PlayUpdate(12875): güncellendi: Sinemakolik sürüm=12->15
+12-27 10:21:32.135 D/PlayUpdate(12875): güncellendi: SinemaIzle sürüm=9->12
+12-27 10:21:32.432 D/PlayUpdate(12875): güncellendi: Sinemetrik sürüm=14->17
+12-27 10:21:32.497 D/PlayUpdate(12875): güncellendi: Sinezy sürüm=16->19
+12-27 10:21:32.612 D/PlayUpdate(12875): güncellendi: StarTV sürüm=15->18
+12-27 10:21:32.690 D/PlayUpdate(12875): güncellendi: SonAnime sürüm=12->15
+12-27 10:21:32.785 D/PlayUpdate(12875): güncellendi: TLCtr sürüm=18->21
+12-27 10:21:32.870 D/PlayUpdate(12875): güncellendi: TRT1 sürüm=12->15
+12-27 10:21:32.950 D/PlayUpdate(12875): güncellendi: TV2 sürüm=8->11
+12-27 10:21:33.048 D/PlayUpdate(12875): güncellendi: Toruko sürüm=8->11
+12-27 10:21:33.287 D/PlayUpdate(12875): güncellendi: TrDiziIzle sürüm=13->16
+12-27 10:21:33.392 D/PlayUpdate(12875): güncellendi: TurkAnimeTV sürüm=7->10
+12-27 10:21:33.464 D/PlayUpdate(12875): güncellendi: TurkceCizgiFilmArsivi sürüm=9->13
+12-27 10:21:33.750 D/PlayUpdate(12875): güncellendi: TurkceDizi sürüm=20->24
+12-27 10:21:33.802 D/PlayUpdate(12875): güncellendi: TvDiziler sürüm=8->11
+12-27 10:21:33.963 D/PlayUpdate(12875): güncellendi: TV8 sürüm=16->19
+12-27 10:21:34.097 D/PlayUpdate(12875): güncellendi: UltraFilmizle sürüm=19->23
+12-27 10:21:34.311 D/PlayUpdate(12875): güncellendi: VenusFilmizle sürüm=9->12
+12-27 10:21:34.416 D/PlayUpdate(12875): güncellendi: WebFilmizle sürüm=9->12
+12-27 10:21:34.663 D/PlayUpdate(12875): güncellendi: WebdramaTurkey2 sürüm=19->23
+12-27 10:21:34.765 D/PlayUpdate(12875): güncellendi: StreamImdb sürüm=10->14
+12-27 10:21:35.008 D/PlayUpdate(12875): güncellendi: Weboo sürüm=13->16
+12-27 10:21:35.109 D/PlayUpdate(12875): güncellendi: WebteIzle sürüm=15->18
+12-27 10:21:35.234 D/PlayUpdate(12875): güncellendi: Yabancidizi sürüm=25->28
+12-27 10:21:35.439 D/PlayUpdate(12875): güncellendi: YesilCamTv sürüm=11->14
+12-27 10:21:35.505 D/PlayUpdate(12875): güncellendi: YerliDiziler sürüm=12->15
+12-27 10:21:35.600 D/PlayUpdate(12875): güncellendi: YouTubeDiziFilm sürüm=8->13
+12-27 10:21:35.838 D/PlayUpdate(12875): güncellendi: ZipFilmizle sürüm=10->13
+12-27 10:21:43.565 D/PlayUpdate(12875): uygulandı: depo=BigBullApp güncellenen=88 atlanan=6 kod_değişti=true
+12-27 10:21:43.565 I/PlayUpdate(12875): güncelleme: depo=3 güncellenen=89 atlanan=7 kod_değişti=true
+12-27 10:21:43.566 I/PlayUpdate(12875): otomatik: öğe=13 denetlenen=13 denetlenemeyen=0 güncellenen=89 atlanan=7 başarılı=false

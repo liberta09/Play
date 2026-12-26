@@ -19,7 +19,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.kaan.play.R
+import com.kaan.play.data.plugin.PendingRepoUpdate
 import com.kaan.play.data.plugin.PluginUpdateRules
+import com.kaan.play.data.plugin.RepoKind
 import com.kaan.play.ui.components.TextButton
 import com.kaan.play.ui.tv.focusRing
 
@@ -69,7 +71,7 @@ private fun RepoUpdateBlock(update: PendingRepoUpdate) {
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         val kind = stringResource(
-            if (update.kind == RepoKind.Nuvio) R.string.repos_section_nuvio else R.string.repos_section_cloudstream,
+            if (update.kind == RepoKind.CloudStream) R.string.repos_section_cloudstream else R.string.repos_section_nuvio,
         )
         Text(
             stringResource(R.string.repos_update_repo_title, update.repoName, kind),

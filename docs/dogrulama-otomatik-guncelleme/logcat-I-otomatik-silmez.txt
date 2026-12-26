@@ -1,0 +1,21 @@
+--------- beginning of system
+--------- beginning of main
+12-27 13:01:16.826 I/PlayTestCs(26851): PlayAutoTest kod=v2 yuklendi
+12-27 13:01:16.828 I/PlayTestCs(26851): PlayAutoTest kod=v1 yuklendi
+12-27 13:01:35.317 I/PlayUpdate(26851): denetim: depo=AltyaziDB Subtitles tür=addon değişen=0
+12-27 13:01:35.631 I/PlayUpdate(26851): denetim: depo=AltyaziTR tür=addon değişen=0
+12-27 13:01:35.923 I/PlayUpdate(26851): denetim: depo=Play Özel Kataloglar tür=addon değişen=0
+12-27 13:01:36.370 I/PlayUpdate(26851): denetim: depo=Anthology — Canlı TV tür=addon değişen=0
+12-27 13:01:36.835 I/PlayUpdate(26851): denetim: depo=DiziBOX TV for Nuvio tür=nuvio değişen=0 yeni=0 kalkan=0 denetlenemeyen=0
+12-27 13:01:37.194 I/PlayUpdate(26851): denetim: depo=HDFilmCehennemi for Nuvio tür=nuvio değişen=0 yeni=0 kalkan=0 denetlenemeyen=0
+12-27 13:01:40.066 I/PlayUpdate(26851): denetim: depo=All-in-One-Nuvio tür=nuvio değişen=0 yeni=1 kalkan=0 denetlenemeyen=0
+12-27 13:01:40.497 I/PlayUpdate(26851): denetim: depo=izlelan tür=nuvio değişen=49 yeni=0 kalkan=0 denetlenemeyen=0
+12-27 13:01:51.173 I/PlayUpdate(26851): denetim: depo=BigBullApp tür=nuvio değişen=1 yeni=0 kalkan=0 denetlenemeyen=0
+12-27 13:01:51.835 I/PlayUpdate(26851): denetim: depo=PlayTek Nuvio tür=nuvio değişen=0 yeni=0 kalkan=1 denetlenemeyen=0 kalkan_korunur=1
+12-27 13:01:52.155 D/PlayUpdate(26851): denetim: depo=BigBullApp değişen=0 yeni=0 kalkan=1 indirilemeyen_liste=0
+12-27 13:01:52.155 I/PlayUpdate(26851): denetim: depo=BigBullApp tür=cloudstream değişen=0 yeni=0 kalkan=1 kalkan_korunur=1
+12-27 13:01:52.635 D/PlayUpdate(26851): denetim: depo=PlayTek CS değişen=0 yeni=0 kalkan=1 indirilemeyen_liste=0
+12-27 13:01:52.636 I/PlayUpdate(26851): denetim: depo=PlayTek CS tür=cloudstream değişen=0 yeni=0 kalkan=1 kalkan_korunur=1
+12-27 13:01:52.636 I/PlayUpdate(26851): tümünü denetle: depo=12 güncelleme_olan=3 denetlenemeyen=0 eklenti_değişikliği=51
+12-27 13:01:58.884 I/PlayUpdate(26851): güncelleme: depo=3 güncellenen=50 atlanan=1 kod_değişti=false
+12-27 13:01:58.884 I/PlayUpdate(26851): otomatik: öğe=12 denetlenen=12 denetlenemeyen=0 güncellenen=50 atlanan=1 başarılı=true

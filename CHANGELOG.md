@@ -1,5 +1,17 @@
 # Changelog / Değişiklik günlüğü
 
+## [1.4.3] — 2026-12-26
+
+### Türkçe
+- Yeni: Watch List bağlantısı. Seçilen profilin izledikleri, yarım kalanları ve favorileri Watch List'te görünür; Watch List'teki izlenecekler Kütüphane'de "Watch List: İzlenecekler" sırasında çıkar. Profil Ayarlar > Profil ve senkronizasyon > "Watch List'e aktarılacak profil"den seçilir ya da kapatılır. Veriyi yalnızca Watch List okuyabilir; Play'in verisi değişmez.
+- Yeni: eklentiler günde bir kez kendiliğinden güncellenir. Açılışta, son başarılı denetimden 24 saat geçtiyse depolar ve adresle eklenen eklentiler arka planda denetlenir, bulunan güncellemeler kurulur ("N eklenti güncellendi"). Oynatma sürerken çalışmaz. Ayarlar > Eklentiler ve kaynaklar > "Eklentileri otomatik güncelle"den kapatılabilir; son denetim zamanı orada görünür. Otomatik güncelleme hiçbir eklentiyi silmez; depodan kalkan eklentiler yalnızca elle güncellemede, onayınla silinir.
+- Yeni: "Tümünü denetle" artık adresle eklenen katalog ve altyazı eklentilerini de denetler. Eklentinin yeni bilgisi ancak doğrulanırsa eskisinin yerine yazılır; açık/kapalı durumu ve katalog ayarları korunur.
+
+### English
+- New: Watch List link. The chosen profile's watched, in-progress and favorite titles show up in Watch List, and your Watch List to-watch titles appear in the Library as "Watch List: To watch". Pick the profile or turn it off in Settings > Profile & sync > "Profile shared with Watch List". Only Watch List can read this data; nothing in Play is changed.
+- New: addons update themselves once a day. On launch, if 24 hours have passed since the last successful check, repositories and addons added by address are checked in the background and found updates are installed ("N addons updated"). It does not run during playback. Turn it off in Settings > Addons & sources > "Update addons automatically", where the last check time is also shown. Automatic updates never remove an addon; addons dropped from a repository are removed only in a manual update, after you confirm.
+- New: "Check all" now also checks catalog and subtitle addons added by address. An addon's new details replace the old ones only after they are verified; its on/off state and catalog settings are kept.
+
 ## [1.4.2] — 2026-12-22
 
 ### Türkçe

@@ -192,4 +192,77 @@ class AddonRepositoryTest {
         assertFalse(added.manifest.supportsStream("movie", "tt0111161"))
         assertFalse(added.manifest.supportsStream("series", "tt0944947:1:1"))
     }
+
+    // --- Manifest güncellemesi (otomatik güncelleme ve "Tümünü denetle") ---
+
+    private val subsV1 = """{"id":"org.subs","name":"Altyazı","version":"1.0.0","types":["movie","series"],"resources":["subtitles"]}"""
+    private val subsV2 = """{"id":"org.subs","name":"Altyazı 2","version":"1.1.0","types":["movie","series"],"resources":["subtitles"]}"""
+
+    @Test
+    fun manifestUpdateReplacesStoredManifestAndKeepsDisabledState() = runTest {
+        val added = repo.addFetched("https://subs.example/manifest.json", subsV1)
+        repo.setEnabled(added.id, false)
+        response = { subsV2 }
+
+        val plan = repo.checkForUpdate(added.id)!!
+        repo.applyUpdate(plan)
+
+        val row = dao.byId(added.id)!!
+        assertEquals("Altyazı 2", row.name)
+        assertEquals("1.1.0", row.version)
+        assertFalse(row.enabled) // açık/kapalı korunur
+        assertEquals("1.1.0", repo.byId(added.id)!!.manifest.version)
+    }
+
+    @Test
+    fun unchangedManifestNeedsNoUpdate() = runTest {
+        val added = repo.addFetched("https://subs.example/manifest.json", subsV1)
+        response = { subsV1 }
+        assertEquals(null, repo.checkForUpdate(added.id))
+    }
+
+    @Test
+    fun brokenManifestKeepsTheOldOne() = runTest {
+        val added = repo.addFetched("https://subs.example/manifest.json", subsV1)
+        val before = dao.byId(added.id)!!
+        for (bad in listOf("<html>hata</html>", "{\"id\":\"org.subs\"}", """{"id":"other","name":"X","types":["movie"],"resources":["subtitles"]}""")) {
+            response = { bad }
+            try {
+                repo.checkForUpdate(added.id)
+                fail("bozuk manifest kabul edilmemeli: $bad")
+            } catch (e: AddonException) {
+                // beklenen
+            }
+            assertEquals(before, dao.byId(added.id))
+        }
+    }
+
+    @Test
+    fun networkErrorDuringCheckKeepsTheOldOne() = runTest {
+        val added = repo.addFetched("https://subs.example/manifest.json", subsV1)
+        val before = dao.byId(added.id)!!
+        response = { throw AddonException(Kind.Network) }
+        try {
+            repo.checkForUpdate(added.id)
+            fail()
+        } catch (e: AddonException) {
+            assertEquals(Kind.Network, e.kind)
+        }
+        assertEquals(before, dao.byId(added.id))
+    }
+
+    @Test
+    fun localCatalogFilesAreNotUpdatable() = runTest {
+        dao.insert(
+            AddonEntity(
+                type = AddonType.NUVIO_ADDON, sourceUrl = "local-catalog:abc", addonId = "local-catalog:abc", name = "Yerel",
+                version = null, description = null, logoUrl = null,
+                manifestJson = """{"id":"local-catalog:abc","name":"Yerel","types":["movie"],"resources":["catalog"],"catalogs":[{"type":"movie","id":"x"}]}""",
+                addedAt = 1,
+            ),
+        )
+        repo.addFetched("https://subs.example/manifest.json", subsV1)
+        assertEquals(listOf("https://subs.example/manifest.json"), repo.updatableAddons().map { it.sourceUrl })
+    }
 }
+

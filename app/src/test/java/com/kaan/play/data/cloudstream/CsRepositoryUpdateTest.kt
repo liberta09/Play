@@ -7,7 +7,13 @@ import com.kaan.play.data.db.AddonEntity
 import com.kaan.play.data.db.AddonType
 import com.kaan.play.data.db.PluginDao
 import com.kaan.play.data.db.PluginEntity
+import com.kaan.play.data.addon.AddonRepository
+import com.kaan.play.data.plugin.PluginCodeFetcher
+import com.kaan.play.data.plugin.PluginCodeStore
+import com.kaan.play.data.plugin.PluginRepository
+import com.kaan.play.data.plugin.PluginUpdater
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
@@ -20,6 +26,7 @@ import okio.Buffer
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
@@ -186,6 +193,43 @@ class CsRepositoryUpdateTest {
         // Sürüm geriye gitti: güncelleme değil.
         publish(serve("a", "a-v0", 1), serve("c", "c-v1", 1))
         assertTrue(repos.checkForUpdates(repoId).isEmpty)
+    }
+
+    /** Otomatik güncelleme CloudStream eklentisini silmez; elle güncellemede onayla silinir. */
+    @Test
+    fun automaticUpdateNeverRemovesButManualUpdateDoes() = runTest {
+        publish(serve("a", "a-v1", 1), serve("b", "b-v1", 1))
+        repos.addFetched(repoUrl, lists.getValue(repoUrl))
+        val repo = repos.repos.first().single()
+        val updater = PluginUpdater(
+            PluginRepository(db.addons, db.plugins, ManifestFetcher { "{}" }, PluginCodeFetcher { _, _ -> "" }, object : PluginCodeStore {
+                override fun write(pluginId: Long, code: String) {}
+                override fun read(pluginId: Long): String? = null
+                override fun delete(pluginId: Long) {}
+            }),
+            repos,
+            AddonRepository(db.addons, ManifestFetcher { "{}" }),
+        )
+        val bId = row("b").id
+
+        publish(serve("a", "a-v2", 2), serve("c", "c-v1", 1))
+        val auto = updater.checkOne(updater.cs(repo, removeMissing = false))!!
+        assertEquals(listOf("Eklenti a"), auto.changed)
+        assertEquals(listOf("Eklenti c"), auto.added)
+        assertTrue(auto.removed.isEmpty())
+        assertEquals(2, updater.applyAll(listOf(auto)).updated)
+        assertEquals("a-v2", dexText("a"))
+        assertEquals(setOf("a", "b", "c"), db.pluginRows.value.map { it.pluginId }.toSet())
+        assertTrue(store.dexFile(bId).exists())
+
+        // Yalnızca silme: otomatikte güncelleme yok.
+        assertNull(updater.checkOne(updater.cs(repo, removeMissing = false)))
+
+        val manual = updater.checkOne(updater.cs(repo))!!
+        assertEquals(listOf("Eklenti b"), manual.removed)
+        updater.applyAll(listOf(manual))
+        assertEquals(setOf("a", "c"), db.pluginRows.value.map { it.pluginId }.toSet())
+        assertFalse(store.dexFile(bId).exists())
     }
 
     @Test

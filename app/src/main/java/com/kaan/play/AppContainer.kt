@@ -514,6 +514,52 @@ class AppContainer(context: Context) {
     }
 
     /** Nuvio eklenti depoları (JS kazıyıcılar; Faz 2). Kodlar uygulamaya özel `filesDir/plugins` içinde durur. */
+    /** Eklenti güncelleme motoru: elle ("Tümünü denetle") ve açılıştaki otomatik güncelleme ortak kullanır. */
+    val pluginUpdater: com.kaan.play.data.plugin.PluginUpdater by lazy {
+        com.kaan.play.data.plugin.PluginUpdater(plugins, csRepos, addons)
+    }
+
+    val pluginAutoUpdater: com.kaan.play.data.plugin.PluginAutoUpdater by lazy {
+        com.kaan.play.data.plugin.PluginAutoUpdater(
+            enabled = { settings.autoUpdatePlugins.first() },
+            lastSuccess = { settings.pluginAutoUpdateLastSuccess.first() },
+            saveSuccess = { settings.setPluginAutoUpdateLastSuccess(it) },
+            lastAttempt = { settings.pluginAutoUpdateLastAttempt() },
+            saveAttempt = { settings.setPluginAutoUpdateLastAttempt(it) },
+            targets = { pluginUpdater.autoTargets() },
+            isPlaying = { com.kaan.play.ui.player.PlayerActivity.isOpen() },
+        )
+    }
+
+    private val pluginAutoUpdateStarted = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    /**
+     * Süreç başına bir kez: açılış ve arayüz yavaşlamasın diye biraz bekleyip arka planda otomatik eklenti güncellemesini
+     * çalıştırır; kurulduysa kısa bildirim ("N eklenti güncellendi"). Hata sessizdir; CloudStream için yeniden başlatma
+     * penceresi gösterilmez (yeni kod sonraki açılışta yüklenir).
+     */
+    fun startPluginAutoUpdate() {
+        if (!pluginAutoUpdateStarted.compareAndSet(false, true)) return
+        appScope.launch {
+            kotlinx.coroutines.delay(PLUGIN_AUTO_UPDATE_START_DELAY_MS)
+            val updated = when (val r = pluginAutoUpdater.runIfDue()) {
+                is com.kaan.play.data.plugin.PluginAutoUpdater.Result.Done -> r.updated
+                is com.kaan.play.data.plugin.PluginAutoUpdater.Result.Failed -> r.updated
+                else -> 0
+            }
+            if (updated > 0) {
+                pluginAutoUpdater.awaitIdle()
+                kotlinx.coroutines.withContext(Dispatchers.Main) {
+                    android.widget.Toast.makeText(
+                        appContext,
+                        appContext.resources.getQuantityString(com.kaan.play.R.plurals.plugins_auto_updated, updated, updated),
+                        android.widget.Toast.LENGTH_SHORT,
+                    ).show()
+                }
+            }
+        }
+    }
+
     val plugins: PluginRepository by lazy {
         PluginRepository(
             addonDao = database.addonDao(),
@@ -962,6 +1008,9 @@ class AppContainer(context: Context) {
     }
 
     companion object {
+        /** Otomatik eklenti güncellemesi açılıştan bu kadar sonra başlar (açılışı ve ilk ekranı yavaşlatmasın). */
+        private const val PLUGIN_AUTO_UPDATE_START_DELAY_MS = 20_000L
+
         internal fun clearDirectoryContents(dir: File) {
             if (!dir.isDirectory) return
             dir.listFiles()?.forEach { child -> child.deleteRecursively() }

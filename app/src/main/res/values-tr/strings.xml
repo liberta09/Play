@@ -164,7 +164,7 @@
     <string name="notify_new_episode_body">%1$d. sezon %2$d. bölüm yayınlandı</string>
     <string name="whats_new_title">Bu sürümde neler yeni?</string>
     <string name="whats_new_dismiss">Anladım</string>
-    <string name="whats_new_message">• Türkçe dublaj artık başka dile geçmiyor; geç gelen dublaja kendiliğinden geçilir\n• Bozuk Türkçe altyazı harfleri düzeldi\n• Daha büyük altyazı, belirgin kalın yazı ve Tümü büyük harf seçeneği\n• Otomatik eşitleme gerçek film seslerinde çalışıyor (dublajlı seste kapalı)\n• Eklenti depolarında güncelleme denetimi\n• play://open bağlantısı içeriğin sayfasını açar</string>
+    <string name="whats_new_message">• Watch List bağlantısı: seçilen profilin izledikleri, yarım kalanları ve favorileri Watch List\'te görünür; Watch List\'teki izlenecekler Kütüphane\'de çıkar. Profil Ayarlar\'dan seçilir ya da kapatılır\n• Eklentiler günde bir kez kendiliğinden güncellenir (Ayarlar\'dan kapatılabilir); otomatik güncelleme eklenti silmez\n• Tümünü denetle artık adresle eklenen katalog ve altyazı eklentilerini de denetler</string>
     <string name="about_version">Sürüm %1$s</string>
     <string name="about_telegram">Telegram topluluğu</string>
     <string name="about_telegram_title">Telegram Topluluğumuz</string>
@@ -339,6 +339,13 @@
     <string name="plugins_restart_message">Eklentiler güncellendi. Değişikliklerin geçerli olması için Play yeniden başlatılmalı.</string>
     <string name="plugins_restart_now">Şimdi yeniden başlat</string>
     <string name="plugins_restart_later">Sonra</string>
+    <string name="settings_auto_update_plugins">Eklentileri otomatik güncelle</string>
+    <string name="settings_auto_update_last_check">Son denetim: %1$s</string>
+    <string name="settings_auto_update_never">Henüz denetlenmedi</string>
+    <plurals name="plugins_auto_updated">
+        <item quantity="one">%d eklenti güncellendi</item>
+        <item quantity="other">%d eklenti güncellendi</item>
+    </plurals>
     <string name="plugin_enabled">Açık</string>
     <string name="plugin_settings_failed">Ayarlar yüklenemedi.</string>
     <string name="repos_remove">Depoyu kaldır</string>

@@ -1,0 +1,8 @@
+--------- beginning of main
+12-27 13:03:20.549 I/PlayUpdate(26851): denetim: depo=PlayTek Nuvio tür=nuvio değişen=0 yeni=0 kalkan=1 denetlenemeyen=0
+--------- beginning of system
+12-27 13:03:36.401 I/PlayUpdate(26851): güncelleme: depo=1 güncellenen=1 atlanan=0 kod_değişti=false
+12-27 13:03:41.655 D/PlayUpdate(26851): denetim: depo=PlayTek CS değişen=0 yeni=0 kalkan=1 indirilemeyen_liste=0
+12-27 13:03:41.655 I/PlayUpdate(26851): denetim: depo=PlayTek CS tür=cloudstream değişen=0 yeni=0 kalkan=1
+12-27 13:03:55.097 D/PlayUpdate(26851): uygulandı: depo=PlayTek CS güncellenen=1 atlanan=0 kod_değişti=false
+12-27 13:03:55.097 I/PlayUpdate(26851): güncelleme: depo=1 güncellenen=1 atlanan=0 kod_değişti=false

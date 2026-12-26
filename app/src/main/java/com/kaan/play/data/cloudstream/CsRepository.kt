@@ -75,6 +75,11 @@ class CsUpdatePlan(
 ) {
     val count: Int get() = changed.size + added.size + removed.size
     val isEmpty: Boolean get() = count == 0
+
+    /** Kalkanlar olmadan aynı plan (otomatik güncelleme hiçbir eklentiyi silmez). */
+    fun withoutRemovals() = CsUpdatePlan(
+        repoId, repoName, changed, added, emptyList(), changedEntries, addedEntries, emptyList(), subRepos,
+    )
 }
 
 /** [CsRepository.applyUpdate] sonucu. [codeReplaced] true ise yeni kodun yüklenmesi için uygulama yeniden başlatılmalıdır. */

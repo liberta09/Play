@@ -1,0 +1,19 @@
+--------- beginning of main
+--------- beginning of system
+01-01 00:47:28.044 I/PlayUpdate(18041): denetim: depo=AltyaziDB Subtitles tür=addon değişen=0
+01-01 00:47:28.384 I/PlayUpdate(18041): denetim: depo=AltyaziTR tür=addon değişen=0
+01-01 00:47:28.711 I/PlayUpdate(18041): denetim: depo=Play Özel Kataloglar tür=addon değişen=0
+01-01 00:47:28.893 I/PlayUpdate(18041): denetim: depo=Anthology — Canlı TV tür=addon değişen=0
+01-01 00:47:29.275 I/PlayUpdate(18041): denetim: depo=PlayAutoTest Katalog tür=addon değişen=1
+01-01 00:47:29.635 I/PlayUpdate(18041): denetim: depo=DiziBOX TV for Nuvio tür=nuvio değişen=0 yeni=0 kalkan=0 denetlenemeyen=0
+01-01 00:47:29.987 I/PlayUpdate(18041): denetim: depo=HDFilmCehennemi for Nuvio tür=nuvio değişen=0 yeni=0 kalkan=0 denetlenemeyen=0
+01-01 00:47:32.563 I/PlayUpdate(18041): denetim: depo=All-in-One-Nuvio tür=nuvio değişen=0 yeni=1 kalkan=0 denetlenemeyen=0
+01-01 00:47:38.631 I/PlayUpdate(18041): denetim: depo=izlelan tür=nuvio değişen=0 yeni=0 kalkan=0 denetlenemeyen=0
+01-01 00:47:47.732 I/PlayUpdate(18041): denetim: depo=BigBullApp tür=nuvio değişen=0 yeni=0 kalkan=0 denetlenemeyen=0
+01-01 00:47:48.382 I/PlayUpdate(18041): denetim: depo=PlayAutoTest Nuvio tür=nuvio değişen=0 yeni=0 kalkan=0 denetlenemeyen=0
+01-01 00:47:48.744 D/PlayUpdate(18041): denetim: depo=BigBullApp değişen=0 yeni=0 kalkan=0 indirilemeyen_liste=0
+01-01 00:47:48.744 I/PlayUpdate(18041): denetim: depo=BigBullApp tür=cloudstream değişen=0 yeni=0 kalkan=0
+01-01 00:47:49.296 D/PlayUpdate(18041): denetim: depo=PlayAutoTest CS değişen=0 yeni=0 kalkan=0 indirilemeyen_liste=0
+01-01 00:47:49.296 I/PlayUpdate(18041): denetim: depo=PlayAutoTest CS tür=cloudstream değişen=0 yeni=0 kalkan=0
+01-01 00:47:49.296 I/PlayUpdate(18041): tümünü denetle: depo=13 güncelleme_olan=2 denetlenemeyen=0 eklenti_değişikliği=2
+01-01 00:48:01.202 I/PlayUpdate(18041): güncelleme: depo=2 güncellenen=1 atlanan=1 kod_değişti=false

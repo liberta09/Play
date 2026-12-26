@@ -20,6 +20,13 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withTimeout
+import com.kaan.play.ui.addons.PluginUpdateViewModel
 import okhttp3.OkHttpClient
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -515,6 +522,68 @@ class PluginRepositoryTest {
 
         // Uygulandıktan sonra tekrar denetim: güncel.
         assertTrue(plugins.checkForUpdates(repoId).isEmpty)
+    }
+
+    /** Depo kartındaki tek denetle düğmesi: denetim motordan geçmeli, yoksa "Güncelle" planı eski sayılıp atlanır. */
+    @Test
+    fun singleRepoCheckFromCardIsApplied() = runBlocking {
+        Dispatchers.setMain(Dispatchers.Unconfined)
+        try {
+            stock("a", "b")
+            plugins.addFetched(repoUrl, manifestText)
+            val repo = plugins.repos.first().single()
+            manifestText = manifest(scraper("a", version = "1.1.0"), scraper("b"), version = "1.1.0")
+            val vm = PluginUpdateViewModel(PluginUpdater(plugins, csRepos, addonRepo))
+
+            vm.check(repo)
+            withTimeout(5_000) { while (vm.busy.value != null || vm.plan.value == null) delay(10) }
+            assertEquals(listOf("Kaz a"), vm.plan.value!!.single().changed)
+
+            vm.applyPlan()
+            withTimeout(5_000) { while (vm.busy.value != null || vm.plan.value != null) delay(10) }
+            assertEquals("1.1.0", db.pluginRows.value.first { it.pluginId == "a" }.version)
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
+    /** Otomatik güncelleme hiçbir eklentiyi silmez; elle güncellemede kalkan pencerede gösterilir ve onayla silinir. */
+    @Test
+    fun automaticUpdateNeverRemovesButManualUpdateDoes() = runTest {
+        stock("a", "b")
+        plugins.addFetched(repoUrl, manifestText)
+        val repo = plugins.repos.first().single()
+        val updater = PluginUpdater(plugins, csRepos, addonRepo)
+        val b = db.pluginRows.value.first { it.pluginId == "b" }
+        plugins.setPluginEnabled(b.id, false)
+
+        // a güncellendi, b depodan kalktı, c yeni.
+        manifestText = manifest(scraper("a", version = "1.1.0"), scraper("c"), version = "1.1.0")
+        stock("c")
+        val auto = updater.checkOne(updater.nuvio(repo, removeMissing = false))!!
+        assertEquals(listOf("Kaz a"), auto.changed)
+        assertEquals(listOf("Kaz c"), auto.added)
+        assertTrue(auto.removed.isEmpty())
+        val r = updater.applyAll(listOf(auto))
+        assertEquals(2, r.updated) // silme sayılmaz
+        val rows = db.pluginRows.value.associateBy { it.pluginId }
+        assertEquals(setOf("a", "b", "c"), rows.keys)
+        assertEquals("1.1.0", rows.getValue("a").version)
+        assertFalse("kalan eklentinin kapalı durumu korunur", rows.getValue("b").enabled)
+        assertEquals(good, store.files[b.id])
+
+        // Yalnızca silme kaldı: otomatikte güncelleme yok.
+        assertNull(updater.checkOne(updater.nuvio(repo, removeMissing = false)))
+        val viaAuto = updater.checkAll(updater.targets(emptyList(), listOf(repo), emptyList(), removeMissing = false))
+        assertTrue(viaAuto.found.isEmpty())
+        assertEquals(setOf("a", "b", "c"), db.pluginRows.value.map { it.pluginId }.toSet())
+
+        // Elle: kalkan listede görünür, onaylanınca silinir.
+        val manual = updater.checkOne(updater.nuvio(repo))!!
+        assertEquals(listOf("Kaz b"), manual.removed)
+        updater.applyAll(listOf(manual))
+        assertEquals(setOf("a", "c"), db.pluginRows.value.map { it.pluginId }.toSet())
+        assertNull(store.files[b.id])
     }
 
     @Test

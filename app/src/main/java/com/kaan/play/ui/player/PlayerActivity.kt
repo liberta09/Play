@@ -2249,10 +2249,13 @@ class PlayerActivity : AppCompatActivity() {
         networkCallback = null
     }
 
-    private companion object {
+    companion object {
         /** Ekrandaki (ya da PiP'teki) son oynatıcı; yenisi açılınca eskisi kapanır. */
-        var activePlayer: java.lang.ref.WeakReference<PlayerActivity>? = null
-        const val AUTO_NEXT_TICK_MS = 500L
-        const val SLEEP_VOLUME_RESTORE_DELAY_MS = 400L
+        private var activePlayer: java.lang.ref.WeakReference<PlayerActivity>? = null
+        private const val AUTO_NEXT_TICK_MS = 500L
+        private const val SLEEP_VOLUME_RESTORE_DELAY_MS = 400L
+
+        /** Bir oynatıcı açık mı (PiP dahil)? Otomatik eklenti güncellemesi bu sürede çalışmaz. */
+        fun isOpen(): Boolean = activePlayer?.get()?.let { !it.isFinishing && !it.isDestroyed } == true
     }
 }

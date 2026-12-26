@@ -1,0 +1,3 @@
+--------- beginning of system
+--------- beginning of main
+12-29 06:28:04.787 I/PlayTestCs(15988): PlayAutoTest kod=v2 yuklendi

@@ -90,7 +90,7 @@ fun RepositoriesScreen(onBack: () -> Unit, onOpenAddon: (Long) -> Unit = {}) {
     val container = rememberContainer()
     val vm = containerViewModel { RepositoriesViewModel(it.plugins) }
     val csVm = containerViewModel { CsReposViewModel(it.csRepos) }
-    val updates = containerViewModel { PluginUpdateViewModel(it.plugins, it.csRepos) }
+    val updates = containerViewModel { PluginUpdateViewModel(it.pluginUpdater) }
     val repos by vm.repos.collectAsStateWithLifecycle()
     val addons by container.addons.addons.collectAsStateWithLifecycle(initialValue = null)
     val csRepos by csVm.repos.collectAsStateWithLifecycle()
@@ -124,7 +124,8 @@ fun RepositoriesScreen(onBack: () -> Unit, onOpenAddon: (Long) -> Unit = {}) {
         }
     }
 
-    val hasAnyRepo = !repos.isNullOrEmpty() || !csRepos.isNullOrEmpty()
+    val hasAnyRepo = !repos.isNullOrEmpty() || !csRepos.isNullOrEmpty() ||
+        addons.orEmpty().any { it.sourceUrl.startsWith("http", ignoreCase = true) }
     Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
         ScreenHeader(
             title = stringResource(R.string.addons_repos),
@@ -134,7 +135,7 @@ fun RepositoriesScreen(onBack: () -> Unit, onOpenAddon: (Long) -> Unit = {}) {
                     CheckAllButton(
                         progress = progress,
                         enabled = busy == null,
-                        onClick = { updates.checkAll(repos.orEmpty(), csRepos.orEmpty()) },
+                        onClick = { updates.checkAll(addons.orEmpty(), repos.orEmpty(), csRepos.orEmpty()) },
                     )
                 }
             } else null,

@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.kaan.play.data.library.ContinueSortMode
@@ -370,6 +371,29 @@ class SettingsRepository(val store: DataStore<Preferences>) {
         store.edit { it[NEW_EPISODE_NOTIFICATIONS] = enabled }
     }
 
+    /** Eklentileri otomatik güncelle (açılışta, son başarılı denetimden 24 saat sonra); varsayılan açık. Cihaza özel. */
+    val autoUpdatePlugins: Flow<Boolean> =
+        store.data.map { it[AUTO_UPDATE_PLUGINS] ?: DEFAULT_AUTO_UPDATE_PLUGINS }.distinctUntilChanged()
+
+    suspend fun setAutoUpdatePlugins(enabled: Boolean) {
+        store.edit { it[AUTO_UPDATE_PLUGINS] = enabled }
+    }
+
+    /** Son başarılı otomatik eklenti denetiminin zamanı (epoch ms); hiç yoksa 0. */
+    val pluginAutoUpdateLastSuccess: Flow<Long> =
+        store.data.map { it[PLUGIN_AUTO_UPDATE_LAST_SUCCESS] ?: 0L }.distinctUntilChanged()
+
+    suspend fun setPluginAutoUpdateLastSuccess(at: Long) {
+        store.edit { it[PLUGIN_AUTO_UPDATE_LAST_SUCCESS] = at }
+    }
+
+    /** Son otomatik eklenti denemesinin zamanı (başarısız denemeden sonra bekleme için); hiç yoksa 0. */
+    suspend fun pluginAutoUpdateLastAttempt(): Long = store.data.map { it[PLUGIN_AUTO_UPDATE_LAST_ATTEMPT] ?: 0L }.first()
+
+    suspend fun setPluginAutoUpdateLastAttempt(at: Long) {
+        store.edit { it[PLUGIN_AUTO_UPDATE_LAST_ATTEMPT] = at }
+    }
+
     suspend fun readNotifiedEpisodes(): Map<Int, StoredEpisodeState> =
         NewEpisodeRules.decodeState(store.data.map { it[LAST_NOTIFIED_EPISODES] }.first())
 
@@ -516,6 +540,7 @@ class SettingsRepository(val store: DataStore<Preferences>) {
             prefs.remove(DNS_MODE)
             prefs.remove(CUSTOM_DOH_URL)
             prefs.remove(REMEMBER_LAST_PROFILE)
+            prefs.remove(AUTO_UPDATE_PLUGINS)
         }
     }
 
@@ -561,6 +586,7 @@ class SettingsRepository(val store: DataStore<Preferences>) {
         const val DEFAULT_HERO_AUTO_ADVANCE = true
         const val DEFAULT_HERO_TRAILER_ENABLED = true
         const val DEFAULT_NEW_EPISODE_NOTIFICATIONS = false
+        const val DEFAULT_AUTO_UPDATE_PLUGINS = true
         const val DEFAULT_SLOW_CONNECTION_MODE = false
         const val DEFAULT_SUGGEST_SLOW_CONNECTION = true
         const val DEFAULT_AUTO_NEXT = true
@@ -633,6 +659,9 @@ class SettingsRepository(val store: DataStore<Preferences>) {
         private val HERO_AUTO_ADVANCE = booleanPreferencesKey("hero_auto_advance")
         private val HERO_TRAILER_ENABLED = booleanPreferencesKey("hero_trailer_enabled")
         private val NEW_EPISODE_NOTIFICATIONS = booleanPreferencesKey("new_episode_notifications")
+        private val AUTO_UPDATE_PLUGINS = booleanPreferencesKey("auto_update_plugins")
+        private val PLUGIN_AUTO_UPDATE_LAST_SUCCESS = longPreferencesKey("plugin_auto_update_last_success")
+        private val PLUGIN_AUTO_UPDATE_LAST_ATTEMPT = longPreferencesKey("plugin_auto_update_last_attempt")
         private val LAST_NOTIFIED_EPISODES = stringPreferencesKey("last_notified_episodes")
         private val LAST_WHATS_NEW_VERSION = stringPreferencesKey("last_whats_new_version")
         private val DNS_MODE = stringPreferencesKey("dns_mode")

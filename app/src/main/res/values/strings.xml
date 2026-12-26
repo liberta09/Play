@@ -177,7 +177,7 @@
     <string name="notify_new_episode_body">Season %1$d, Episode %2$d aired</string>
     <string name="whats_new_title">What is new in Play?</string>
     <string name="whats_new_dismiss">Got it</string>
-    <string name="whats_new_message">• Turkish dub no longer switches to another language; a late dub is picked up automatically\n• Garbled Turkish subtitle letters are fixed\n• Bigger subtitles, a clearer bold and an All caps option\n• Auto-sync now works on real movie audio (off for dubbed audio)\n• Update checks for addon repositories\n• play://open links open the title page</string>
+    <string name="whats_new_message">• Watch List link: the chosen profile\'s watched, in-progress and favorite titles show up in Watch List, and your Watch List to-watch titles appear in the Library. Pick the profile or turn it off in Settings\n• Addons update themselves once a day (you can turn this off in Settings); automatic updates never remove an addon\n• Check all now also checks catalog and subtitle addons added by address</string>
     <!-- Dil adları her zaman kendi dillerinde yazılır. -->
     <string name="language_english" translatable="false">English</string>
     <string name="language_turkish" translatable="false">Türkçe</string>
@@ -359,6 +359,13 @@
     <string name="plugins_restart_message">Addons were updated. Play needs to restart for the changes to take effect.</string>
     <string name="plugins_restart_now">Restart now</string>
     <string name="plugins_restart_later">Later</string>
+    <string name="settings_auto_update_plugins">Update addons automatically</string>
+    <string name="settings_auto_update_last_check">Last check: %1$s</string>
+    <string name="settings_auto_update_never">Not checked yet</string>
+    <plurals name="plugins_auto_updated">
+        <item quantity="one">%d addon updated</item>
+        <item quantity="other">%d addons updated</item>
+    </plurals>
     <string name="plugin_enabled">Enabled</string>
     <string name="plugin_settings_failed">Settings could not be loaded.</string>
     <string name="repos_remove">Remove repository</string>
