@@ -339,6 +339,13 @@
     <string name="plugins_restart_message">Eklentiler güncellendi. Değişikliklerin geçerli olması için Play yeniden başlatılmalı.</string>
     <string name="plugins_restart_now">Şimdi yeniden başlat</string>
     <string name="plugins_restart_later">Sonra</string>
+    <string name="settings_auto_update_plugins">Eklentileri otomatik güncelle</string>
+    <string name="settings_auto_update_last_check">Son denetim: %1$s</string>
+    <string name="settings_auto_update_never">Henüz denetlenmedi</string>
+    <plurals name="plugins_auto_updated">
+        <item quantity="one">%d eklenti güncellendi</item>
+        <item quantity="other">%d eklenti güncellendi</item>
+    </plurals>
     <string name="plugin_enabled">Açık</string>
     <string name="plugin_settings_failed">Ayarlar yüklenemedi.</string>
     <string name="repos_remove">Depoyu kaldır</string>

@@ -359,6 +359,13 @@
     <string name="plugins_restart_message">Addons were updated. Play needs to restart for the changes to take effect.</string>
     <string name="plugins_restart_now">Restart now</string>
     <string name="plugins_restart_later">Later</string>
+    <string name="settings_auto_update_plugins">Update addons automatically</string>
+    <string name="settings_auto_update_last_check">Last check: %1$s</string>
+    <string name="settings_auto_update_never">Not checked yet</string>
+    <plurals name="plugins_auto_updated">
+        <item quantity="one">%d addon updated</item>
+        <item quantity="other">%d addons updated</item>
+    </plurals>
     <string name="plugin_enabled">Enabled</string>
     <string name="plugin_settings_failed">Settings could not be loaded.</string>
     <string name="repos_remove">Remove repository</string>

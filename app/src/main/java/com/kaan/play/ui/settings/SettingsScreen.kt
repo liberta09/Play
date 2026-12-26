@@ -116,6 +116,10 @@ fun SettingsScreen(
     val newEpisodeNotifications by container.settings.newEpisodeNotifications.collectAsStateWithLifecycle(
         initialValue = SettingsRepository.DEFAULT_NEW_EPISODE_NOTIFICATIONS,
     )
+    val autoUpdatePlugins by container.settings.autoUpdatePlugins.collectAsStateWithLifecycle(
+        initialValue = SettingsRepository.DEFAULT_AUTO_UPDATE_PLUGINS,
+    )
+    val autoUpdateLastSuccess by container.settings.pluginAutoUpdateLastSuccess.collectAsStateWithLifecycle(initialValue = 0L)
     val addonCount by container.installedSourcesCount.collectAsStateWithLifecycle(initialValue = null)
     val collections by container.collections.collections.collectAsStateWithLifecycle(initialValue = emptyList())
     val activeProfile by container.localProfile.activeProfile.collectAsStateWithLifecycle(initialValue = null)
@@ -166,6 +170,28 @@ fun SettingsScreen(
                     .navBarReturnEdge(topBarFocusRequester, includeTop = true, includeBottom = false)
                     .focusMemory(focus, "addons", isDefault = true),
                 onClick = onOpenAddons,
+            )
+
+            // Eklentileri otomatik güncelle (son denetim zamanı altında)
+            PlayCardRow(
+                title = stringResource(R.string.settings_auto_update_plugins),
+                subtitle = if (autoUpdateLastSuccess > 0L) {
+                    stringResource(R.string.settings_auto_update_last_check, formatDateTime(context, autoUpdateLastSuccess))
+                } else {
+                    stringResource(R.string.settings_auto_update_never)
+                },
+                icon = PlayIcons.Refresh,
+                iconTint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .navBarReturnEdge(topBarFocusRequester, includeTop = false, includeBottom = false)
+                    .focusMemory(focus, "auto_update_plugins"),
+                onClick = { scope.launch { container.settings.setAutoUpdatePlugins(!autoUpdatePlugins) } },
+                trailing = {
+                    Switch(
+                        checked = autoUpdatePlugins,
+                        onCheckedChange = { scope.launch { container.settings.setAutoUpdatePlugins(it) } },
+                    )
+                },
             )
 
             // Koleksiyonlar
@@ -746,4 +772,11 @@ private fun LanguageChoice.labelRes(): Int = when (this) {
     LanguageChoice.System -> R.string.common_system
     LanguageChoice.English -> R.string.language_english
     LanguageChoice.Turkish -> R.string.language_turkish
+}
+
+/** Son denetim zamanı: cihaz dilinde tarih + saat. */
+private fun formatDateTime(context: android.content.Context, epochMs: Long): String {
+    val locale = androidx.core.os.ConfigurationCompat.getLocales(context.resources.configuration)[0] ?: java.util.Locale.getDefault()
+    return java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT, locale)
+        .format(java.util.Date(epochMs))
 }
