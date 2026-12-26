@@ -55,6 +55,8 @@ class MainActivity : AppCompatActivity() {
         container.whatsNewCoordinator.checkOnce(container.appScope, container.updateChecker, debugForceShow = debugWhatsNew, debugSimulateUpgrade = debugUpgradeWhatsNew)
         val debugAnnounce = if (BuildConfig.DEBUG) intent.getStringExtra("play_announcements_endpoint") else null
         container.announcementChecker.checkOnce(container.appScope, container.updateChecker, debugAnnounce, container.whatsNewCoordinator)
+        // Eklentileri otomatik güncelle: süreç başına bir kez, gecikmeli ve arka planda; oynatma sürerken bekler.
+        container.startPluginAutoUpdate()
         if (BuildConfig.DEBUG && intent?.hasExtra("play_debug_disable_label_filtering") == true) {
             com.kaan.play.data.match.EpisodeSourceLabelRules.debugDisableFiltering =
                 intent.getBooleanExtra("play_debug_disable_label_filtering", false)
