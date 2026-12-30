@@ -41,6 +41,26 @@ data class DeletedHistoryItem(
     val deletedAt: Long,
 )
 
+/**
+ * Geçmişten tek başına silinen dizi bölümü. [DeletedHistoryItem]'dan ayrıdır: 1.4.3 oradaki "tv" kaydını tüm dizinin
+ * silinmesi sayar, bu alanı ise tanımaz ve yok sayar.
+ */
+@Serializable
+data class DeletedEpisodeItem(
+    val profileId: String = "",
+    val tmdbId: Int = 0,
+    val season: Int = 0,
+    val episode: Int = 0,
+    val deletedAt: Long = 0L,
+)
+
+/** Kullanıcının açıkça sildiği profil: eşitlenen her cihazdan kalkar (kural `ProfileDeletionRules`). */
+@Serializable
+data class DeletedProfileItem(
+    val profileId: String = "",
+    val deletedAt: Long = 0L,
+)
+
 @Serializable
 data class DeletedFavoriteItem(
     val userId: String = "",
@@ -61,4 +81,6 @@ data class LocalProfileTransfer(
     val deletedHistory: List<DeletedHistoryItem> = emptyList(),
     val deletedFavorites: List<DeletedFavoriteItem> = emptyList(),
     val deletedSources: List<DeletedSourceItem> = emptyList(),
+    val deletedEpisodes: List<DeletedEpisodeItem> = emptyList(),
+    val deletedProfiles: List<DeletedProfileItem> = emptyList(),
 )

@@ -44,8 +44,8 @@ class LocalSyncData(
     private val remover: SourceRemover,
     /** İlk kurulumda kendiliğinden gelen addon adresleri: kullanıcı elle eklemedikçe eklenme anı bilinmiyor sayılır. */
     seededUrls: Collection<String>,
-    /** Oynatıcı açıkken kaynak kaldırılmaz; silme kaydı saklanır, kaldırma sonraki eşitlemede yapılır. */
-    private val canRemoveSources: () -> Boolean,
+    /** Oynatıcı açıkken kaynak ve etkin profil kaldırılmaz; silme kaydı saklanır, kaldırma sonraki eşitlemede yapılır. */
+    private val canRemove: () -> Boolean,
 ) : SyncDevice {
 
     private val seededKeys = seededUrls.mapTo(HashSet(), LocalSyncMerge::urlKey)
@@ -99,7 +99,7 @@ class LocalSyncData(
         }
         val tombstones = profiles.allDeletedHistory()
         val favTombstones = profiles.allDeletedFavorites()
-        return LocalSyncMerge.snapshot(all, libs, sources(), deviceName, tombstones, favTombstones, records.deleted.first())
+        return LocalSyncMerge.snapshot(all, libs, sources(), deviceName, tombstones, favTombstones, records.deleted.first(), profiles.allDeletedEpisodes(), profiles.allDeletedProfiles())
     }
 
     /** Tüm kaynaklar: Nuvio addon'ları (altyazı addon'ları dahil), Nuvio eklenti depoları, CloudStream depoları, web siteleri. */
@@ -134,9 +134,14 @@ class LocalSyncData(
      * [before] planın hesaplandığı yerel durumdur ([exportForMerge]); o andan beri değişen profil korunur.
      */
     override suspend fun apply(plan: LocalSyncPlan, before: LocalProfileTransfer) {
-        profiles.replaceProfilesKeepingActive(plan.profiles, plan.remappedProfileIds, before.profiles)
+        val canRemove = canRemove()
+        // Oynatılan içerik başka profile yazılmasın: etkin profil oynatıcı kapanana dek yerinde kalır (buluta yazılmaz).
+        val playing = if (canRemove) null else before.profiles.firstOrNull { p -> p.id == activeProfileId() && plan.deletedProfiles.any { it.profileId == p.id } }
+        profiles.replaceProfilesKeepingActive(plan.profiles + listOfNotNull(playing), plan.remappedProfileIds, before.profiles, plan.deletedProfiles)
         val uId = userId()
+        val present = profiles.allProfiles().mapTo(HashSet()) { it.id }
         for ((profileId, library) in plan.libraries) {
+            if (profileId !in present) continue // birleştirme sürerken silindi
             backups.mergeJsonFor(uId, profileId, LocalSyncMerge.encodeBackup(library)).getOrThrow()
         }
         if (plan.deletedHistory.isNotEmpty()) {
@@ -152,6 +157,12 @@ class LocalSyncData(
                     }
                 }
             }
+        }
+        profiles.saveDeletedEpisodes(plan.deletedEpisodes)
+        for (item in profiles.allDeletedEpisodes()) {
+            history.find(uId, item.profileId, item.tmdbId, MediaType.Tv, item.season, item.episode)
+                ?.takeIf { it.lastWatchedAt <= item.deletedAt }
+                ?.let { history.delete(uId, item.profileId, it.id) }
         }
         if (plan.deletedFavorites.isNotEmpty()) {
             profiles.saveDeletedFavorites(plan.deletedFavorites)
@@ -169,12 +180,24 @@ class LocalSyncData(
             }
         }
         migrator.migrateAllPending(uId, plan.remappedProfileIds)
+        clearDeletedProfiles(uId, present)
         records.applyMerged(plan)
-        if (canRemoveSources()) {
+        if (canRemove) {
             for (item in plan.removedSources) rowFor(item.sourceUrl)?.let { remover.removeSynced(it) }
         }
         for (item in plan.sourceStates) {
             rowFor(item.sourceUrl)?.let { applyState(it, item) }
+        }
+    }
+
+    /** Kullanıcı profili sildi: silme kaydı tutulur, geçmişi ve favorileri de silinir. Son kalan profil silinmez. */
+    suspend fun deleteProfile(profileId: String) {
+        if (profiles.deleteProfile(profileId)) clearDeletedProfiles(userId(), profiles.allProfiles().mapTo(HashSet()) { it.id })
+    }
+
+    private suspend fun clearDeletedProfiles(userId: String, present: Set<String>) {
+        for (item in profiles.allDeletedProfiles()) {
+            if (item.profileId !in present) backups.clearProfile(userId, item.profileId)
         }
     }
 

@@ -281,8 +281,16 @@ fun PlayRoot() {
         val loadedProfiles = container.localProfile.profiles.first()
         val loadedActive = container.localProfile.activeProfile.first()
         val loadedRemember = container.settings.rememberLastProfile.first()
-        profileGate = shouldShowProfileGate(loadedProfiles.size, loadedActive != null, loadedRemember)
+        profileGate = shouldShowProfileGate(loadedProfiles.size, loadedActive != null, loadedRemember, container.localProfile.selectionRequired.first())
         gateDecided = true
+        // Etkin profil başka cihazda silinirse açık ekrandan profil seçmeye dönülür (açılış kapısı gibi: özet satırı yok).
+        container.localProfile.selectionRequired.collect { required ->
+            if (required) {
+                profileGateOrigin = ProfileGateOrigin.Launch
+                managingProfiles = false
+                profileGate = true
+            }
+        }
     }
 
     if (!gateDecided) {
@@ -294,7 +302,8 @@ fun PlayRoot() {
         ProfileSetupScreen(
             onCreate = { name, avatar, isChild, pin ->
                 scope.launch {
-                    container.localProfile.createProfile(name, avatar, isChild, pin)
+                    val created = container.localProfile.createProfile(name, avatar, isChild, pin)
+                    if (container.localProfile.selectionRequired.first()) container.localProfile.selectProfile(created.id)
                     showProfileSetup = false
                     profileGate = false
                 }
@@ -328,7 +337,7 @@ fun PlayRoot() {
             },
             onDeleteProfile = { profile ->
                 scope.launch {
-                    container.localProfile.deleteProfile(profile.id)
+                    container.localSyncData.deleteProfile(profile.id)
                 }
             },
             onEditProfile = { profile, name, avatar, isChild, pin ->

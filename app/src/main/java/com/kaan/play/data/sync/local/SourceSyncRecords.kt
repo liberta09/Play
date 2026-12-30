@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.kaan.play.data.sync.DeletedSourceItem
+import com.kaan.play.data.sync.LocalProfileRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -86,6 +87,7 @@ class SourceSyncRecords(
                 prefs.remove(DELETED)
                 prefs.remove(ADDED)
                 prefs.remove(SNOOZED)
+                prefs.remove(LocalProfileRepository.DELETED_PROFILES)
             }
             prefs[ACCOUNT] = userId
         }

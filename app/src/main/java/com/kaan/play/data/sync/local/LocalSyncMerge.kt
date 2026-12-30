@@ -1,7 +1,9 @@
 package com.kaan.play.data.sync.local
 
+import com.kaan.play.data.sync.DeletedEpisodeItem
 import com.kaan.play.data.sync.DeletedFavoriteItem
 import com.kaan.play.data.sync.DeletedHistoryItem
+import com.kaan.play.data.sync.DeletedProfileItem
 import com.kaan.play.data.sync.DeletedSourceItem
 import com.kaan.play.data.sync.FavoriteBackup
 import com.kaan.play.data.sync.HistoryBackup
@@ -35,6 +37,10 @@ data class LocalSyncPlan(
     val removedSources: List<SourceTransferItem> = emptyList(),
     /** Adres anahtarı -> kaynağın iki tarafta bilinen en yeni eklenme anı. */
     val sourceAddedAt: Map<String, Long> = emptyMap(),
+    /** İki tarafın tek tek silinen bölüm kayıtları. */
+    val deletedEpisodes: List<DeletedEpisodeItem> = emptyList(),
+    /** İki tarafın geçerli profil silme kayıtları; bu profiller [profiles]'ta yoktur. */
+    val deletedProfiles: List<DeletedProfileItem> = emptyList(),
 ) {
     val historyCount: Int get() = libraries.values.sumOf { it.history.size }
 }
@@ -54,6 +60,7 @@ data class ProfileConsolidationResult(
  * - **Profiller:** kimliğe göre birleşim. PIN hiçbir zaman aktarılmaz ([forTransfer]); yerel profil PIN'ini korur.
  *   PIN'siz ve adı tam olarak [DEFAULT_NAME] olan profiller tekilleştirilir; daha eski/sabit kimlik ([DEFAULT_ID] ya da
  *   deterministik en küçük kimlik) korunur, atılan kimliğin kitaplığı (geçmiş + favori) korunana eklenir.
+ *   Kullanıcının sildiği profil iki taraftan da kalkar; son kalan profil silinmez ([ProfileDeletionRules]).
  * - **Geçmiş / kaldığı yer:** aynı içerikte (film ya da sezon+bölüm) en yeni `lastWatchedAt` kazanır; eşitlikte daha ileri konum.
  * - **Favoriler:** birleşim.
  * - **Kaynaklar:** yalnızca karşıda olanlar [LocalSyncPlan.missingSources] olur (onay sorulur). İki tarafta da olanlarda
@@ -154,6 +161,8 @@ object LocalSyncMerge {
         deletedHistory: List<DeletedHistoryItem> = emptyList(),
         deletedFavorites: List<DeletedFavoriteItem> = emptyList(),
         deletedSources: List<DeletedSourceItem> = emptyList(),
+        deletedEpisodes: List<DeletedEpisodeItem> = emptyList(),
+        deletedProfiles: List<DeletedProfileItem> = emptyList(),
     ): LocalProfileTransfer = LocalProfileTransfer(
         profiles = profiles.map(::forTransfer),
         backups = libraries.mapValues { encodeBackup(it.value) },
@@ -162,6 +171,8 @@ object LocalSyncMerge {
         deletedHistory = deletedHistory,
         deletedFavorites = deletedFavorites,
         deletedSources = deletedSources,
+        deletedEpisodes = deletedEpisodes,
+        deletedProfiles = deletedProfiles,
     )
 
     /**
@@ -173,11 +184,15 @@ object LocalSyncMerge {
         return local.copy(sources = local.sources + pending.filter { urlKey(it.sourceUrl) !in known })
     }
 
-    /** [withPending] eksi silinmiş kaynaklar (yerelden kaldırılması ertelenmiş olsa da buluta geri yazılmaz). */
+    /** [withPending] eksi silinmiş kaynaklar ve profiller (yerelden kaldırılması ertelenmiş olsa da buluta geri yazılmaz). */
     fun forUpload(local: LocalProfileTransfer, pending: List<SourceTransferItem>, nowMs: Long = System.currentTimeMillis()): LocalProfileTransfer {
         val full = withPending(local, pending)
         val resolution = SourceDeletionRules.resolve(full.sources, full.deletedSources, nowMs)
+        val profiles = ProfileDeletionRules.resolve(full.profiles, emptyList(), full.deletedProfiles, nowMs)
         return full.copy(
+            profiles = profiles.local,
+            backups = full.backups.filterKeys { it !in profiles.deletedIds },
+            deletedProfiles = profiles.deleted,
             sources = full.sources.filterNot { resolution.isDeleted(it.sourceUrl) },
             deletedSources = resolution.deleted,
         )
@@ -196,6 +211,8 @@ object LocalSyncMerge {
         t.deletedHistory.toSet(),
         t.deletedFavorites.toSet(),
         t.deletedSources.associate { urlKey(it.sourceUrl) to it.deletedAt },
+        t.deletedEpisodes.toSet(),
+        t.deletedProfiles.toSet(),
     )
 
     /**
@@ -217,11 +234,12 @@ object LocalSyncMerge {
         nowMs: Long = System.currentTimeMillis(),
         baseline: CloudBaseline? = null,
     ): LocalSyncPlan {
-        val profiles = mergeProfiles(local.profiles, remote.profiles, remoteIsAuthority, baseline)
+        val alive = ProfileDeletionRules.resolve(local.profiles, remote.profiles, local.deletedProfiles + remote.deletedProfiles, nowMs)
+        val profiles = mergeProfiles(alive.local, alive.remote, remoteIsAuthority, baseline)
 
         // Tekilleştirilen Varsayılan profilleri tespit et (karşıdan PIN gelmez: yerelde PIN'li olan burada da PIN'li sayılır)
-        val localPinned = local.profiles.filter { it.hasPin }.mapTo(HashSet()) { it.id }
-        val allEligibleDefaults = (local.profiles + remote.profiles.filter { it.id !in localPinned }).filter(::isEligibleDefault)
+        val localPinned = alive.local.filter { it.hasPin }.mapTo(HashSet()) { it.id }
+        val allEligibleDefaults = (alive.local + alive.remote.filter { it.id !in localPinned }).filter(::isEligibleDefault)
         val candidateDefaultIds = allEligibleDefaults.map { it.id }.distinct()
         val keptDefaultId = if (candidateDefaultIds.size > 1) chooseKeptDefaultId(candidateDefaultIds) else null
         val discardedDefaultIds = if (keptDefaultId != null) candidateDefaultIds.filter { it != keptDefaultId }.toSet() else emptySet()
@@ -234,6 +252,8 @@ object LocalSyncMerge {
 
         val mergedTombstones = mergeDeletedHistory(local.deletedHistory, remote.deletedHistory, remappedIds, nowMs)
         val mergedFavoriteTombstones = mergeDeletedFavorites(local.deletedFavorites, remote.deletedFavorites, remappedIds, nowMs)
+
+        val mergedEpisodes = mergeDeletedEpisodes(local.deletedEpisodes, remote.deletedEpisodes, remappedIds, nowMs)
 
         val libraries = profiles.associate { p ->
             val profileTombstones = mergedTombstones.filter { it.profileId == p.id }
@@ -252,7 +272,9 @@ object LocalSyncMerge {
             } else {
                 base
             }
-            p.id to finalLib
+            p.id to finalLib.copy(
+                history = filterDeletedEpisodes(finalLib.history, mergedEpisodes.filter { it.profileId == p.id }),
+            )
         }
 
         val activeId = resolveActiveProfileId(localActiveProfileId, profiles, remappedIds)
@@ -284,6 +306,8 @@ object LocalSyncMerge {
             deletedSources = resolution.deleted,
             removedSources = removed,
             sourceAddedAt = resolution.addedAt,
+            deletedEpisodes = mergedEpisodes,
+            deletedProfiles = alive.deleted,
         )
     }
 
@@ -405,6 +429,32 @@ object LocalSyncMerge {
         mediaKeyOf = { "${it.tmdbId}:${it.type.lowercase()}" },
         deletedAtOf = { it.deletedAt },
     )
+
+    /** Tek tek silinen bölümler: iki tarafın birleşimi (bölüm başına en yeni kayıt), aynı süre ve sayı sınırlarıyla. */
+    fun mergeDeletedEpisodes(
+        local: List<DeletedEpisodeItem>,
+        remote: List<DeletedEpisodeItem>,
+        remappedProfileIds: Map<String, String> = emptyMap(),
+        nowMs: Long = System.currentTimeMillis(),
+    ): List<DeletedEpisodeItem> = pruneTombstones(
+        items = (local + remote).map { it.copy(profileId = remappedProfileIds[it.profileId] ?: it.profileId) },
+        nowMs = nowMs,
+        maxCount = MAX_DELETED_HISTORY_PER_PROFILE,
+        retentionMs = DELETED_HISTORY_RETENTION_MS,
+        profileOf = { it.profileId },
+        mediaKeyOf = { "${it.tmdbId}:${it.season}:${it.episode}" },
+        deletedAtOf = { it.deletedAt },
+    )
+
+    /** Silinen bölüm elenir, dizinin diğer bölümleri kalır; silindikten sonra yeniden izlenen bölüm korunur. */
+    fun filterDeletedEpisodes(history: List<HistoryBackup>, deleted: List<DeletedEpisodeItem>): List<HistoryBackup> {
+        if (history.isEmpty() || deleted.isEmpty()) return history
+        val byEpisode = deleted.associateBy { Triple(it.tmdbId, it.season, it.episode) }
+        return history.filterNot { h ->
+            h.type.equals("tv", ignoreCase = true) &&
+                (byEpisode[Triple(h.tmdbId, h.season, h.episode)]?.deletedAt ?: 0L) >= h.lastWatchedAt
+        }
+    }
 
     /** Favori mezar taşlarını profil başına en çok [maxCount] (500) ve [retentionMs] (90 gün) sınırlarıyla budar. */
     fun pruneDeletedFavorites(

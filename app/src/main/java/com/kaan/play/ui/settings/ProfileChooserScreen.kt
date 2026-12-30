@@ -321,13 +321,16 @@ fun ProfileChooserScreen(
                 }
             },
             dismissButton = {
-                TextButton(
-                    onClick = {
-                        onDeleteProfile(target)
-                        editDialogTarget = null
-                    },
-                ) {
-                    Text(stringResource(R.string.profile_edit_delete_action), color = MaterialTheme.colorScheme.error)
+                // Son kalan profil silinemez.
+                if (profiles.size > 1) {
+                    TextButton(
+                        onClick = {
+                            onDeleteProfile(target)
+                            editDialogTarget = null
+                        },
+                    ) {
+                        Text(stringResource(R.string.profile_edit_delete_action), color = MaterialTheme.colorScheme.error)
+                    }
                 }
             },
         )

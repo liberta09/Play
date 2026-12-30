@@ -372,7 +372,7 @@ class AppContainer(context: Context) {
             records = sourceSyncRecords,
             remover = sourceRemover,
             seededUrls = (DefaultSubtitleAddons.DEFAULTS + DefaultCatalogAddons.DEFAULTS).map { it.url },
-            canRemoveSources = { !com.kaan.play.ui.player.PlayerActivity.isOpen() },
+            canRemove = { !com.kaan.play.ui.player.PlayerActivity.isOpen() },
         )
     }
 
