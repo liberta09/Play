@@ -3,7 +3,7 @@
 Dal `ozellik/otomatik-esitleme`. Kurallar CLAUDE.md "Otomatik hesap eşitleme ve kaynak silme kaydı".
 
 ## Ortam
-İki temiz LDPlayer örneği (Android 9, 1600×900; A = TV, B = telefon), debug derleme. **Gerçek Supabase kullanılmadı** (test hesabı bilgisi yoktu): iki cihaz aynı sahte sunucuya bağlandı (`sahte-sunucu.js`; sunucu damgalı `updated_at`, koşullu PATCH, çakışmada boş yanıt). Sunucu günlüğü `sahte-sunucu.log` (saatler UTC).
+İki temiz LDPlayer örneği (Android 9, 1600×900; A = TV, B = telefon), debug derleme. Bu bölümde gerçek Supabase kullanılmadı (aşağıda "Gerçek sunucu"): iki cihaz aynı sahte sunucuya bağlandı (`sahte-sunucu.js`; sunucu damgalı `updated_at`, koşullu PATCH, çakışmada boş yanıt). Sunucu günlüğü `sahte-sunucu.log` (saatler UTC).
 
 ## Cihazda denenenler
 | Senaryo | Sonuç |
@@ -25,15 +25,28 @@ Logcat (iki cihaz): FATAL 0, VerifyError 0, ANR 0.
 
 Denemede bulunup düzeltilen: oynatıcıdan art arda Geri ile çıkınca pencere görünmeden "Şimdi değil" sayılabiliyordu; pencere artık oynatıcı kapandıktan 3 sn sonra açılır. Kod okurken bulunan: eski eşitleme profil PIN'lerini bu cihazdan siliyordu; artık korunuyor (birim testli).
 
+## Gerçek sunucu: profil, geçmiş ve kaynak silme (2026-12-30)
+Kullanıcının LDPlayer'ı, gerçek Supabase hesabı, R8'li yayın derlemesi (1.4.3 üzerine, veriler korunarak). Yalnızca denemenin eklediği veriler silindi.
+
+| Adım | Sonuç |
+|---|---|
+| Deneme profili, o profilde bir dizinin iki bölümü ve bir altyazı addon'u eklendi | Eşitlendi (21:26, 21:27; elle eşitleme de başarılı) |
+| 1. bölümün kaydı silindi, uygulama kapatılıp açıldı | Eşitlemeden (21:29) sonra 1. bölüm gelmedi, 2. bölüm duruyor |
+| 2. bölüm ve addon silindi | 21:30 eşitleme tamam |
+| Deneme profili silindi, uygulama iki kez kapatılıp açıldı | Profil ve addon gelmedi (21:31, 21:32) |
+| Baş / son karşılaştırma | Profil listesi (6), kaynak listesi (11, 658 eklenti), web siteleri ve etkin profilin favorileri/geçmişi birebir aynı |
+
+`PlayCloud` satırlarının hepsi "tamam"; CloudWriteConflict, FATAL, VerifyError, ANR 0.
+
 ## Derleme ve birim testler
-Tüm birim testler: 1942 test, 0 hata, 2 atlanan. R8'li yayın derlemesi başarılı; temiz örnekte açılış, Bulut Hesabı paneli ve arka plan/öne gelme denendi (hesap girişi olmadan), FATAL/VerifyError/ANR 0.
+Tüm birim testler: 1958 test, 0 hata, 2 atlanan (profil ve geçmiş silme: `ProfileAndHistoryDeletionTest`). R8'li yayın derlemesi başarılı; temiz örnekte açılış, Bulut Hesabı paneli ve arka plan/öne gelme denendi (hesap girişi olmadan), FATAL/VerifyError/ANR 0.
 
 ## Denenmeyenler
-- Gerçek Supabase hesabı.
+- Gerçek sunucuda ikinci cihaza yayılma, etkin profilin başka cihazda silinmesi ve silinen bölümün yeniden izlenmesi (hesap tek cihazda açıktı); birim testli (`ProfileAndHistoryDeletionTest`).
 - İki cihaz arasında Wi-Fi eşitlemesi (LDPlayer örnekleri ayrı NAT ağlarında); aynı silme kuralları 127.0.0.1 üzerinde gerçek soketle test edildi (`LocalSyncIntegrationTest`).
 - Cihazda tam internetsiz kip (LDPlayer'da Wi-Fi kapanınca adb kopuyor); birim testli (`CloudAutoSyncTest`).
 - Katalog anahtarı ve eklenti ayarının korunması cihazda ayrıca denenmedi; birim testli (`CloudSyncEngineTest`).
 
 ## Bilinen sınırlar
-- Profil silme ve tek tek geçmiş satırı silme için silme kaydı yok: hesap girişliyken eşitlemede geri gelebilir. Otomatik eşitleme bunu daha görünür kılar.
+- 1.4.3 yeni silme kayıtlarını tanımaz: o cihaz silinen profili ya da bölümü güncellenene dek kendi ekranında gösterir.
 - 1.4.3'ten ilk geçişte son görülen durum olmadığından ilk eşitlemede eski "yeni olan bulut kazanır" kuralı bir kez uygulanır.
