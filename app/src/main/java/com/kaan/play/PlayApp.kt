@@ -65,6 +65,8 @@ class PlayApp : Application(), SingletonImageLoader.Factory {
             container.downloads
             // Varsayılan altyazı ve katalog addon'ları ilk açılışta bir kez tohumlanır (kullanıcı kararları 2026-10-20/21; ağa çıkmaz).
             container.seedDefaultAddons()
+            // Hesap girişliyse otomatik eşitleme (öne gelme, arka plana geçme, kaynak değişimi); girişsizse hiçbir şey yapmaz.
+            container.startCloudAutoSync(this)
         } catch (t: Throwable) {
             Log.e("PlayApp", "PlayApp.onCreate başlatma hatası: ${t.message}", t)
         }

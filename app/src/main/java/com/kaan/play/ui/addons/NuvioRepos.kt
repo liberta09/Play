@@ -70,7 +70,7 @@ fun NuvioReposScreen(
         AddonRemoveDialog(
             addon = addon,
             onConfirm = {
-                scope.launch { container.addons.remove(addon.id) }
+                scope.launch { container.sourceRemover.removeByUser(addon.id) }
                 toRemove = null
             },
             onDismiss = { toRemove = null },

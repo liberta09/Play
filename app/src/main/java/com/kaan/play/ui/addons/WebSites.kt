@@ -41,6 +41,7 @@ import androidx.lifecycle.viewModelScope
 import com.kaan.play.R
 import com.kaan.play.data.web.WebSite
 import com.kaan.play.data.web.WebSiteException
+import com.kaan.play.data.sync.local.SourceRemover
 import com.kaan.play.data.web.WebSiteRepository
 import com.kaan.play.data.web.WebSiteUrl
 import com.kaan.play.ui.components.PlayCardRow
@@ -71,7 +72,7 @@ data class AddWebSiteState(
     val error: WebSiteException.Kind? = null,
 )
 
-class WebSitesViewModel(private val repo: WebSiteRepository) : ViewModel() {
+class WebSitesViewModel(private val repo: WebSiteRepository, private val remover: SourceRemover) : ViewModel() {
 
     /** null = henüz yüklenmedi. */
     val sites: StateFlow<List<WebSite>?> = repo.sites.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
@@ -101,7 +102,7 @@ class WebSitesViewModel(private val repo: WebSiteRepository) : ViewModel() {
     }
 
     fun remove(site: WebSite) {
-        viewModelScope.launch { repo.remove(site) }
+        viewModelScope.launch { remover.removeByUser(site.id) }
     }
 }
 
@@ -214,7 +215,7 @@ fun AddWebSiteDialog(
 
 @Composable
 fun WebSitesScreen(onBack: () -> Unit) {
-    val webVm = containerViewModel { WebSitesViewModel(it.webSites) }
+    val webVm = containerViewModel { WebSitesViewModel(it.webSites, it.sourceRemover) }
     val sites by webVm.sites.collectAsStateWithLifecycle()
     val webDialog by webVm.dialog.collectAsStateWithLifecycle()
     var siteToRemove by remember { mutableStateOf<WebSite?>(null) }

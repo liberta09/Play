@@ -46,7 +46,7 @@ fun CsReposScreen(
     onBack: () -> Unit,
     container: AppContainer,
 ) {
-    val vm = remember { CsReposViewModel(container.csRepos) }
+    val vm = remember { CsReposViewModel(container.csRepos, container.sourceRemover) }
     val repos by vm.repos.collectAsStateWithLifecycle()
 
     Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {

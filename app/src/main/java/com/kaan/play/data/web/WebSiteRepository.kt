@@ -22,6 +22,8 @@ class WebSiteRepository(
     private val dao: AddonDao,
     private val cleaner: WebDataCleaner,
     private val clock: () -> Long = System::currentTimeMillis,
+    /** Site eklendi (kullanıcının eklemesi); eşitlemede önceki silme kaydını geçersiz kılar. */
+    private val onAdded: suspend (url: String) -> Unit = {},
 ) {
 
     val sites: Flow<List<WebSite>> = dao.observeOfType(AddonType.WEB_SITE).map { rows -> rows.map { it.toSite() } }
@@ -49,6 +51,7 @@ class WebSiteRepository(
         )
         val rowId = dao.insert(entity)
         if (rowId == -1L) throw WebSiteException(WebSiteException.Kind.AlreadyAdded)
+        onAdded(url)
         return entity.copy(id = rowId).toSite()
     }
 

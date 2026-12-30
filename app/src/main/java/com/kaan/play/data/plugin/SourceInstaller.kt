@@ -32,6 +32,8 @@ class SourceInstaller(
     private val plugins: PluginRepository,
     private val csRepos: CsRepository,
     private val fetcher: ManifestFetcher,
+    /** Kaynak kuruldu (kullanıcının eklemesi); eşitlemede önceki silme kaydını geçersiz kılar. */
+    private val onAdded: suspend (url: String) -> Unit = {},
 ) {
 
     /**
@@ -52,6 +54,10 @@ class SourceInstaller(
 
         if (addons.isKnown(url)) throw AddonException(Kind.AlreadyAdded)
 
+        return install(url, isDirectCs3, expectedType, fromSubRepo).also { onAdded(url) }
+    }
+
+    private suspend fun install(url: String, isDirectCs3: Boolean, expectedType: SourceType?, fromSubRepo: Boolean): AddResult {
         if (isDirectCs3) {
             if (expectedType != null && expectedType != SourceType.CLOUDSTREAM) {
                 throw AddonException(

@@ -746,13 +746,19 @@
     <string name="wifi_sync_error_permission">Local network access is needed.</string>
     <string name="wifi_sync_add_title">Add these?</string>
     <string name="wifi_sync_add_all">Add all</string>
-    <string name="wifi_sync_add_selected">Add selected</string>
     <string name="wifi_sync_add_skip">Not now</string>
     <string name="wifi_sync_installing">Adding…</string>
     <plurals name="wifi_sync_install_failed">
         <item quantity="one">%d source couldn\'t be added.</item>
         <item quantity="other">%d sources couldn\'t be added.</item>
     </plurals>
+    <string name="cloud_sync_last_success">Last synced: %1$s</string>
+    <string name="cloud_sync_never">Not synced yet</string>
+    <string name="pending_sources_add">Add</string>
+    <string name="pending_sources_delete">Delete</string>
+    <string name="pending_sources_none_now">Not now for all</string>
+    <string name="pending_sources_delete_title">Delete everywhere?</string>
+    <string name="pending_sources_delete_message">%1$s will be removed from the cloud account and from every device you sync. You can add it again later.</string>
     <string name="cloud_sync_scope">Profiles, watch history, favorites and addons (repositories, on/off states, settings) are synced with this account. Addon files aren\'t copied; each device downloads them itself.</string>
     <string name="search_filter_all">All</string>
     <string name="search_filter_movies">Movies</string>

@@ -48,6 +48,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.pluralStringResource
@@ -154,6 +155,7 @@ fun ProfileChooserScreen(
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(top = 8.dp, bottom = 24.dp),
                 )
+                LastSyncLine(Modifier.padding(bottom = 16.dp))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -448,6 +450,8 @@ fun AccountAccessPanel() {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
 
+                LastSyncLine()
+
                 statusMessage?.let {
                     Text(it, color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
                 }
@@ -496,8 +500,9 @@ fun AccountAccessPanel() {
                     PendingSourcesList(
                         pending = pendingSources,
                         installing = installingSources,
-                        onConfirm = { items -> scope.launch { installFailed = container.cloudSync.confirmSources(items) } },
-                        onSkip = container.cloudSync::dismissPendingSources,
+                        onAdd = { items -> scope.launch { installFailed = container.cloudSync.addSources(items) } },
+                        onNotNow = { item -> scope.launch { container.cloudSync.snoozeSources(listOf(item)) } },
+                        onDelete = { item -> scope.launch { container.cloudSync.deleteSource(item) } },
                     )
                 }
                 if (installFailed > 0) {
@@ -595,6 +600,24 @@ fun AccountAccessPanel() {
             }
         }
     }
+}
+
+/** Hesap girişliyse son başarılı eşitleme zamanı; girişsizse hiçbir şey. */
+@Composable
+private fun LastSyncLine(modifier: Modifier = Modifier) {
+    val container = rememberContainer()
+    val account by container.cloudSync.account.collectAsStateWithLifecycle()
+    val last by container.cloudSync.lastSuccess.collectAsStateWithLifecycle()
+    if (account == null) return
+    val context = LocalContext.current
+    Text(
+        text = last?.let { stringResource(R.string.cloud_sync_last_success, formatDateTime(context, it)) }
+            ?: stringResource(R.string.cloud_sync_never),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        modifier = modifier,
+    )
 }
 
 @Composable

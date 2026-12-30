@@ -88,8 +88,8 @@ private fun ThirdPartyNote() {
 @Composable
 fun RepositoriesScreen(onBack: () -> Unit, onOpenAddon: (Long) -> Unit = {}) {
     val container = rememberContainer()
-    val vm = containerViewModel { RepositoriesViewModel(it.plugins) }
-    val csVm = containerViewModel { CsReposViewModel(it.csRepos) }
+    val vm = containerViewModel { RepositoriesViewModel(it.plugins, it.sourceRemover) }
+    val csVm = containerViewModel { CsReposViewModel(it.csRepos, it.sourceRemover) }
     val updates = containerViewModel { PluginUpdateViewModel(it.pluginUpdater) }
     val repos by vm.repos.collectAsStateWithLifecycle()
     val addons by container.addons.addons.collectAsStateWithLifecycle(initialValue = null)
@@ -200,7 +200,7 @@ fun RepositoriesScreen(onBack: () -> Unit, onOpenAddon: (Long) -> Unit = {}) {
         AddonRemoveDialog(
             addon = addon,
             onConfirm = {
-                scope.launch { container.addons.remove(addon.id) }
+                scope.launch { container.sourceRemover.removeByUser(addon.id) }
                 addonToRemove = null
             },
             onDismiss = { addonToRemove = null },
@@ -286,7 +286,7 @@ private fun RepoRow(repo: PluginRepo, busy: Boolean, enabled: Boolean, onCheck: 
  */
 @Composable
 fun InstalledAddonsScreen(onBack: () -> Unit, onOpenPlugin: (Long) -> Unit, onOpenAddon: (Long) -> Unit = {}) {
-    val vm = containerViewModel { InstalledAddonsViewModel(it.addons, it.plugins, it.csRepos) }
+    val vm = containerViewModel { InstalledAddonsViewModel(it.addons, it.plugins, it.csRepos, it.sourceRemover) }
     val addons by vm.addons.collectAsStateWithLifecycle()
     val groups by vm.groups.collectAsStateWithLifecycle()
     val csGroups by vm.csGroups.collectAsStateWithLifecycle()

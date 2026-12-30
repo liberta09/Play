@@ -139,6 +139,7 @@ import com.kaan.play.data.db.WatchHistoryEntity
 import com.kaan.play.ui.library.LibraryScreen
 import com.kaan.play.ui.tv.TvScreen
 import com.kaan.play.ui.settings.AboutScreen
+import com.kaan.play.ui.settings.PendingSourcesHost
 import com.kaan.play.ui.settings.PlayerSettingsScreen
 import com.kaan.play.ui.settings.SettingsScreen
 import com.kaan.play.ui.settings.NetworkSettingsScreen
@@ -346,6 +347,9 @@ fun PlayRoot() {
         )
         return
     }
+
+    // Otomatik eşitlemenin "Şunlar eklensin mi?" penceresi: profil kapısı geçildikten sonra, çocuk profilinde açılmaz.
+    if (activeProfile?.isChild == false) PendingSourcesHost()
 
     fun openTab(tab: Tab) {
         if (com.kaan.play.BuildConfig.DEBUG) {

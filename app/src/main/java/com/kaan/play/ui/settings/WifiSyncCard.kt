@@ -114,8 +114,9 @@ fun WifiSyncCard(modifier: Modifier = Modifier) {
             controller.close()
             controller.open()
         },
-        onConfirm = controller::confirm,
-        onSkip = controller::dismissPending,
+        onAdd = controller::confirm,
+        onNotNow = { controller.snooze(listOf(it)) },
+        onDelete = controller::deleteEverywhere,
         modifier = modifier,
     )
 }
@@ -130,8 +131,9 @@ internal fun WifiSyncCardContent(
     onToggle: () -> Unit,
     onConnect: (code: String, address: String?) -> Unit,
     onNewCode: () -> Unit,
-    onConfirm: (List<SourceTransferItem>) -> Unit,
-    onSkip: () -> Unit,
+    onAdd: (List<SourceTransferItem>) -> Unit,
+    onNotNow: (SourceTransferItem) -> Unit,
+    onDelete: (SourceTransferItem) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val shape = RoundedCornerShape(16.dp)
@@ -247,7 +249,7 @@ internal fun WifiSyncCardContent(
             if (permissionDenied) ErrorLine(stringResource(R.string.wifi_sync_error_permission))
 
             if (state.pending.isNotEmpty()) {
-                PendingSourcesList(state.pending, state.installing, onConfirm, onSkip)
+                PendingSourcesList(state.pending, state.installing, onAdd, onNotNow, onDelete)
             }
         }
     }
@@ -325,8 +327,9 @@ private fun PreviewCard() {
                 onToggle = {},
                 onConnect = { _, _ -> },
                 onNewCode = {},
-                onConfirm = {},
-                onSkip = {},
+                onAdd = {},
+                onNotNow = {},
+                onDelete = {},
                 modifier = Modifier.padding(16.dp),
             )
         }

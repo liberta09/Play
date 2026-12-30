@@ -18,6 +18,7 @@ import com.kaan.play.data.sync.LocalProfileTransfer
 import com.kaan.play.data.sync.LocalSyncBackup
 import com.kaan.play.data.sync.PluginStateTransfer
 import com.kaan.play.data.sync.SourceTransferItem
+import com.kaan.play.data.sync.SyncDevice
 import com.kaan.play.data.web.WebSiteRepository
 import kotlinx.coroutines.flow.first
 
@@ -39,20 +40,33 @@ class LocalSyncData(
     private val installer: SourceInstaller,
     private val webSites: WebSiteRepository,
     private val deviceName: String,
-) {
+    private val records: SourceSyncRecords,
+    private val remover: SourceRemover,
+    /** İlk kurulumda kendiliğinden gelen addon adresleri: kullanıcı elle eklemedikçe eklenme anı bilinmiyor sayılır. */
+    seededUrls: Collection<String>,
+    /** Oynatıcı açıkken kaynak kaldırılmaz; silme kaydı saklanır, kaldırma sonraki eşitlemede yapılır. */
+    private val canRemoveSources: () -> Boolean,
+) : SyncDevice {
+
+    private val seededKeys = seededUrls.mapTo(HashSet(), LocalSyncMerge::urlKey)
 
     private val migrator = ProfileDataMigrator(profiles, backups, history, favorites)
 
     private suspend fun userId(): String = profiles.userId.first().ifEmpty { "legacy-user" }
 
-    suspend fun activeProfileId(): String = profiles.id.first()
+    override suspend fun activeProfileId(): String = profiles.id.first()
 
     suspend fun consolidateLocalDefaultProfiles() {
         profiles.consolidateDefaultProfiles()
         migrator.migrateAllPending(userId())
     }
 
-    suspend fun export(): LocalProfileTransfer {
+    override suspend fun exportForMerge(): LocalProfileTransfer {
+        val transfer = export()
+        return transfer.copy(profiles = profiles.allProfiles())
+    }
+
+    override suspend fun export(): LocalProfileTransfer {
         consolidateLocalDefaultProfiles()
         profiles.ensureId()
         val uId = userId()
@@ -85,12 +99,13 @@ class LocalSyncData(
         }
         val tombstones = profiles.allDeletedHistory()
         val favTombstones = profiles.allDeletedFavorites()
-        return LocalSyncMerge.snapshot(all, libs, sources(), deviceName, tombstones, favTombstones)
+        return LocalSyncMerge.snapshot(all, libs, sources(), deviceName, tombstones, favTombstones, records.deleted.first())
     }
 
     /** Tüm kaynaklar: Nuvio addon'ları (altyazı addon'ları dahil), Nuvio eklenti depoları, CloudStream depoları, web siteleri. */
     private suspend fun sources(): List<SourceTransferItem> {
         val disabled = settings.disabledCatalogs.first()
+        val added = records.addedAt()
         return SYNCED_TYPES.flatMap { type -> addonDao.observeOfType(type).first() }
             .filter { LocalSyncFilterRules.isSyncableSource(it.sourceUrl, it.addonId) }
             .map { row ->
@@ -104,13 +119,22 @@ class LocalSyncData(
                     PluginStateTransfer(p.pluginId, p.enabled, if (p.hasSettings) pluginSettings.get(p.id) else emptyMap())
                 },
                 disabledCatalogs = disabled.filter { it.startsWith(prefix) }.map { it.removePrefix(prefix) }.sorted(),
+                addedAt = addedAt(row, added),
             )
         }
     }
 
-    /** Planı yazar: profiller, geçmiş + favoriler, (karşı esas ise) ortak kaynakların durumları. */
-    suspend fun apply(plan: LocalSyncPlan) {
-        profiles.replaceProfilesKeepingActive(plan.profiles, plan.remappedProfileIds)
+    private fun addedAt(row: AddonEntity, recorded: Map<String, Long>): Long {
+        val key = LocalSyncMerge.urlKey(row.sourceUrl)
+        return maxOf(recorded[key] ?: 0L, if (key in seededKeys) 0L else row.addedAt)
+    }
+
+    /**
+     * Planı yazar: profiller, geçmiş + favoriler, silinen kaynaklar, (karşı esas ise) ortak kaynakların durumları.
+     * [before] planın hesaplandığı yerel durumdur ([exportForMerge]); o andan beri değişen profil korunur.
+     */
+    override suspend fun apply(plan: LocalSyncPlan, before: LocalProfileTransfer) {
+        profiles.replaceProfilesKeepingActive(plan.profiles, plan.remappedProfileIds, before.profiles)
         val uId = userId()
         for ((profileId, library) in plan.libraries) {
             backups.mergeJsonFor(uId, profileId, LocalSyncMerge.encodeBackup(library)).getOrThrow()
@@ -145,6 +169,10 @@ class LocalSyncData(
             }
         }
         migrator.migrateAllPending(uId, plan.remappedProfileIds)
+        records.applyMerged(plan)
+        if (canRemoveSources()) {
+            for (item in plan.removedSources) rowFor(item.sourceUrl)?.let { remover.removeSynced(it) }
+        }
         for (item in plan.sourceStates) {
             rowFor(item.sourceUrl)?.let { applyState(it, item) }
         }
@@ -166,6 +194,15 @@ class LocalSyncData(
         val row = rowFor(item.sourceUrl) ?: return ok
         applyState(row, item)
         return true
+    }
+
+    /** Onay listesinde "Şimdi değil": otomatik eşitleme bu cihazda bir daha sormaz. */
+    suspend fun snooze(items: List<SourceTransferItem>) = records.snooze(items.map { it.sourceUrl })
+
+    /** Onay listesinde "Sil" (onaylandı): silme kaydı tutulur, kaynak eşitlenen her cihazdan kalkar. */
+    suspend fun deleteEverywhere(item: SourceTransferItem) {
+        val row = rowFor(item.sourceUrl)
+        if (row != null) remover.removeByUser(row.id) else records.recordDeleted(item.sourceUrl, item.addedAt)
     }
 
     /** Bu cihazdaki sayılar (sonuç satırı için). */

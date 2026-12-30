@@ -151,6 +151,7 @@ class LocalSyncController(
                 }
                 _state.update { it.copy(phase = Phase.Connecting) }
                 val local = data.export()
+                val before = data.exportForMerge()
                 var lastError = Error.Unreachable
                 for (host in hosts) {
                     val remoteJson = try {
@@ -164,7 +165,7 @@ class LocalSyncController(
                         continue
                     }
                     val remote = LocalSyncMerge.decodeTransfer(remoteJson)
-                    merge(local, remote, remoteIsAuthority = true)
+                    merge(before, remote, remoteIsAuthority = true)
                     return@launch
                 }
                 _state.update { it.copy(phase = Phase.Failed, error = lastError) }
@@ -193,7 +194,7 @@ class LocalSyncController(
     private suspend fun merge(local: LocalProfileTransfer, remote: LocalProfileTransfer, remoteIsAuthority: Boolean) {
         _state.update { it.copy(phase = Phase.Syncing, error = null) }
         val plan = LocalSyncMerge.plan(local, remote, remoteIsAuthority, localActiveProfileId = data.activeProfileId())
-        data.apply(plan)
+        data.apply(plan, local)
         val counts = data.counts()
         _state.update { it.copy(phase = Phase.Done, result = counts, pending = plan.missingSources, installFailed = 0) }
     }
@@ -210,10 +211,11 @@ class LocalSyncController(
         override fun exchange(remoteJson: String): String = runBlocking {
             val remote = LocalSyncMerge.decodeTransfer(remoteJson)
             val local = data.export()
+            val before = data.exportForMerge()
             // Yanıt (birleştirmeden önceki görüntü) hemen gider; bu cihaz kendi tarafını arka planda yazar.
             scope.launch {
                 try {
-                    merge(local, remote, remoteIsAuthority = false)
+                    merge(before, remote, remoteIsAuthority = false)
                 } catch (e: Exception) {
                     if (e is CancellationException) throw e
                     Log.w(TAG, "sync apply failed: ${e.javaClass.simpleName}")
@@ -226,10 +228,7 @@ class LocalSyncController(
 
     /** "Şunlar eklensin mi?": yalnızca onaylananlar bu cihazda kurulur. */
     fun confirm(items: List<SourceTransferItem>) {
-        if (items.isEmpty()) {
-            dismissPending()
-            return
-        }
+        if (items.isEmpty()) return
         scope.launch {
             _state.update { it.copy(installing = true) }
             var failed = 0
@@ -238,12 +237,22 @@ class LocalSyncController(
             }
             val counts = data.counts()
             _state.update { s ->
-                s.copy(installing = false, pending = emptyList(), installFailed = failed, result = counts)
+                s.copy(installing = false, pending = s.pending - items.toSet(), installFailed = failed, result = counts)
             }
         }
     }
 
-    fun dismissPending() = _state.update { it.copy(pending = emptyList()) }
+    /** "Şimdi değil". */
+    fun snooze(items: List<SourceTransferItem>) {
+        _state.update { it.copy(pending = it.pending - items.toSet()) }
+        scope.launch { data.snooze(items) }
+    }
+
+    /** "Sil" (onaylandı): kaynak eşitlenen her cihazdan kalkar. */
+    fun deleteEverywhere(item: SourceTransferItem) {
+        _state.update { it.copy(pending = it.pending - item) }
+        scope.launch { data.deleteEverywhere(item) }
+    }
 
     private companion object {
         const val TAG = "PlaySync"

@@ -92,6 +92,8 @@ class MainActivity : AppCompatActivity() {
                     com.kaan.play.data.cloudstream.PlayNetworkGuard.allowLoopbackPort(uri.port)
                 }
             }
+            // Sahte bulut hesabı sunucusu: --es play_supabase_endpoint http://127.0.0.1:port (adb reverse ile).
+            intent.getStringExtra("play_supabase_endpoint")?.let { DebugEndpoints.supabaseBase = it }
             // Sahte eklenti deposu sunucusu (eklenti güncelleme denetimi): --ei play_test_repo_port N (adb reverse ile).
             // Yalnızca bu loopback portu açılır; yayın derlemesinde okunmaz.
             intent.getIntExtra("play_test_repo_port", 0).takeIf { it in 1..65535 }?.let {

@@ -32,6 +32,9 @@ object DebugEndpoints {
 
     /** Sahte TheIntroDB uç noktası (`--es play_introdb_endpoint`); yalnızca debug derlemede ayarlanır. */
     @Volatile var introDbBase: String? = null
+
+    /** Sahte bulut hesabı sunucusu (`--es play_supabase_endpoint`); yalnızca debug derlemede ayarlanır. */
+    @Volatile var supabaseBase: String? = null
 }
 
 /**
