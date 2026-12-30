@@ -1073,12 +1073,17 @@
     <string name="profile_new_action">New Profile</string>
     <string name="profile_pin_prompt_title">Enter PIN</string>
     <string name="profile_pin_prompt_message">Enter the 4-digit PIN to unlock %1$s\'s profile:</string>
+    <string name="profile_pin_prompt_edit_message">Enter the current PIN to edit “%1$s”:</string>
     <string name="profile_pin_prompt_error">Incorrect PIN!</string>
     <string name="profile_pin_prompt_submit">Unlock</string>
     <string name="profile_edit_dialog_title">Edit Profile</string>
     <string name="profile_edit_name_label">Profile Name</string>
     <string name="profile_edit_pin_label">New PIN (Blank = Keep/Remove)</string>
     <string name="profile_edit_delete_action">Delete Profile</string>
+    <string name="profile_delete_title">Delete profile?</string>
+    <string name="profile_delete_message">“%1$s” will be deleted. Its watch history and favorites will be deleted from all synced devices. This can\'t be undone.</string>
+    <string name="profile_delete_pin_label">Enter this profile\'s PIN to delete it</string>
+    <string name="profile_delete_cancel">Cancel</string>
     <string name="profile_badge_child">Kids</string>
     <string name="cloud_account_linked_title">Connected Cloud Account</string>
     <string name="cloud_sync_syncing">Syncing…</string>
