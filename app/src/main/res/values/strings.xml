@@ -177,7 +177,7 @@
     <string name="notify_new_episode_body">Season %1$d, Episode %2$d aired</string>
     <string name="whats_new_title">What is new in Play?</string>
     <string name="whats_new_dismiss">Got it</string>
-    <string name="whats_new_message">• Watch List link: the chosen profile\'s watched, in-progress and favorite titles show up in Watch List, and your Watch List to-watch titles appear in the Library. Pick the profile or turn it off in Settings\n• Addons update themselves once a day (you can turn this off in Settings); automatic updates never remove an addon\n• Check all now also checks catalog and subtitle addons added by address</string>
+    <string name="whats_new_message">• If you\'re signed in, your devices now sync automatically\n• A source, profile or history entry you delete is removed from all your devices. Every device needs Play 1.4.4 for this\n• Deleting a profile now asks for confirmation; editing or deleting a PIN-protected profile needs its PIN\n• Typing with a keyboard on the New Profile screen no longer stops after the first letter\n• New opening animation (skip it with a tap, OK or Back) and a new app icon</string>
     <!-- Dil adları her zaman kendi dillerinde yazılır. -->
     <string name="language_english" translatable="false">English</string>
     <string name="language_turkish" translatable="false">Türkçe</string>
