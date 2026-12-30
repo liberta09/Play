@@ -25,6 +25,9 @@ Logcat (iki cihaz): FATAL 0, VerifyError 0, ANR 0.
 
 Denemede bulunup düzeltilen: oynatıcıdan art arda Geri ile çıkınca pencere görünmeden "Şimdi değil" sayılabiliyordu; pencere artık oynatıcı kapandıktan 3 sn sonra açılır. Kod okurken bulunan: eski eşitleme profil PIN'lerini bu cihazdan siliyordu; artık korunuyor (birim testli).
 
+## Derleme ve birim testler
+Tüm birim testler: 1942 test, 0 hata, 2 atlanan. R8'li yayın derlemesi başarılı; temiz örnekte açılış, Bulut Hesabı paneli ve arka plan/öne gelme denendi (hesap girişi olmadan), FATAL/VerifyError/ANR 0.
+
 ## Denenmeyenler
 - Gerçek Supabase hesabı.
 - İki cihaz arasında Wi-Fi eşitlemesi (LDPlayer örnekleri ayrı NAT ağlarında); aynı silme kuralları 127.0.0.1 üzerinde gerçek soketle test edildi (`LocalSyncIntegrationTest`).
