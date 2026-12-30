@@ -8,6 +8,11 @@
         <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
 
+    <!-- MainActivity'nin başlangıç penceresi: açılış animasyonuyla aynı siyah (etkinlik kurulurken Theme.Play'e geçilir). -->
+    <style name="Theme.Play.Launch">
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+
     <style name="Theme.Play.Safe" parent="Theme.AppCompat.NoActionBar">
         <item name="android:windowBackground">@color/play_background</item>
     </style>

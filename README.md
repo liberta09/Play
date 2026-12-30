@@ -420,7 +420,7 @@ Addon'ların `infoHash`/`magnet:` akışları ve Nuvio eklentilerinin magnet dö
 ## Logo ve ikon
 Logo, Play'in kendi turkuaz işareti (yuvarlatılmış oynat üçgeni + ilerleme çizgisi) ve çizgi stilinde "Play" yazısıdır; `tasarim/logo.png` projede hiç olmadığı için kullanıcı onayıyla bu işaret logo sayıldı (neon mavi-mor/film şeridi/bulutlu bir logo yoktur). Görseller PNG olarak üretilip commit edildi (vektör dönüşümü yok); zemin `#0E1116`.
 - **Launcher:** `mipmap-{m,h,xh,xxh,xxxh}dpi/ic_launcher_foreground.png` (işaret, adaptif güvenli alanda) + `@color/ic_launcher_background`; `mipmap-anydpi-v26/ic_launcher(_round).xml` (tek renk katmanı dahil), API 24-25 için `mipmap-anydpi/ic_launcher(_round).xml`; manifestte `icon` ve `roundIcon`.
-- **Açılış:** `ui/components/SplashOverlay` (Compose `Image`, tam logo `drawable-nodpi/logo.png`, genişliğin %60'ı, ortada, ~0,7 sn sonra solar; yeniden oluşturmada tekrar çıkmaz). Android 12+ sistem açılış penceresi launcher ikonunu kendisi gösterir, ona dokunulmadı.
+- **Açılış:** `ui/components/SplashOverlay` simgeden soğuk açılışta siyah zeminde kısa bir sessiz video (`res/raw/acilis.mp4`) oynatır; dokunma, Tamam ya da Geri ile atlanır, oynatılamazsa uygulama beklemeden açılır. Bağlantı ve bildirimle açılışta görünmez. Android 12+ sistem açılış penceresi launcher ikonunu kendisi gösterir, ona dokunulmadı.
 - **Hakkında:** başlığın altında tam logo, ortalı; yazı açık renkli olduğu için açık temada da okunsun diye koyu zeminli yuvarlak kutuda.
 - **TV:** `drawable-xhdpi/tv_banner.png` (640×360 = 320×180dp), manifestte `android:banner`.
 

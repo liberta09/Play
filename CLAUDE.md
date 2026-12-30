@@ -232,6 +232,14 @@ Kanıt `docs/dogrulama-otomatik-esitleme/SONUC.md`. Supabase ve Room şeması de
 - **Bilinen sınır:** 1.4.3 yeni silme kayıtlarını tanımaz; o cihaz silinen profili ya da bölümü kendi ekranında güncellenene dek gösterir ve buluta yeniden yazabilir, yeni sürüm sonraki eşitlemede yeniden kaldırır.
 - **Debug:** `--es play_supabase_endpoint http://127.0.0.1:port` (`adb reverse` ile sahte sunucu; yayında okunmaz). Günlük `PlayCloud`: yalnızca neden ve sonuç.
 
+## Açılış animasyonu (Kullanıcı kararı 2026-12-30; dal `ozellik/acilis-animasyonu`; bağlayıcı)
+Kanıt `docs/dogrulama-acilis/SONUC.md`. Kod: `ui/components/SplashRules.kt` (birim testli), `ui/components/SplashOverlay.kt`, `MainActivity.createSplash`; video `res/raw/acilis.mp4` (3,8 sn, sessiz, kullanıcının kendi dosyası).
+- **Yalnızca simgeden soğuk açılışta** (MAIN + LAUNCHER/LEANBACK_LAUNCHER, süreçteki ilk `MainActivity`). Bağlantı, bildirim, son uygulamalar, yeniden oluşturma, sıcak açılış ve uygulamanın kendini yeniden başlatması (`EXTRA_NO_SPLASH`) göstermez; bunlarda logo da çıkmaz.
+- **Atlama:** dokunma, Tamam, Geri. Tuşlar `dispatchKeyEvent`'te karşılanır (Android 13+ Geri ayrıca `OnBackInvokedDispatcher`); atlatan tuş ve yön tuşları alttaki ekrana sızmaz, ses tuşları çalışır. Dokunma kipindeyken ilk tuş basışını Android tükettiği için kipten çıkış da atlama sayılır.
+- **Takılmaz:** ilk kare 4 sn'de gelmezse, video hata verirse ya da ilk kareden sonra 1 sn ilerlemezse uygulama açılır; ilk kare geldiyse video sonuna kadar oynar. Alttaki ekran bu sırada kurulur; güncelleme/yenilik/duyuru pencereleri animasyon bitince çıkar.
+- **Siyah zemin:** başlangıç penceresi `Theme.Play.Launch` ile siyahtır, etkinlik `Theme.Play`'e geçer. Ses parçası kapalı, ses odağı istenmez.
+- **Günlük** `PlaySplash` (ilk kare ve kapanma nedeni). Debug: `--es play_test_splash hata|kare_yok|takil`.
+
 ## Watch List'e izlenenler (Kullanıcı kararı 2026-12-22; bağlayıcı)
 Sözleşme `docs/watchlist-izlenenler.md` (Watch List tarafı buna göre yazılır, değiştirilmez). Kod: `data/watchlist/WatchedShareRules.kt` (Android'siz, birim testli), `data/watchlist/WatchedItemsProvider.kt`.
 - **Salt okunur** `content://com.kaan.play.watched/items` (exported); sütunlar yalnızca `type` (movie|tv), `tmdb_id`, `season`, `episode` (filmde 0), `watched_at` (epoch ms). Yalnızca `WatchRules.isWatched` (%90 üstü) ve `tmdb_id > 0`; başlık/adres/kaynak verilmez. insert/update/delete `UnsupportedOperationException`.

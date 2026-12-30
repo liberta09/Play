@@ -2,7 +2,11 @@ package com.kaan.play
 
 import android.content.Intent
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
+import android.view.KeyEvent
+import android.window.OnBackInvokedCallback
+import android.window.OnBackInvokedDispatcher
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -23,6 +27,8 @@ import com.kaan.play.data.notify.NewEpisodeNotifier
 import com.kaan.play.data.notify.NewEpisodeScheduler
 import com.kaan.play.data.update.UpdateNotifications
 import com.kaan.play.ui.components.SplashOverlay
+import com.kaan.play.ui.components.SplashRules
+import com.kaan.play.ui.components.SplashState
 import com.kaan.play.ui.nav.PlayRoot
 import com.kaan.play.ui.theme.PlayTheme
 import com.kaan.play.ui.addons.DeepLinkHost
@@ -37,13 +43,19 @@ import kotlinx.coroutines.runBlocking
 // AppCompatActivity: uygulama başına dil (AppCompatDelegate.setApplicationLocales) için gerekli.
 class MainActivity : AppCompatActivity() {
 
+    private var splash = SplashState(show = false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         val intentSafe = intent?.getBooleanExtra(StartupGuardRules.EXTRA_SAFE_WINDOW, false) ?: false
         val storedSafe = StartupGuardRules.isSafeWindow(this)
         if (StartupGuardRules.shouldUseSafeTheme(intentSafe, storedSafe)) {
             setTheme(R.style.Theme_Play_Safe)
+        } else {
+            // Manifest'teki Theme.Play.Launch yalnızca başlangıç penceresini siyah yapar.
+            setTheme(R.style.Theme_Play)
         }
         super.onCreate(savedInstanceState)
+        splash = createSplash(savedInstanceState)
         val container = (application as PlayApp).container
         val settings = container.settings
         // Arka planda, oturumda bir kez; hata/zaman aşımı sessiz (bkz. UpdateChecker).
@@ -241,10 +253,13 @@ class MainActivity : AppCompatActivity() {
             PlayTheme(themeMode = resolvedTheme, performanceMode = performanceMode) {
                 Box {
                     PlayRoot()
-                    SplashOverlay()
-                    UpdateDialog(container.updateFlow)
-                    WhatsNewDialog(container.whatsNewCoordinator)
-                    AnnouncementDialog(container.announcementChecker, container.updateFlow)
+                    SplashOverlay(splash)
+                    // Pencereler açılış animasyonunun üstüne çıkmasın.
+                    if (!splash.active) {
+                        UpdateDialog(container.updateFlow)
+                        WhatsNewDialog(container.whatsNewCoordinator)
+                        AnnouncementDialog(container.announcementChecker, container.updateFlow)
+                    }
                     DeepLinkHost(container.deepLinks)
                 }
             }
@@ -268,8 +283,42 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** Açılış animasyonu yalnızca simgeden soğuk açılışta (bkz. [SplashRules.shouldShow]). */
+    private fun createSplash(savedInstanceState: Bundle?): SplashState {
+        val show = SplashRules.shouldShow(
+            action = intent?.action,
+            categories = intent?.categories,
+            hasData = intent?.data != null,
+            optedOut = intent?.getBooleanExtra(SplashRules.EXTRA_NO_SPLASH, false) ?: false,
+            fromRecents = ((intent?.flags ?: 0) and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0,
+            restored = savedInstanceState != null,
+            firstInProcess = firstCreateInProcess,
+        )
+        firstCreateInProcess = false
+        // Yalnızca debug: --es play_test_splash hata|kare_yok|takil
+        val state = SplashState(show, if (BuildConfig.DEBUG) intent?.getStringExtra("play_test_splash") else null)
+        if (!show) return state
+        // İçerik sistem çubuklarının altına uzanmadığı anlarda kalan şerit de siyah olsun; bitince eski rengine döner.
+        window.setBackgroundDrawableResource(android.R.color.black)
+        state.onFinished = { window.setBackgroundDrawableResource(R.color.play_background) }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            // Yeni sistemlerde Geri tuş olayı olarak gelmeyebilir; alttaki ekranın Geri işleyicilerinden önce karşılanır.
+            val callback = OnBackInvokedCallback { state.finish("geri") }
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_OVERLAY, callback)
+            state.onFinished = {
+                window.setBackgroundDrawableResource(R.color.play_background)
+                onBackInvokedDispatcher.unregisterOnBackInvokedCallback(callback)
+            }
+        }
+        return state
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean = splash.onKey(event) || super.dispatchKeyEvent(event)
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        // Animasyon sürerken bağlantı ya da bildirim gelirse içerik beklemez.
+        splash.finish("yeni niyet")
         intent.getStringExtra("sync_email")?.let { testSyncEmail = it }
         intent.getStringExtra("sync_password")?.let { testSyncPassword = it }
         handleLink(intent)
@@ -477,6 +526,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     companion object {
+        private var firstCreateInProcess = true
         var testManyProviders: Boolean = false
         var testSyncEmail: String? = null
         var testSyncPassword: String? = null
