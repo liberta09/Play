@@ -1,6 +1,6 @@
 # Changelog / Değişiklik günlüğü
 
-## [1.4.4] — yayınlanmadı / unreleased
+## [1.4.4] — 2026-12-31
 
 ### Türkçe
 - Yeni: otomatik eşitleme. Hesabına giriş yaptıysan profiller, geçmiş, kaldığın yer, favoriler ve kaynaklar cihazların arasında kendiliğinden eşitlenir (uygulama açılınca, arka plana geçince, izlemeyi durdurunca, kaynak ekleyip silince). Elle eşitleme düğmesi duruyor; son eşitleme zamanı üstünde yazar.
