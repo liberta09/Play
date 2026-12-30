@@ -1,5 +1,6 @@
 package com.kaan.play.data.sync.local
 
+import com.kaan.play.data.sync.DeletedSourceItem
 import com.kaan.play.data.sync.FavoriteBackup
 import com.kaan.play.data.sync.HistoryBackup
 import com.kaan.play.data.sync.LocalProfileBackup
@@ -103,6 +104,25 @@ class LocalSyncIntegrationTest {
         // PIN ağdan geçmez.
         assertFalse(remoteJson.contains("secret-hash"))
         assertFalse(a.received.get()!!.contains("secret-hash"))
+    }
+
+    @Test
+    fun sourceDeletionTravelsOverTheSocketInBothDirections() = runBlocking {
+        val url = "https://a.example/manifest.json"
+        val holder = deviceA.copy(sources = listOf(SourceTransferItem("NUVIO_ADDON", url, addedAt = 100)))
+        val deleter = deviceB.copy(deletedSources = listOf(DeletedSourceItem(url, 200)))
+        for ((shown, joined) in listOf(holder to deleter, deleter to holder)) {
+            val host = FakeDevice(shown)
+            val (_, port) = server("482913", host)
+            val onClient = LocalSyncMerge.decodeTransfer(client.exchange("127.0.0.1", port, "482913", LocalSyncMerge.encode(joined)))
+            val onHost = LocalSyncMerge.decodeTransfer(host.received.get()!!)
+            val plans = mapOf(
+                joined to LocalSyncMerge.plan(joined, onClient, remoteIsAuthority = true, nowMs = 300),
+                shown to LocalSyncMerge.plan(shown, onHost, remoteIsAuthority = false, nowMs = 300),
+            )
+            assertEquals(listOf(url), plans.getValue(holder).removedSources.map { it.sourceUrl })
+            assertTrue(plans.getValue(deleter).missingSources.isEmpty())
+        }
     }
 
     @Test

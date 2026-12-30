@@ -3,6 +3,7 @@ package com.kaan.play.ui.settings
 import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -59,7 +60,7 @@ fun PendingSourcesHost() {
         onDismissRequest = snoozeAll,
         title = { Text(stringResource(R.string.wifi_sync_add_title)) },
         text = {
-            Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
+            Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()).padding(4.dp)) {
                 PendingSourcesList(
                     pending = pending,
                     installing = installing,
