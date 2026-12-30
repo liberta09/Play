@@ -48,6 +48,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.pluralStringResource
@@ -70,6 +71,7 @@ import com.kaan.play.ui.components.OutlinedButton
 import com.kaan.play.ui.components.PlayCardRow
 import com.kaan.play.ui.components.TextButton
 import com.kaan.play.ui.nav.PlayIcons
+import com.kaan.play.ui.tv.dpadLeavesTextField
 import com.kaan.play.ui.tv.focusMemory
 import com.kaan.play.ui.tv.focusRing
 import com.kaan.play.ui.tv.rememberFocusMemory
@@ -104,8 +106,11 @@ fun ProfileChooserScreen(
     var pinDialogTarget by remember { mutableStateOf<LocalProfileSummary?>(null) }
     var pinInput by remember { mutableStateOf("") }
     var pinError by remember { mutableStateOf(false) }
+    // PIN penceresi profili düzenlemek için mi (true) yoksa profile girmek için mi açıldı.
+    var pinForEdit by remember { mutableStateOf(false) }
 
     var editDialogTarget by remember { mutableStateOf<LocalProfileSummary?>(null) }
+    var deleteDialogTarget by remember { mutableStateOf<LocalProfileSummary?>(null) }
     // Kumanda: ilk profil başlangıç odağı; sekme/profil listesi değişince odak yeniden verilir.
     val focus = rememberFocusMemory(forceOnTouch = true, resetKey = "${selectedTab}:${profiles.firstOrNull()?.id}")
 
@@ -154,6 +159,7 @@ fun ProfileChooserScreen(
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(top = 8.dp, bottom = 24.dp),
                 )
+                LastSyncLine(Modifier.padding(bottom = 16.dp))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -184,12 +190,14 @@ fun ProfileChooserScreen(
                             profile = profile,
                             modifier = Modifier.focusMemory(focus, "profile-${profile.id}", isDefault = profile == profiles.first()),
                             onClick = {
-                                if (managingProfiles) {
-                                    editDialogTarget = profile
-                                } else if (profile.hasPin) {
+                                if (profile.hasPin) {
+                                    // Düzenleme (ad, çocuk ayarı, yeni PIN, silme) de önce mevcut PIN'i ister.
+                                    pinForEdit = managingProfiles
                                     pinDialogTarget = profile
                                     pinInput = ""
                                     pinError = false
+                                } else if (managingProfiles) {
+                                    editDialogTarget = profile
                                 } else {
                                     onSelect(profile)
                                 }
@@ -225,7 +233,7 @@ fun ProfileChooserScreen(
             title = { Text(stringResource(R.string.profile_pin_prompt_title)) },
             text = {
                 Column {
-                    Text(stringResource(R.string.profile_pin_prompt_message, target.name))
+                    Text(stringResource(if (pinForEdit) R.string.profile_pin_prompt_edit_message else R.string.profile_pin_prompt_message, target.name))
                     Spacer(modifier = Modifier.height(12.dp))
                     OutlinedTextField(
                         value = pinInput,
@@ -240,22 +248,22 @@ fun ProfileChooserScreen(
                         isError = pinError,
                         supportingText = { if (pinError) Text(stringResource(R.string.profile_pin_prompt_error), color = MaterialTheme.colorScheme.error) },
                         singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().dpadLeavesTextField(),
                     )
                 }
             },
             confirmButton = {
                 Button(
                     onClick = {
-                        val valid = container.localProfile.verifyPin(target, pinInput)
+                        val valid = ProfilePinRules.allows(target, pinInput, container.localProfile::verifyPin)
                         if (valid) {
                             pinDialogTarget = null
-                            onSelect(target)
+                            if (pinForEdit) editDialogTarget = target else onSelect(target)
                         } else {
                             pinError = true
                         }
                     },
-                    enabled = pinInput.length == 4,
+                    enabled = pinInput.isNotEmpty(),
                 ) {
                     Text(stringResource(R.string.profile_pin_prompt_submit))
                 }
@@ -285,7 +293,7 @@ fun ProfileChooserScreen(
                         onValueChange = { editName = it },
                         label = { Text(stringResource(R.string.profile_edit_name_label)) },
                         singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().dpadLeavesTextField(),
                     )
 
                     Row(
@@ -304,7 +312,7 @@ fun ProfileChooserScreen(
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                         singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().dpadLeavesTextField(),
                     )
                 }
             },
@@ -319,15 +327,30 @@ fun ProfileChooserScreen(
                 }
             },
             dismissButton = {
-                TextButton(
-                    onClick = {
-                        onDeleteProfile(target)
-                        editDialogTarget = null
-                    },
-                ) {
-                    Text(stringResource(R.string.profile_edit_delete_action), color = MaterialTheme.colorScheme.error)
+                // Son kalan profil silinemez.
+                if (profiles.size > 1) {
+                    TextButton(
+                        onClick = {
+                            deleteDialogTarget = target
+                            editDialogTarget = null
+                        },
+                    ) {
+                        Text(stringResource(R.string.profile_edit_delete_action), color = MaterialTheme.colorScheme.error)
+                    }
                 }
             },
+        )
+    }
+
+    deleteDialogTarget?.let { target ->
+        ProfileDeleteDialog(
+            profile = target,
+            verifyPin = container.localProfile::verifyPin,
+            onConfirm = {
+                deleteDialogTarget = null
+                onDeleteProfile(target)
+            },
+            onDismiss = { deleteDialogTarget = null },
         )
     }
 }
@@ -448,6 +471,8 @@ fun AccountAccessPanel() {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
 
+                LastSyncLine()
+
                 statusMessage?.let {
                     Text(it, color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
                 }
@@ -496,8 +521,9 @@ fun AccountAccessPanel() {
                     PendingSourcesList(
                         pending = pendingSources,
                         installing = installingSources,
-                        onConfirm = { items -> scope.launch { installFailed = container.cloudSync.confirmSources(items) } },
-                        onSkip = container.cloudSync::dismissPendingSources,
+                        onAdd = { items -> scope.launch { installFailed = container.cloudSync.addSources(items) } },
+                        onNotNow = { item -> scope.launch { container.cloudSync.snoozeSources(listOf(item)) } },
+                        onDelete = { item -> scope.launch { container.cloudSync.deleteSource(item) } },
                     )
                 }
                 if (installFailed > 0) {
@@ -595,6 +621,24 @@ fun AccountAccessPanel() {
             }
         }
     }
+}
+
+/** Hesap girişliyse son başarılı eşitleme zamanı; girişsizse hiçbir şey. */
+@Composable
+private fun LastSyncLine(modifier: Modifier = Modifier) {
+    val container = rememberContainer()
+    val account by container.cloudSync.account.collectAsStateWithLifecycle()
+    val last by container.cloudSync.lastSuccess.collectAsStateWithLifecycle()
+    if (account == null) return
+    val context = LocalContext.current
+    Text(
+        text = last?.let { stringResource(R.string.cloud_sync_last_success, formatDateTime(context, it)) }
+            ?: stringResource(R.string.cloud_sync_never),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        modifier = modifier,
+    )
 }
 
 @Composable

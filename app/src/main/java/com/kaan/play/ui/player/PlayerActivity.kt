@@ -325,7 +325,11 @@ class PlayerActivity : AppCompatActivity() {
                 loadTracker.onIsPlayingChanged(isPlaying)
                 if (isPlaying) sleepStopped = false
                 updatePip()
-                if (!isPlaying) saveProgress() // duraklatma
+                if (!isPlaying) {
+                    saveProgress() // duraklatma
+                    // Yalnızca gerçek duraklatma/bitiş; tamponlama beklemesi eşitleme başlatmaz.
+                    if (!controller.player.playWhenReady || controller.player.playbackState == Player.STATE_ENDED) requestCloudSync()
+                }
                 broadcastPartyControlIfHost()
             }
 
@@ -881,6 +885,7 @@ class PlayerActivity : AppCompatActivity() {
         }
         controller.player.pause()
         saveProgress()
+        requestCloudSync()
         if (::subtitles.isInitialized) {
             subtitles.flush()
         }
@@ -1888,6 +1893,10 @@ class PlayerActivity : AppCompatActivity() {
             )
         }
     }
+
+    /** Kaldığı yer diğer cihazlara geçsin; kayıt yazıldıktan sonra arka planda çalışır, oynatmayı bekletmez. */
+    private fun requestCloudSync() =
+        appContainer.cloudAutoSync.request(com.kaan.play.data.sync.CloudAutoSync.Reason.Playback)
 
     private fun saveProgress() {
         if (!::session.isInitialized || !::controller.isInitialized) return

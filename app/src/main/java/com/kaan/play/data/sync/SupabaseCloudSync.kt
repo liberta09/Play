@@ -5,13 +5,16 @@ import android.content.SharedPreferences
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
-import com.kaan.play.data.db.FavoriteDao
-import com.kaan.play.data.db.WatchHistoryDao
+import com.kaan.play.data.subtitle.DebugEndpoints
+import com.kaan.play.data.sync.local.CloudBaseline
 import com.kaan.play.data.sync.local.LocalSyncData
 import com.kaan.play.data.sync.local.LocalSyncMerge
+import com.kaan.play.data.sync.local.SourceSyncRecords
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -23,6 +26,8 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -32,6 +37,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -41,11 +47,9 @@ import javax.crypto.spec.GCMParameterSpec
 class SupabaseCloudSync(
     private val appContext: Context,
     private val profiles: LocalProfileRepository,
-    private val backups: LocalSyncBackup,
-    private val historyDao: WatchHistoryDao,
-    private val favoriteDao: FavoriteDao,
     /** Wi-Fi senkronizasyonuyla ortak dışa aktarma/kurma (profiller, geçmiş, favoriler, kaynaklar ve durumları). */
     private val data: LocalSyncData,
+    private val records: SourceSyncRecords,
     private val projectUrl: String = "",
     private val publishableKey: String = "",
     dns: okhttp3.Dns = okhttp3.Dns.SYSTEM,
@@ -68,14 +72,30 @@ class SupabaseCloudSync(
 
     private val _pending = MutableStateFlow<List<SourceTransferItem>>(emptyList())
 
-    /** Bulutta olup bu cihazda olmayan kaynaklar: kendiliğinden kurulmaz, "Şunlar eklensin mi?" ile sorulur. */
+    /** Elle eşitlemede bulutta olup bu cihazda olmayan kaynaklar: Bulut Hesabı panelinde "Şunlar eklensin mi?". */
     val pendingSources: StateFlow<List<SourceTransferItem>> = _pending.asStateFlow()
+
+    private val _prompt = MutableStateFlow<List<SourceTransferItem>>(emptyList())
+
+    /** Otomatik eşitlemede sorulacak eksik kaynaklar ("Şimdi değil" denenler girmez); pencereyi arayüz açar. */
+    val promptSources: StateFlow<List<SourceTransferItem>> = _prompt.asStateFlow()
+
+    /** Bu oturumda karara bağlanan kaynaklar: o sırada süren eşitleme bunları yeniden sormaz. */
+    private val decided: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
+    private val _lastSuccess = MutableStateFlow(syncMetadata.getLong(KEY_LAST_SUCCESS, 0L).takeIf { it > 0L })
+
+    /** Son başarılı eşitleme anı (elle ya da otomatik); yoksa null. */
+    val lastSuccess: StateFlow<Long?> = _lastSuccess.asStateFlow()
+
+    /** Son eşitlemenin başladığı an; otomatik eşitlemenin dakikada bir sınırı buna bakar. */
+    val lastStart: Long get() = syncMetadata.getLong(KEY_LAST_START, 0L)
 
     private val _installing = MutableStateFlow(false)
     val installingSources: StateFlow<Boolean> = _installing.asStateFlow()
 
     private val baseUrl: String
-        get() = projectUrl.trimEnd('/')
+        get() = (DebugEndpoints.supabaseBase ?: projectUrl).trimEnd('/')
 
     fun isConfigured(): Boolean = projectUrl.isNotBlank() && publishableKey.isNotBlank()
 
@@ -158,117 +178,165 @@ class SupabaseCloudSync(
                 sessionStore.clear()
                 syncMetadata.edit().clear().apply()
                 _pending.value = emptyList()
+                _prompt.value = emptyList()
+                decided.clear()
+                _lastSuccess.value = null
                 _account.value = null
             }
         }
 
-    suspend fun synchronize(): Result<Unit> = syncMutex.withLock {
+    /**
+     * Oku → birleştir → koşullu yaz ([CloudSyncEngine]). [auto]: otomatik eşitleme; eksik kaynaklardan "Şimdi değil"
+     * denmemiş olanlar [promptSources]'a düşer. Elle eşitlemede hepsi Bulut Hesabı panelinde listelenir.
+     */
+    suspend fun synchronize(auto: Boolean = false): Result<Unit> = syncMutex.withLock {
         withContext(Dispatchers.IO) {
             if (!isConfigured()) return@withContext Result.success(Unit)
-            runCatching {
-            var session = sessionStore.load() ?: return@runCatching
-            if (System.currentTimeMillis() >= session.expiresAtMillis - 60_000L) {
-                session = refresh(session) ?: throw IllegalStateException("Oturum süresi doldu, lütfen tekrar giriş yapın.")
+            try {
+                var session = sessionStore.load() ?: return@withContext Result.success(Unit)
+                syncMetadata.edit().putLong(KEY_LAST_START, System.currentTimeMillis()).apply()
+                if (System.currentTimeMillis() >= session.expiresAtMillis - 60_000L) {
+                    session = refresh(session) ?: throw IllegalStateException("Oturum süresi doldu, lütfen tekrar giriş yapın.")
+                }
+                records.useAccount(session.userId)
+                val missing = CloudSyncEngine(data, RestStateStore(session), PrefsSyncMemory(session)).run()
+                requireSignedIn(session)
+                profiles.completeProfileSetup()
+                publishMissing(missing, auto)
+                val finished = System.currentTimeMillis()
+                syncMetadata.edit().putLong(KEY_LAST_SUCCESS, finished).apply()
+                _lastSuccess.value = finished
+                Result.success(Unit)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Result.failure(e)
             }
-
-            // 1. Uzak durumu oku
-            val remote = fetchRemoteSnapshot(session)
-
-            // 2. Birleştir (Wi-Fi ile aynı kurallar; ortak kaynaklarda daha yeni olan kazanır)
-            val pending = if (remote != null) mergeRemoteSnapshot(remote) else emptyList()
-
-            // 3. Birleşmiş görüntüyü + onay bekleyen kaynakları yaz; sunucunun damgası yerel damga olur
-            val transfer = LocalSyncMerge.withPending(data.export(), pending)
-            val transferJson = json.encodeToString(LocalProfileTransfer.serializer(), transfer)
-            val stamp = saveRemoteTransfer(session, transferJson, remote)
-            if (stamp != null) syncMetadata.edit().putString(KEY_LOCAL_STAMP, stamp).apply()
-        }
         }
     }
 
-    private suspend fun fetchRemoteSnapshot(session: CloudSession): RemoteCloudSnapshot? {
-        val url = "$baseUrl/rest/v1/play_cloud_state?select=payload,updated_at&user_id=eq.${session.userId}"
-        val req = Request.Builder()
+    /** Eşitleme sürerken çıkış yapıldıysa eski hesabın verisi yazılmaz. */
+    private fun requireSignedIn(session: CloudSession) {
+        check(sessionStore.load()?.userId == session.userId) { "signed out" }
+    }
+
+    private suspend fun publishMissing(missing: List<SourceTransferItem>, auto: Boolean) {
+        val open = missing.filter { LocalSyncMerge.urlKey(it.sourceUrl) !in decided }
+        if (!auto) {
+            _pending.value = missing
+            _prompt.value = emptyList()
+            return
+        }
+        // Kullanıcı elle eşitleyip panelde listeye bakıyorsa liste yalnızca daralır.
+        val keys = open.mapTo(HashSet()) { LocalSyncMerge.urlKey(it.sourceUrl) }
+        _pending.update { shown -> shown.filter { LocalSyncMerge.urlKey(it.sourceUrl) in keys } }
+        val hidden = records.snoozed() + _pending.value.map { LocalSyncMerge.urlKey(it.sourceUrl) }
+        _prompt.value = open.filter { LocalSyncMerge.urlKey(it.sourceUrl) !in hidden }
+    }
+
+    /** PostgREST üzerinden tek satır; `updated_at`'i sunucudaki tetikleyici yazar. */
+    private inner class RestStateStore(private val session: CloudSession) : CloudStateStore {
+
+        override suspend fun read(): RemoteCloudSnapshot? {
+            val url = table().addQueryParameter("select", "payload,updated_at")
+                .addQueryParameter("user_id", "eq.${session.userId}")
+                .build()
+            return execute(request(url).get().build()) { body ->
+                val row = json.parseToJsonElement(body).jsonArray.firstOrNull()?.jsonObject ?: return@execute null
+                RemoteCloudSnapshot(
+                    transferJson = row["payload"]?.toString() ?: "",
+                    updatedAt = row["updated_at"]?.jsonPrimitive?.content ?: "",
+                )
+            }
+        }
+
+        override suspend fun write(payload: String, expected: RemoteCloudSnapshot?): String? {
+            requireSignedIn(session)
+            val body = buildJsonObject {
+                if (expected == null) put("user_id", session.userId)
+                put("payload", json.parseToJsonElement(payload))
+                put("updated_at", nowUtc())
+            }.toString().toRequestBody(JSON_MEDIA_TYPE)
+            val req = if (expected == null) {
+                // Kayıt yoksa ekle; başka cihaz aynı anda eklediyse dokunma (boş yanıt).
+                request(table().build()).header("Prefer", "resolution=ignore-duplicates,return=representation").post(body)
+            } else {
+                // Yalnızca okuduğumuz kayıt hâlâ duruyorsa güncelle; değiştiyse hiçbir satır eşleşmez (boş yanıt).
+                val url = table()
+                    .addQueryParameter("user_id", "eq.${session.userId}")
+                    .addQueryParameter("updated_at", "eq.${expected.updatedAt}")
+                    .build()
+                request(url).header("Prefer", "return=representation").patch(body)
+            }
+            return execute(req.build()) { text ->
+                val row = json.parseToJsonElement(text).jsonArray.firstOrNull()?.jsonObject ?: return@execute null
+                checkNotNull(row["updated_at"]?.jsonPrimitive?.content) { "updated_at missing" }
+            }
+        }
+
+        private fun table() = "$baseUrl/rest/v1/play_cloud_state".toHttpUrl().newBuilder()
+
+        private fun request(url: HttpUrl) = Request.Builder()
             .url(url)
             .header("apikey", publishableKey)
             .header("Authorization", "Bearer ${session.accessToken}")
-            .get()
-            .build()
 
-        return execute(req) { bodyStr ->
-            val arr = json.parseToJsonElement(bodyStr).jsonArray
-            if (arr.isEmpty()) return@execute null
-            val obj = arr[0].jsonObject
-            val payload = obj["payload"]?.toString() ?: ""
-            val updatedAt = obj["updated_at"]?.jsonPrimitive?.content ?: ""
-            RemoteCloudSnapshot(transferJson = payload, updatedAt = updatedAt)
-        }
-    }
-
-    private suspend fun saveRemoteTransfer(
-        session: CloudSession,
-        transferJson: String,
-        currentRemote: RemoteCloudSnapshot?,
-    ): String? {
-        val nowUtc = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US).apply {
+        private fun nowUtc(): String = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US).apply {
             timeZone = TimeZone.getTimeZone("UTC")
         }.format(Date())
+    }
 
-        val payloadElement = json.parseToJsonElement(transferJson)
-        val bodyObj = buildJsonObject {
-            put("user_id", session.userId)
-            put("payload", payloadElement)
-            put("updated_at", nowUtc)
-        }
+    /** Son görülen bulut kaydının damgası ve durumu (çıkışta silinir). */
+    private inner class PrefsSyncMemory(private val session: CloudSession) : SyncMemory {
+        override val stamp: String?
+            get() = syncMetadata.getString(KEY_LOCAL_STAMP, null)
 
-        val req = Request.Builder()
-            .url("$baseUrl/rest/v1/play_cloud_state")
-            .header("apikey", publishableKey)
-            .header("Authorization", "Bearer ${session.accessToken}")
-            .header("Prefer", "resolution=merge-duplicates,return=representation")
-            .post(bodyObj.toString().toRequestBody(JSON_MEDIA_TYPE))
-            .build()
+        override val baseline: CloudBaseline?
+            get() = syncMetadata.getString(KEY_BASELINE, null)?.let { raw ->
+                runCatching { json.decodeFromString(CloudBaseline.serializer(), raw) }.getOrNull()
+            }
 
-        // Tetikleyici `updated_at`'i sunucu saatiyle yazar; yerel damga olarak o değer saklanır.
-        return execute(req) { bodyStr ->
-            runCatching {
-                json.parseToJsonElement(bodyStr).jsonArray.firstOrNull()?.jsonObject?.get("updated_at")?.jsonPrimitive?.content
-            }.getOrNull()
+        override suspend fun save(stamp: String, baseline: CloudBaseline) {
+            requireSignedIn(session)
+            syncMetadata.edit()
+                .putString(KEY_LOCAL_STAMP, stamp)
+                .putString(KEY_BASELINE, json.encodeToString(CloudBaseline.serializer(), baseline))
+                .apply()
         }
     }
 
-    /**
-     * Bulut görüntüsünü [LocalSyncMerge] kurallarıyla birleştirir ve yazar (profiller PIN'siz gelir, yerel PIN kalır;
-     * geçmişte en yeni `lastWatchedAt`; favoriler birleşim). İki tarafta da olan kaynakların açık/kapalı, ayar ve
-     * katalog durumlarında bulut kaydı yerel damgadan yeniyse bulut, değilse (ya da damgasızsa) yerel korunur.
-     * Bu cihazda olmayan kaynaklar döner (onay bekler).
-     */
-    private suspend fun mergeRemoteSnapshot(remote: RemoteCloudSnapshot): List<SourceTransferItem> {
-        if (remote.transferJson.isBlank()) return emptyList()
-        val remoteTransfer = runCatching { LocalSyncMerge.decodeTransfer(remote.transferJson) }.getOrNull() ?: return emptyList()
-        val remoteNewer = LocalSyncMerge.remoteIsNewer(remote.updatedAt, syncMetadata.getString(KEY_LOCAL_STAMP, null))
-        val plan = LocalSyncMerge.plan(data.export(), remoteTransfer, remoteIsAuthority = remoteNewer, localActiveProfileId = data.activeProfileId())
-        data.apply(plan)
-        if (remoteTransfer.profiles.isNotEmpty()) profiles.completeProfileSetup()
-        _pending.value = plan.missingSources
-        return plan.missingSources
-    }
-
-    /** "Şunlar eklensin mi?": yalnızca onaylananlar bu cihazda [LocalSyncData.install] ile kurulur. Kurulamayan sayısı döner. */
-    suspend fun confirmSources(items: List<SourceTransferItem>): Int {
+    /** "Ekle": kaynaklar bu cihazda [LocalSyncData.install] ile kurulur. Kurulamayan sayısı döner (yeniden kendiliğinden sorulmaz). */
+    suspend fun addSources(items: List<SourceTransferItem>): Int {
         _installing.value = true
-        var failed = 0
+        val failed = ArrayList<SourceTransferItem>()
         try {
-            for (item in items) if (!data.install(item)) failed++
+            for (item in items) if (!data.install(item)) failed += item
         } finally {
             _installing.value = false
-            _pending.value = emptyList()
+            settle(items)
         }
-        return failed
+        data.snooze(failed)
+        return failed.size
     }
 
-    fun dismissPendingSources() {
-        _pending.value = emptyList()
+    /** "Şimdi değil": buluttan silinmez, bu cihazda bir daha kendiliğinden sorulmaz. */
+    suspend fun snoozeSources(items: List<SourceTransferItem>) {
+        settle(items)
+        data.snooze(items)
+    }
+
+    /** "Sil" (onaylandı): buluttan ve eşitlenen tüm cihazlardan kalkar. */
+    suspend fun deleteSource(item: SourceTransferItem) {
+        settle(listOf(item))
+        data.deleteEverywhere(item)
+    }
+
+    private fun settle(items: List<SourceTransferItem>) {
+        val keys = items.mapTo(HashSet()) { LocalSyncMerge.urlKey(it.sourceUrl) }
+        decided += keys
+        val stillOpen = { list: List<SourceTransferItem> -> list.filter { LocalSyncMerge.urlKey(it.sourceUrl) !in keys } }
+        _pending.update(stillOpen)
+        _prompt.update(stillOpen)
     }
 
     private suspend fun refresh(session: CloudSession): CloudSession? {
@@ -410,5 +478,8 @@ class SupabaseCloudSync(
 
         /** Bu cihazın buluta son yazdığında sunucunun döndürdüğü `updated_at` (yerel durumun damgası). */
         private const val KEY_LOCAL_STAMP = "local_sources_stamp"
+        private const val KEY_BASELINE = "last_seen_state"
+        private const val KEY_LAST_START = "last_sync_start"
+        private const val KEY_LAST_SUCCESS = "last_sync_success"
     }
 }

@@ -89,6 +89,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
@@ -341,10 +344,8 @@ class AppContainer(context: Context) {
         SupabaseCloudSync(
             appContext = appContext,
             profiles = localProfile,
-            backups = localSyncBackup,
-            historyDao = database.watchHistoryDao(),
-            favoriteDao = database.favoriteDao(),
             data = localSyncData,
+            records = sourceSyncRecords,
             projectUrl = BuildConfig.SUPABASE_URL,
             publishableKey = BuildConfig.SUPABASE_PUBLISHABLE_KEY,
             dns = playDns,
@@ -368,7 +369,73 @@ class AppContainer(context: Context) {
             installer = sourceInstaller,
             webSites = webSites,
             deviceName = Build.MODEL,
+            records = sourceSyncRecords,
+            remover = sourceRemover,
+            seededUrls = (DefaultSubtitleAddons.DEFAULTS + DefaultCatalogAddons.DEFAULTS).map { it.url },
+            canRemove = { !com.kaan.play.ui.player.PlayerActivity.isOpen() },
         )
+    }
+
+    /** Kaynakların silme/ekleme kayıtları ve "Şimdi değil" kararları (bulut ve Wi-Fi ortak). */
+    val sourceSyncRecords: com.kaan.play.data.sync.local.SourceSyncRecords by lazy {
+        com.kaan.play.data.sync.local.SourceSyncRecords(localProfile.store)
+    }
+
+    /** Kullanıcının kaynak silmesi (silme kaydıyla) ve başka cihazdan gelen silmenin uygulanması. */
+    val sourceRemover: com.kaan.play.data.sync.local.SourceRemover by lazy {
+        com.kaan.play.data.sync.local.SourceRemover(database.addonDao(), addons, plugins, csRepos, webSites, sourceSyncRecords)
+    }
+
+    /** Hesap girişliyken otomatik eşitleme; tetikleyen yer yalnızca [com.kaan.play.data.sync.CloudAutoSync.request] çağırır. */
+    val cloudAutoSync: com.kaan.play.data.sync.CloudAutoSync by lazy {
+        com.kaan.play.data.sync.CloudAutoSync(
+            scope = appScope,
+            signedIn = { cloudSync.isConfigured() && cloudSync.account.value != null },
+            online = ::isOnline,
+            lastStart = { cloudSync.lastStart },
+            log = { Log.i("PlayCloud", it) },
+            onSynced = { com.kaan.play.data.sync.CloudSyncJobService.cancel(appContext) },
+            sync = { cloudSync.synchronize(auto = true) },
+        )
+    }
+
+    private val connectivity: android.net.ConnectivityManager?
+        get() = appContext.getSystemService(android.net.ConnectivityManager::class.java)
+
+    private fun isOnline(): Boolean = runCatching {
+        val cm = connectivity ?: return true
+        cm.getNetworkCapabilities(cm.activeNetwork)?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+    }.getOrDefault(true)
+
+    /** Otomatik eşitleme tetiklemeleri: öne gelme (soğuk açılış dahil), arka plana geçme, giriş, kaynak ekleme/silme, bağlantı. */
+    fun startCloudAutoSync(app: android.app.Application) {
+        app.registerActivityLifecycleCallbacks(
+            com.kaan.play.data.sync.AppVisibilityWatcher(
+                onForeground = { cloudAutoSync.request(com.kaan.play.data.sync.CloudAutoSync.Reason.Foreground) },
+                onBackground = {
+                    if (cloudSync.account.value != null) {
+                        com.kaan.play.data.sync.CloudSyncJobService.schedule(appContext)
+                        cloudAutoSync.request(com.kaan.play.data.sync.CloudAutoSync.Reason.Background)
+                    }
+                },
+            ),
+        )
+        appScope.launch {
+            cloudSync.account.map { it?.userId }.distinctUntilChanged().drop(1)
+                .collect { cloudAutoSync.request(com.kaan.play.data.sync.CloudAutoSync.Reason.Account) }
+        }
+        appScope.launch {
+            val urls = com.kaan.play.data.db.AddonType.entries.map { type ->
+                database.addonDao().observeOfType(type).map { rows -> rows.mapTo(HashSet()) { it.sourceUrl } }
+            }
+            combine(combine(urls) { it.toList() }, sourceSyncRecords.deleted, ::Pair).distinctUntilChanged().drop(1)
+                .collect { cloudAutoSync.request(com.kaan.play.data.sync.CloudAutoSync.Reason.Sources) }
+        }
+        runCatching {
+            connectivity?.registerDefaultNetworkCallback(object : android.net.ConnectivityManager.NetworkCallback() {
+                override fun onAvailable(network: android.net.Network) = cloudAutoSync.onNetworkAvailable()
+            })
+        }
     }
 
     val internetSpeedTest: InternetSpeedTest by lazy {
@@ -612,7 +679,7 @@ class AppContainer(context: Context) {
     val manifestFetcher: com.kaan.play.data.addon.ManifestFetcher by lazy { OkHttpManifestFetcher(httpClient) }
 
     /** "Eklenti ekle": adresin içeriğine bakıp addon mu eklenti deposu mu CloudStream deposu mu olduğunu kendisi anlar. */
-    val sourceInstaller: SourceInstaller by lazy { SourceInstaller(addons, plugins, csRepos, manifestFetcher) }
+    val sourceInstaller: SourceInstaller by lazy { SourceInstaller(addons, plugins, csRepos, manifestFetcher, onAdded = { sourceSyncRecords.recordAdded(it) }) }
 
     /** Sağlayıcı merkezli ana sayfa için sağlayıcı listesi ve seçim durumu (Aşama A). */
     val providers: com.kaan.play.data.provider.ProviderRepository by lazy {
@@ -646,7 +713,7 @@ class AppContainer(context: Context) {
 
     /** Kullanıcının eklediği web siteleri (reklamsız web görünümü). */
     val webSites: WebSiteRepository by lazy {
-        WebSiteRepository(database.addonDao(), AndroidWebDataCleaner(appContext))
+        WebSiteRepository(database.addonDao(), AndroidWebDataCleaner(appContext), onAdded = { sourceSyncRecords.recordAdded(it) })
     }
 
     /**

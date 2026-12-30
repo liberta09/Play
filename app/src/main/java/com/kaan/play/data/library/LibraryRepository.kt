@@ -7,6 +7,7 @@ import com.kaan.play.data.db.WatchHistoryEntity
 import com.kaan.play.data.model.MediaSummary
 import com.kaan.play.data.model.MediaType
 import com.kaan.play.data.stream.PlayTarget
+import com.kaan.play.data.sync.DeletedEpisodeItem
 import com.kaan.play.data.sync.LocalProfileRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -56,8 +57,17 @@ class LibraryRepository(
         profile?.recordDeletedFavorite(u, p, tmdbId, type.name.lowercase(), clock())
     }
 
+    /** Tek kaydı siler (silme kaydıyla): dizide yalnızca o bölüm, diğer bölümler kalır. */
     suspend fun removeHistory(id: Long) {
         val (u, p) = scope()
+        val row = history.all(u, p).firstOrNull { it.id == id } ?: return
+        // Kayıt satırdan önce: arada eşitleme olursa satır geri gelmesin. Saati ileri cihazda izlendiyse de silme geçerli.
+        val at = maxOf(clock(), row.lastWatchedAt)
+        if (row.type == MediaType.Tv) {
+            profile?.saveDeletedEpisodes(listOf(DeletedEpisodeItem(p, row.tmdbId, row.season, row.episode, at)))
+        } else {
+            profile?.recordDeletedHistory(u, p, row.tmdbId, row.type.name.lowercase(), at)
+        }
         history.delete(u, p, id)
     }
 

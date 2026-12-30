@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -46,6 +47,9 @@ fun ProfileSetupScreen(
     var selectedAvatar by remember { mutableStateOf(profileAvatarOptions.first()) }
     var isChild by remember { mutableStateOf(false) }
     var pin by remember { mutableStateOf("") }
+    // Alana dokunup fiziksel klavyeyle yazınca ilk tuş giriş kipini değiştirir; başlangıç odağı alandan Geri'ye çekilmesin.
+    var fieldFocused by remember { mutableStateOf(false) }
+    val trackField = Modifier.onFocusChanged { if (it.isFocused) fieldFocused = true }
 
     Column(
         modifier = Modifier
@@ -57,6 +61,7 @@ fun ProfileSetupScreen(
         ScreenHeader(
             title = stringResource(R.string.profile_setup_title),
             onBack = onCancel,
+            initialFocus = !fieldFocused,
         )
 
         Text(
@@ -85,7 +90,7 @@ fun ProfileSetupScreen(
             label = { Text(stringResource(R.string.profile_edit_name_label)) },
             placeholder = { Text(stringResource(R.string.profile_setup_name_hint)) },
             singleLine = true,
-            modifier = Modifier.fillMaxWidth().dpadLeavesTextField(),
+            modifier = Modifier.fillMaxWidth().then(trackField).dpadLeavesTextField(),
         )
 
         Row(
@@ -120,7 +125,7 @@ fun ProfileSetupScreen(
             singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-            modifier = Modifier.fillMaxWidth().dpadLeavesTextField(),
+            modifier = Modifier.fillMaxWidth().then(trackField).dpadLeavesTextField(),
             supportingText = {
                 Text(stringResource(R.string.profile_setup_pin_help))
             },

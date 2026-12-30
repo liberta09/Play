@@ -7,10 +7,15 @@ package com.kaan.play.ui.nav
  * - Profil yoksa kapı açık (kurulum/seçim ekranı gerekir).
  * - "Son profili hatırla" kapalıysa kapı açık.
  * - Hatırlanacak aktif profil yoksa kapı açık.
+ * - Etkin profil başka cihazda silindiyse kapı açık (kullanıcı yeniden seçer).
  * - Aksi halde kapalı: doğrudan ana sayfa.
  */
-fun shouldShowProfileGate(profileCount: Int, hasActive: Boolean, rememberLast: Boolean): Boolean =
-    profileCount == 0 || !rememberLast || !hasActive
+fun shouldShowProfileGate(
+    profileCount: Int,
+    hasActive: Boolean,
+    rememberLast: Boolean,
+    selectionRequired: Boolean = false,
+): Boolean = profileCount == 0 || !rememberLast || !hasActive || selectionRequired
 
 /** Profil ekranı nereden açıldı: açılış kapısı (henüz profil seçilmedi) ya da uygulama içi (avatar/Ayarlar). */
 enum class ProfileGateOrigin { Launch, InApp }

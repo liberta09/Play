@@ -139,6 +139,7 @@ import com.kaan.play.data.db.WatchHistoryEntity
 import com.kaan.play.ui.library.LibraryScreen
 import com.kaan.play.ui.tv.TvScreen
 import com.kaan.play.ui.settings.AboutScreen
+import com.kaan.play.ui.settings.PendingSourcesHost
 import com.kaan.play.ui.settings.PlayerSettingsScreen
 import com.kaan.play.ui.settings.SettingsScreen
 import com.kaan.play.ui.settings.NetworkSettingsScreen
@@ -280,8 +281,16 @@ fun PlayRoot() {
         val loadedProfiles = container.localProfile.profiles.first()
         val loadedActive = container.localProfile.activeProfile.first()
         val loadedRemember = container.settings.rememberLastProfile.first()
-        profileGate = shouldShowProfileGate(loadedProfiles.size, loadedActive != null, loadedRemember)
+        profileGate = shouldShowProfileGate(loadedProfiles.size, loadedActive != null, loadedRemember, container.localProfile.selectionRequired.first())
         gateDecided = true
+        // Etkin profil başka cihazda silinirse açık ekrandan profil seçmeye dönülür (açılış kapısı gibi: özet satırı yok).
+        container.localProfile.selectionRequired.collect { required ->
+            if (required) {
+                profileGateOrigin = ProfileGateOrigin.Launch
+                managingProfiles = false
+                profileGate = true
+            }
+        }
     }
 
     if (!gateDecided) {
@@ -293,7 +302,8 @@ fun PlayRoot() {
         ProfileSetupScreen(
             onCreate = { name, avatar, isChild, pin ->
                 scope.launch {
-                    container.localProfile.createProfile(name, avatar, isChild, pin)
+                    val created = container.localProfile.createProfile(name, avatar, isChild, pin)
+                    if (container.localProfile.selectionRequired.first()) container.localProfile.selectProfile(created.id)
                     showProfileSetup = false
                     profileGate = false
                 }
@@ -327,7 +337,7 @@ fun PlayRoot() {
             },
             onDeleteProfile = { profile ->
                 scope.launch {
-                    container.localProfile.deleteProfile(profile.id)
+                    container.localSyncData.deleteProfile(profile.id)
                 }
             },
             onEditProfile = { profile, name, avatar, isChild, pin ->
@@ -346,6 +356,9 @@ fun PlayRoot() {
         )
         return
     }
+
+    // Otomatik eşitlemenin "Şunlar eklensin mi?" penceresi: profil kapısı geçildikten sonra, çocuk profilinde açılmaz.
+    if (activeProfile?.isChild == false) PendingSourcesHost()
 
     fun openTab(tab: Tab) {
         if (com.kaan.play.BuildConfig.DEBUG) {

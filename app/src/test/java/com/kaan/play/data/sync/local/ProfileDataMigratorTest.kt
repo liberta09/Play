@@ -26,7 +26,7 @@ private class MemoryPreferencesStore : DataStore<Preferences> {
         transform(state.value).also { state.value = it }
 }
 
-private class TestFavoritesDao : FavoriteDao {
+internal class TestFavoritesDao : FavoriteDao {
     val rows = MutableStateFlow<List<FavoriteEntity>>(emptyList())
     var shouldThrowOnAdd = false
 
@@ -72,7 +72,7 @@ private class TestFavoritesDao : FavoriteDao {
             .map { com.kaan.play.data.db.SeriesFavoriteRef(it.tmdbId, it.title) }
 }
 
-private class TestHistoryDao : WatchHistoryDao {
+internal class TestHistoryDao : WatchHistoryDao {
     val rows = MutableStateFlow<List<WatchHistoryEntity>>(emptyList())
     var shouldThrowOnUpsert = false
     private var nextId = 1L

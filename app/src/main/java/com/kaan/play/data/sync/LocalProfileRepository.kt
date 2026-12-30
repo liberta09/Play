@@ -1,6 +1,7 @@
 package com.kaan.play.data.sync
 
 import com.kaan.play.data.sync.local.LocalSyncMerge
+import com.kaan.play.data.sync.local.ProfileDeletionRules
 import com.kaan.play.data.watchlist.WatchedShareRules
 
 import android.util.Base64
@@ -25,7 +26,10 @@ import java.util.UUID
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 
-class LocalProfileRepository(val store: DataStore<Preferences>) {
+class LocalProfileRepository(
+    val store: DataStore<Preferences>,
+    private val clock: () -> Long = System::currentTimeMillis,
+) {
 
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
@@ -58,6 +62,9 @@ class LocalProfileRepository(val store: DataStore<Preferences>) {
     suspend fun setWatchListProfile(profileId: String?) {
         store.edit { it[WATCHLIST_PROFILE] = profileId ?: WatchedShareRules.PROFILE_OFF }
     }
+
+    /** Etkin profil başka cihazda silindi: kullanıcı yeniden profil seçene kadar profil seçme ekranı gösterilir. */
+    val selectionRequired: Flow<Boolean> = store.data.map { it[SELECTION_REQUIRED] ?: false }.distinctUntilChanged()
 
     suspend fun allProfiles(): List<LocalProfileSummary> = profiles.first()
 
@@ -108,7 +115,9 @@ class LocalProfileRepository(val store: DataStore<Preferences>) {
     ): LocalProfileSummary {
         val candidateId = id ?: if (name == DEFAULT_NAME && pin.isNullOrEmpty() && !isChild) DEFAULT_ID else UUID.randomUUID().toString()
         val currentList = allProfiles()
-        val newId = if (currentList.any { it.id == candidateId }) UUID.randomUUID().toString() else candidateId
+        // Silinmiş "default" kimliği yeniden kullanılmaz: başka cihazdaki eski geçmişiyle birleşmesin.
+        val used = currentList.map { it.id } + allDeletedProfiles().map { it.profileId }
+        val newId = if (candidateId in used) UUID.randomUUID().toString() else candidateId
         val pinHash = pin?.takeIf { it.isNotEmpty() }?.let { hashPin(it) }
         val newProfile = LocalProfileSummary(
             id = newId,
@@ -116,6 +125,7 @@ class LocalProfileRepository(val store: DataStore<Preferences>) {
             avatar = avatar,
             isChild = isChild,
             pinHash = pinHash,
+            createdAt = if (id == null) clock() else 0L,
         )
         store.edit { prefs ->
             val list = decodeProfiles(prefs[PROFILES] ?: "").toMutableList()
@@ -137,7 +147,10 @@ class LocalProfileRepository(val store: DataStore<Preferences>) {
     }
 
     suspend fun selectProfile(profileId: String) {
-        allProfiles().firstOrNull { it.id == profileId }?.let { setActiveProfile(it) }
+        allProfiles().firstOrNull { it.id == profileId }?.let {
+            setActiveProfile(it)
+            store.edit { prefs -> prefs.remove(SELECTION_REQUIRED) }
+        }
     }
 
     suspend fun setHidden(profileId: String, isHidden: Boolean) {
@@ -166,10 +179,23 @@ class LocalProfileRepository(val store: DataStore<Preferences>) {
         return verifyPin(prof, pin)
     }
 
-    suspend fun deleteProfile(profileId: String) {
+    /** Kullanıcı profili sildi: silme kaydı eşitlemeyle her cihaza yayılır. Son kalan profil silinmez (false). */
+    suspend fun deleteProfile(profileId: String): Boolean {
+        var deleted = false
         store.edit { prefs ->
             val before = decodeProfiles(prefs[PROFILES] ?: "")
+            val target = before.firstOrNull { it.id == profileId }
+            if (target == null || before.size <= 1) return@edit
+            deleted = true
             val list = before.filterNot { it.id == profileId }
+            val now = clock()
+            prefs[DELETED_PROFILES] = encodeDeletedProfiles(
+                ProfileDeletionRules.effective(
+                    decodeDeletedProfiles(prefs[DELETED_PROFILES]) + DeletedProfileItem(profileId, maxOf(now, target.createdAt + 1)),
+                    emptyMap(),
+                    now,
+                ),
+            )
             prefs[PROFILES] = encodeProfiles(list)
             val watchList = prefs[WATCHLIST_PROFILE]
             WatchedShareRules.storedAfterDelete(watchList, before.map { it.id }, profileId)
@@ -177,6 +203,7 @@ class LocalProfileRepository(val store: DataStore<Preferences>) {
                 ?.let { prefs[WATCHLIST_PROFILE] = it }
             val deletedHist = decodeDeletedHistory(prefs[DELETED_HISTORY] ?: "").filterNot { it.profileId == profileId }
             prefs[DELETED_HISTORY] = encodeDeletedHistory(deletedHist)
+            prefs[DELETED_EPISODES] = encodeDeletedEpisodes(decodeDeletedEpisodes(prefs[DELETED_EPISODES]).filterNot { it.profileId == profileId })
             if (prefs[ID] == profileId) {
                 val next = list.firstOrNull()
                 if (next != null) {
@@ -188,6 +215,7 @@ class LocalProfileRepository(val store: DataStore<Preferences>) {
                 }
             }
         }
+        return deleted
     }
 
     suspend fun renameProfile(profileId: String, newName: String) {
@@ -349,6 +377,30 @@ class LocalProfileRepository(val store: DataStore<Preferences>) {
         }
     }
 
+    private fun decodeDeletedEpisodes(raw: String?): List<DeletedEpisodeItem> =
+        raw?.let { runCatching { json.decodeFromString(DeletedEpisodeListSerializer, it) }.getOrNull() }.orEmpty()
+
+    private fun encodeDeletedEpisodes(items: List<DeletedEpisodeItem>): String = json.encodeToString(DeletedEpisodeListSerializer, items)
+
+    suspend fun allDeletedEpisodes(): List<DeletedEpisodeItem> = decodeDeletedEpisodes(store.data.first()[DELETED_EPISODES])
+
+    /** Silinen bölümlerin kayıtlarını ekler (kullanıcının silmesi ya da eşitlemeden gelen). */
+    suspend fun saveDeletedEpisodes(items: List<DeletedEpisodeItem>) {
+        if (items.isEmpty()) return
+        store.edit { prefs ->
+            prefs[DELETED_EPISODES] = encodeDeletedEpisodes(
+                LocalSyncMerge.mergeDeletedEpisodes(decodeDeletedEpisodes(prefs[DELETED_EPISODES]), items, nowMs = clock()),
+            )
+        }
+    }
+
+    private fun decodeDeletedProfiles(raw: String?): List<DeletedProfileItem> =
+        raw?.let { runCatching { json.decodeFromString(DeletedProfileListSerializer, it) }.getOrNull() }.orEmpty()
+
+    private fun encodeDeletedProfiles(items: List<DeletedProfileItem>): String = json.encodeToString(DeletedProfileListSerializer, items)
+
+    suspend fun allDeletedProfiles(): List<DeletedProfileItem> = decodeDeletedProfiles(store.data.first()[DELETED_PROFILES])
+
     fun decodeDeletedFavorites(raw: String): List<DeletedFavoriteItem> =
         if (raw.isBlank()) emptyList()
         else runCatching { json.decodeFromString(DeletedFavoriteListSerializer, raw) }.getOrDefault(emptyList())
@@ -494,11 +546,31 @@ class LocalProfileRepository(val store: DataStore<Preferences>) {
 
     /** Wi-Fi senkronizasyonu: profil listesini değiştirir, etkin profil (varsa) değişmez; atılan kimlik korunan kimliğe geçer. */
     suspend fun replaceProfilesKeepingActive(
-        newProfiles: List<LocalProfileSummary>,
+        mergedProfiles: List<LocalProfileSummary>,
         remappedIds: Map<String, String> = emptyMap(),
+        /** Birleştirmenin başladığı andaki yerel liste; o andan beri yapılan değişiklik korunur. */
+        expected: List<LocalProfileSummary> = emptyList(),
+        /** Birleştirmenin geçerli saydığı profil silme kayıtları (iki taraf). */
+        deletedProfiles: List<DeletedProfileItem> = emptyList(),
     ) {
         store.edit { prefs ->
+            val current = decodeProfiles(prefs[PROFILES] ?: "")
+            val newProfiles = LocalSyncMerge.reconcileProfiles(current, expected, mergedProfiles, remappedIds)
             prefs[PROFILES] = encodeProfiles(newProfiles)
+            // Birleştirme sürerken burada silinenin kaydı korunur; yeniden oluşturulan/korunan profilinki düşer.
+            val records = ProfileDeletionRules.effective(
+                decodeDeletedProfiles(prefs[DELETED_PROFILES]) + deletedProfiles, newProfiles.associate { it.id to it.createdAt }, clock(),
+            )
+            if (records.isEmpty()) prefs.remove(DELETED_PROFILES) else prefs[DELETED_PROFILES] = encodeDeletedProfiles(records)
+            val removed = current.map { it.id }.filter { id -> records.any { it.profileId == id } && newProfiles.none { it.id == id } }
+            for (id in removed) {
+                val watchList = prefs[WATCHLIST_PROFILE]
+                WatchedShareRules.storedAfterDelete(watchList, current.map { it.id }, id)
+                    ?.takeIf { it != watchList }
+                    ?.let { prefs[WATCHLIST_PROFILE] = it }
+            }
+            // Etkin profil silindiyse başka bir profile (belki PIN'li ya da çocuk olmayan) sessizce geçilmez.
+            if (prefs[ID] in removed) prefs[SELECTION_REQUIRED] = true
             val currentId = prefs[ID]
             val resolvedId = remappedIds[currentId] ?: currentId
             val active = newProfiles.firstOrNull { it.id == resolvedId }
@@ -658,6 +730,9 @@ class LocalProfileRepository(val store: DataStore<Preferences>) {
         private val PEER_PORT = intPreferencesKey("sync_local_peer_port")
         private val PEER_CODE = stringPreferencesKey("sync_local_peer_code")
         private val DELETED_HISTORY = stringPreferencesKey("sync_deleted_history")
+        private val DELETED_EPISODES = stringPreferencesKey("sync_deleted_episodes")
+        internal val DELETED_PROFILES = stringPreferencesKey("sync_deleted_profiles")
+        private val SELECTION_REQUIRED = booleanPreferencesKey("sync_profile_selection_required")
         private val DELETED_FAVORITES = stringPreferencesKey("sync_deleted_favorites")
         /** Cihaza özel; senkron yüküne girmez. Yoksa varsayılan (ilk profil), [WatchedShareRules.PROFILE_OFF] = Kapalı. */
         private val WATCHLIST_PROFILE = stringPreferencesKey("watchlist_share_profile")
@@ -665,6 +740,8 @@ class LocalProfileRepository(val store: DataStore<Preferences>) {
         private val SummaryListSerializer = ListSerializer(LocalProfileSummary.serializer())
         private val DeletedHistoryListSerializer = ListSerializer(DeletedHistoryItem.serializer())
         private val DeletedFavoriteListSerializer = ListSerializer(DeletedFavoriteItem.serializer())
+        private val DeletedEpisodeListSerializer = ListSerializer(DeletedEpisodeItem.serializer())
+        private val DeletedProfileListSerializer = ListSerializer(DeletedProfileItem.serializer())
         private val ProfileMapSerializer = MapSerializer(String.serializer(), String.serializer())
 
         fun hashPin(pin: String): String {

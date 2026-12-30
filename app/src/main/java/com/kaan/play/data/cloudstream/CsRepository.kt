@@ -433,14 +433,16 @@ class CsRepository(
     // ---------------------------------------------------------------------------
 
     /** Bu depo kaldırılırken güvenle kaldırılabilecek alt depolar (ortak/elle eklenen hariç). */
-    suspend fun removableSubRepos(parentRepo: CsRepo): List<CsRepo> {
+    suspend fun removableSubRepos(parentRepo: CsRepo): List<CsRepo> =
+        removableSubRepos(parentRepo.sourceUrl).map { it.toCsRepo(pluginDao.ofRepo(it.id).size) }
+
+    /** [removableSubRepos] satırları (silme kaydı için adres ve eklenme anıyla). */
+    suspend fun removableSubRepos(parentUrl: String): List<AddonEntity> {
         val ownership = ownershipStore ?: return emptyList()
         val allEntities = addonDao.observeOfType(AddonType.CLOUDSTREAM_REPO).first()
-        val removableNorm = ownership.removableChildren(parentRepo.sourceUrl, allEntities.map { it.sourceUrl })
+        val removableNorm = ownership.removableChildren(parentUrl, allEntities.map { it.sourceUrl })
         if (removableNorm.isEmpty()) return emptyList()
-        return allEntities
-            .filter { PluginRepoRequestRules.normalizeUrl(it.sourceUrl) in removableNorm }
-            .map { it.toCsRepo(pluginDao.ofRepo(it.id).size) }
+        return allEntities.filter { PluginRepoRequestRules.normalizeUrl(it.sourceUrl) in removableNorm }
     }
 
     suspend fun remove(repoId: Long, cascadeSubRepos: Boolean = false) {

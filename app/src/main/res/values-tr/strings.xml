@@ -728,13 +728,19 @@
     <string name="wifi_sync_error_permission">Yerel ağ izni gerekiyor.</string>
     <string name="wifi_sync_add_title">Şunlar eklensin mi?</string>
     <string name="wifi_sync_add_all">Hepsini ekle</string>
-    <string name="wifi_sync_add_selected">Seçilenleri ekle</string>
     <string name="wifi_sync_add_skip">Şimdi değil</string>
     <string name="wifi_sync_installing">Ekleniyor…</string>
     <plurals name="wifi_sync_install_failed">
         <item quantity="one">%d kaynak eklenemedi.</item>
         <item quantity="other">%d kaynak eklenemedi.</item>
     </plurals>
+    <string name="cloud_sync_last_success">Son eşitleme: %1$s</string>
+    <string name="cloud_sync_never">Henüz eşitlenmedi</string>
+    <string name="pending_sources_add">Ekle</string>
+    <string name="pending_sources_delete">Sil</string>
+    <string name="pending_sources_none_now">Hiçbiri şimdi değil</string>
+    <string name="pending_sources_delete_title">Her yerden silinsin mi?</string>
+    <string name="pending_sources_delete_message">%1$s bulut hesabından ve eşitlenen tüm cihazlardan kaldırılır. Sonradan yeniden ekleyebilirsin.</string>
     <string name="cloud_sync_scope">Profiller, izleme geçmişi, favoriler ve eklentiler (depolar, açık/kapalı durumları, ayarlar) bu hesapla eşitlenir. Eklenti dosyaları kopyalanmaz; her cihaz kendisi indirir.</string>
     <string name="search_filter_all">Tümü</string>
     <string name="search_filter_movies">Filmler</string>
@@ -1048,12 +1054,17 @@
     <string name="profile_new_action">Yeni Profil</string>
     <string name="profile_pin_prompt_title">PIN Kodu Girin</string>
     <string name="profile_pin_prompt_message">%1$s profilinin kilidini açmak için 4 haneli PIN kodunu girin:</string>
+    <string name="profile_pin_prompt_edit_message">“%1$s” profilini düzenlemek için mevcut PIN kodunu girin:</string>
     <string name="profile_pin_prompt_error">Hatalı PIN kodu!</string>
     <string name="profile_pin_prompt_submit">Giriş</string>
     <string name="profile_edit_dialog_title">Profili Düzenle</string>
     <string name="profile_edit_name_label">Profil Adı</string>
     <string name="profile_edit_pin_label">Yeni PIN (Boş = Değişmez/Kalkar)</string>
     <string name="profile_edit_delete_action">Profili Sil</string>
+    <string name="profile_delete_title">Profil silinsin mi?</string>
+    <string name="profile_delete_message">“%1$s” profili silinecek. İzleme geçmişi ve favorileri, eşitlenen tüm cihazlardan silinir. Bu işlem geri alınamaz.</string>
+    <string name="profile_delete_pin_label">Silmek için profilin PIN kodunu gir</string>
+    <string name="profile_delete_cancel">Vazgeç</string>
     <string name="profile_badge_child">Çocuk</string>
     <string name="cloud_account_linked_title">Bağlı Bulut Hesabı</string>
     <string name="cloud_sync_syncing">Eşitleniyor...</string>

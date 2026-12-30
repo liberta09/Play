@@ -14,6 +14,7 @@ import com.kaan.play.data.plugin.PluginRepo
 import com.kaan.play.data.plugin.PluginRepository
 import com.kaan.play.data.plugin.SourceInstaller
 import com.kaan.play.data.plugin.SourceType
+import com.kaan.play.data.sync.local.SourceRemover
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -179,6 +180,7 @@ class InstalledAddonsViewModel(
     private val repo: AddonRepository,
     plugins: PluginRepository,
     private val csRepos: CsRepository,
+    private val remover: SourceRemover,
 ) : ViewModel() {
 
     private val pluginRepo = plugins
@@ -226,12 +228,12 @@ class InstalledAddonsViewModel(
     }
 
     fun remove(addon: Addon) {
-        viewModelScope.launch { repo.remove(addon.id) }
+        viewModelScope.launch { remover.removeByUser(addon.id) }
     }
 }
 
 /** CloudStream depo yönetimi: listele ve kaldır (varsa alt depoları basamaklı silme onayıyla). */
-class CsReposViewModel(private val csRepos: CsRepository) : ViewModel() {
+class CsReposViewModel(private val csRepos: CsRepository, private val remover: SourceRemover) : ViewModel() {
 
     val repos: StateFlow<List<CsRepo>?> =
         csRepos.repos.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
@@ -239,17 +241,17 @@ class CsReposViewModel(private val csRepos: CsRepository) : ViewModel() {
     suspend fun removableSubRepoCount(repo: CsRepo): Int = csRepos.removableSubRepos(repo).size
 
     fun remove(repo: CsRepo, cascadeSubRepos: Boolean = false) {
-        viewModelScope.launch { csRepos.remove(repo.id, cascadeSubRepos = cascadeSubRepos) }
+        viewModelScope.launch { remover.removeByUser(repo.id, cascadeSubRepos = cascadeSubRepos) }
     }
 }
 
 /** "Kurulu tüm depolar": depoları listeler ve kaldırır; güncelleme denetimi [PluginUpdateViewModel]'dedir. */
-class RepositoriesViewModel(private val plugins: PluginRepository) : ViewModel() {
+class RepositoriesViewModel(plugins: PluginRepository, private val remover: SourceRemover) : ViewModel() {
 
     val repos: StateFlow<List<PluginRepo>?> =
         plugins.repos.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun remove(repo: PluginRepo) {
-        viewModelScope.launch { plugins.remove(repo.id) }
+        viewModelScope.launch { remover.removeByUser(repo.id) }
     }
 }

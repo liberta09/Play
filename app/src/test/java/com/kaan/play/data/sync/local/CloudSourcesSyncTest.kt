@@ -62,7 +62,7 @@ class CloudSourcesSyncTest {
             (0 until PluginStateTransfer.serializer().descriptor.elementsCount).map { PluginStateTransfer.serializer().descriptor.getElementName(it) },
         )
         assertEquals(
-            listOf("type", "sourceUrl", "enabled", "plugins", "name", "disabledCatalogs"),
+            listOf("type", "sourceUrl", "enabled", "plugins", "name", "disabledCatalogs", "addedAt"),
             (0 until SourceTransferItem.serializer().descriptor.elementsCount).map { SourceTransferItem.serializer().descriptor.getElementName(it) },
         )
         val payload = LocalSyncMerge.encode(device(listOf(repo, addon, subtitles, cs, site)))

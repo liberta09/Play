@@ -775,7 +775,7 @@ private fun LanguageChoice.labelRes(): Int = when (this) {
 }
 
 /** Son denetim zamanı: cihaz dilinde tarih + saat. */
-private fun formatDateTime(context: android.content.Context, epochMs: Long): String {
+internal fun formatDateTime(context: android.content.Context, epochMs: Long): String {
     val locale = androidx.core.os.ConfigurationCompat.getLocales(context.resources.configuration)[0] ?: java.util.Locale.getDefault()
     return java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT, locale)
         .format(java.util.Date(epochMs))
