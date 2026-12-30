@@ -38,8 +38,22 @@ Kullanıcının LDPlayer'ı, gerçek Supabase hesabı, R8'li yayın derlemesi (1
 
 `PlayCloud` satırlarının hepsi "tamam"; CloudWriteConflict, FATAL, VerifyError, ANR 0.
 
+## Profil silme onayı, PIN ve "Yeni Profil" odağı (2026-12-30)
+LDPlayer, gerçek hesap, R8'li yayın derlemesi; yalnızca denemenin oluşturduğu PIN'li profille. Tuşlar `adb input` ile değil, LDPlayer'ın klavye aygıtına (`/dev/input`) yazılarak verildi.
+
+| Senaryo | Sonuç |
+|---|---|
+| PIN'li profilde "Profili Düzenle" | Önce mevcut PIN sorulur; yanlış PIN reddedildi, doğru PIN pencereyi açtı |
+| Yeni PIN kaydedildi | Sonraki düzenlemede eski PIN reddedildi, yenisi kabul edildi |
+| Kumanda | Düzenleme penceresinde ad → çocuk ayarı → PIN → "Profili Sil" → "Kaydet" gezildi (eskiden ad alanı Aşağı tuşunu yutuyordu) |
+| Silme penceresi | İlk odak "Vazgeç" (kumandayla açınca ve dokunarak açıp tuşa basınca); Vazgeç profili bıraktı; eski PIN reddedildi; doğru PIN sildi |
+| Eşitleme + iki kez kapatıp açma | `PlayCloud` "tamam" (22:27, 22:28); profil gelmedi, profil listesi ve etkin profilin kütüphanesi baştakiyle aynı; CloudWriteConflict/FATAL/VerifyError/ANR 0 |
+| "Yeni Profil", fiziksel klavye | Düzeltmeden önce yalnızca ilk harf girip odak Geri'ye kayıyordu (ilk tuş giriş kipini değiştirince başlangıç odağı yeniden isteniyordu); sonra ad ve PIN eksiksiz |
+| "Yeni Profil", ekran klavyesi (Gboard, Android 15 sanal cihaz) | Düzeltmeden önce de sonra da sorunsuz; LDPlayer'ın kendi ekran klavyesi tuş çizmiyor |
+| İngilizce, 1,3 yazı ölçeği, telefon | PIN ve silme pencereleri taşmıyor |
+
 ## Derleme ve birim testler
-Tüm birim testler: 1958 test, 0 hata, 2 atlanan (profil ve geçmiş silme: `ProfileAndHistoryDeletionTest`). R8'li yayın derlemesi başarılı; temiz örnekte açılış, Bulut Hesabı paneli ve arka plan/öne gelme denendi (hesap girişi olmadan), FATAL/VerifyError/ANR 0.
+Tüm birim testler: 1961 test, 0 hata, 2 atlanan (profil ve geçmiş silme: `ProfileAndHistoryDeletionTest`; PIN kuralı: `ProfilePinRulesTest`). R8'li yayın derlemesi başarılı; temiz örnekte açılış, Bulut Hesabı paneli ve arka plan/öne gelme denendi (hesap girişi olmadan), FATAL/VerifyError/ANR 0.
 
 ## Denenmeyenler
 - Gerçek sunucuda ikinci cihaza yayılma, etkin profilin başka cihazda silinmesi ve silinen bölümün yeniden izlenmesi (hesap tek cihazda açıktı); birim testli (`ProfileAndHistoryDeletionTest`).
