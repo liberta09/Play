@@ -418,11 +418,11 @@ Addon'ların `infoHash`/`magnet:` akışları ve Nuvio eklentilerinin magnet dö
 - **Testler:** `TorrentRulesTest` (dosya seçimi, parça hesabı, Range ayrıştırma, içerik türü), `TorrentTest` (magnet kurma, base32 → onaltılık, sunucu/yerleşik motor yönlendirmesi, önerilen kaynak).
 
 ## Logo ve ikon
-Logo, Play'in kendi turkuaz işareti (yuvarlatılmış oynat üçgeni + ilerleme çizgisi) ve çizgi stilinde "Play" yazısıdır; `tasarim/logo.png` projede hiç olmadığı için kullanıcı onayıyla bu işaret logo sayıldı (neon mavi-mor/film şeridi/bulutlu bir logo yoktur). Görseller PNG olarak üretilip commit edildi (vektör dönüşümü yok); zemin `#0E1116`.
-- **Launcher:** `mipmap-{m,h,xh,xxh,xxxh}dpi/ic_launcher_foreground.png` (işaret, adaptif güvenli alanda) + `@color/ic_launcher_background`; `mipmap-anydpi-v26/ic_launcher(_round).xml` (tek renk katmanı dahil), API 24-25 için `mipmap-anydpi/ic_launcher(_round).xml`; manifestte `icon` ve `roundIcon`.
+Uygulama simgesi 1.4.4'ten beri kullanıcının kendi hazırladığı `Play_logo.png`'dir (turuncu çerçeveli kare, gümüş "P", film şeridi). Uygulama içindeki tam logo (`drawable-nodpi/logo.png`: Hakkında ve Play Özeti kartı) ve bildirim simgeleri eski turkuaz işarettir.
+- **Launcher:** `mipmap-*dpi/ic_launcher_foreground.png` (logo 66dp güvenli dairenin içinde, hiçbir maskede kırpılmaz) + `@color/ic_launcher_background` (`#050507`) + `ic_launcher_monochrome.png` (Android 13+ temalı simge); `mipmap-anydpi-v26/ic_launcher(_round).xml`; API 24-25 için `mipmap-*dpi/ic_launcher.png` ve `ic_launcher_round.png`.
 - **Açılış:** `ui/components/SplashOverlay` simgeden soğuk açılışta siyah zeminde kısa bir sessiz video (`res/raw/acilis.mp4`) oynatır; dokunma, Tamam ya da Geri ile atlanır, oynatılamazsa uygulama beklemeden açılır. Bağlantı ve bildirimle açılışta görünmez. Android 12+ sistem açılış penceresi launcher ikonunu kendisi gösterir, ona dokunulmadı.
 - **Hakkında:** başlığın altında tam logo, ortalı; yazı açık renkli olduğu için açık temada da okunsun diye koyu zeminli yuvarlak kutuda.
-- **TV:** `drawable-xhdpi/tv_banner.png` (640×360 = 320×180dp), manifestte `android:banner`.
+- **TV:** `drawable-xhdpi/tv_banner.png` (640×360 = 320×180dp; ortada tam logo, kenarlarda bulanık devamı), manifestte `android:banner`.
 
 ## Sağlayıcı Kataloğu (Faz B)
 Ana sayfa, seçilen eklentinin/sağlayıcının kendi kataloğuyla beslenir. "Tüm sağlayıcılar" seçildiğinde mevcut TMDB akışı aynen korunur; tek veya çoklu sağlayıcı seçildiğinde ise doğrudan ilgili eklentinin yayınladığı bölümler ve afişler gösterilir.
