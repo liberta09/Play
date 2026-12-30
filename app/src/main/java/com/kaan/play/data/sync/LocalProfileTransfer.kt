@@ -21,6 +21,15 @@ data class SourceTransferItem(
     val name: String = "",
     /** Addon'un kapalı katalogları: `tür:katalogKimliği` (satır kimliği cihaza özel olduğu için yazılmaz). */
     val disabledCatalogs: List<String> = emptyList(),
+    /** Kullanıcının kaynağı eklediği an; 0 = bilinmiyor (1.4.3 ve öncesi ya da ilk kurulumda gelen addon). */
+    val addedAt: Long = 0L,
+)
+
+/** Kullanıcının açıkça sildiği kaynak: eşitlenen her cihazdan kaldırılır (kural `SourceDeletionRules`). */
+@Serializable
+data class DeletedSourceItem(
+    val sourceUrl: String = "",
+    val deletedAt: Long = 0L,
 )
 
 @Serializable
@@ -51,4 +60,5 @@ data class LocalProfileTransfer(
     val deviceName: String = "",
     val deletedHistory: List<DeletedHistoryItem> = emptyList(),
     val deletedFavorites: List<DeletedFavoriteItem> = emptyList(),
+    val deletedSources: List<DeletedSourceItem> = emptyList(),
 )

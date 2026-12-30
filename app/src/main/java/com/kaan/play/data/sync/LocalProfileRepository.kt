@@ -494,10 +494,13 @@ class LocalProfileRepository(val store: DataStore<Preferences>) {
 
     /** Wi-Fi senkronizasyonu: profil listesini değiştirir, etkin profil (varsa) değişmez; atılan kimlik korunan kimliğe geçer. */
     suspend fun replaceProfilesKeepingActive(
-        newProfiles: List<LocalProfileSummary>,
+        mergedProfiles: List<LocalProfileSummary>,
         remappedIds: Map<String, String> = emptyMap(),
+        /** Birleştirmenin başladığı andaki yerel liste; o andan beri yapılan değişiklik korunur. */
+        expected: List<LocalProfileSummary> = emptyList(),
     ) {
         store.edit { prefs ->
+            val newProfiles = LocalSyncMerge.reconcileProfiles(decodeProfiles(prefs[PROFILES] ?: ""), expected, mergedProfiles, remappedIds)
             prefs[PROFILES] = encodeProfiles(newProfiles)
             val currentId = prefs[ID]
             val resolvedId = remappedIds[currentId] ?: currentId

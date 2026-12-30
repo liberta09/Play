@@ -2,6 +2,7 @@ package com.kaan.play.data.sync.local
 
 import com.kaan.play.data.sync.DeletedFavoriteItem
 import com.kaan.play.data.sync.DeletedHistoryItem
+import com.kaan.play.data.sync.DeletedSourceItem
 import com.kaan.play.data.sync.FavoriteBackup
 import com.kaan.play.data.sync.HistoryBackup
 import com.kaan.play.data.sync.LocalProfileBackup
@@ -16,7 +17,7 @@ data class LocalSyncPlan(
     val profiles: List<LocalProfileSummary>,
     /** Profil başına birleşik geçmiş + favoriler. */
     val libraries: Map<String, LocalProfileBackup>,
-    /** Karşıda olup burada olmayan kaynaklar: kendiliğinden eklenmez, kullanıcıya sorulur. */
+    /** Karşıda olup burada olmayan (ve silinmemiş) kaynaklar: kendiliğinden eklenmez, kullanıcıya sorulur. */
     val missingSources: List<SourceTransferItem>,
     /** İki cihazda da olan kaynakların uygulanacak durumları (yalnızca karşı taraf esas alınıyorsa dolu). */
     val sourceStates: List<SourceTransferItem>,
@@ -28,6 +29,12 @@ data class LocalSyncPlan(
     val deletedHistory: List<DeletedHistoryItem> = emptyList(),
     /** İki tarafın birleşik ve budanmış favori mezar taşları. */
     val deletedFavorites: List<DeletedFavoriteItem> = emptyList(),
+    /** İki tarafın geçerli kaynak silme kayıtları. */
+    val deletedSources: List<DeletedSourceItem> = emptyList(),
+    /** Bir silme kaydı yüzünden bu cihazdan kaldırılacak kaynaklar. */
+    val removedSources: List<SourceTransferItem> = emptyList(),
+    /** Adres anahtarı -> kaynağın iki tarafta bilinen en yeni eklenme anı. */
+    val sourceAddedAt: Map<String, Long> = emptyMap(),
 ) {
     val historyCount: Int get() = libraries.values.sumOf { it.history.size }
 }
@@ -51,7 +58,10 @@ data class ProfileConsolidationResult(
  * - **Favoriler:** birleşim.
  * - **Kaynaklar:** yalnızca karşıda olanlar [LocalSyncPlan.missingSources] olur (onay sorulur). İki tarafta da olanlarda
  *   açık/kapalı, eklenti ayarları ve katalog anahtarları **kodu gösteren cihazınki** esas alınır: bağlanan (istemci)
- *   cihaz `remoteIsAuthority = true` ile çağırır ve bunları uygular, sunucu kendi durumunu korur.
+ *   cihaz `remoteIsAuthority = true` ile çağırır ve bunları uygular, sunucu kendi durumunu korur. Bulutta ayrıca
+ *   son eşitlenen durum ([CloudBaseline]) verilir: o andan beri yerelde değişen alan korunur ([SourceStateMerge]).
+ * - **Silinen kaynaklar:** silme kaydı, kaynağın bilinen eklenme anından eski değilse kaynak iki taraftan da kalkar ve
+ *   sorulmaz; sonradan yeniden eklendiyse ekleme kazanır ([SourceDeletionRules]).
  */
 object LocalSyncMerge {
 
@@ -143,6 +153,7 @@ object LocalSyncMerge {
         deviceName: String,
         deletedHistory: List<DeletedHistoryItem> = emptyList(),
         deletedFavorites: List<DeletedFavoriteItem> = emptyList(),
+        deletedSources: List<DeletedSourceItem> = emptyList(),
     ): LocalProfileTransfer = LocalProfileTransfer(
         profiles = profiles.map(::forTransfer),
         backups = libraries.mapValues { encodeBackup(it.value) },
@@ -150,6 +161,7 @@ object LocalSyncMerge {
         deviceName = deviceName,
         deletedHistory = deletedHistory,
         deletedFavorites = deletedFavorites,
+        deletedSources = deletedSources,
     )
 
     /**
@@ -160,6 +172,31 @@ object LocalSyncMerge {
         val known = local.sources.mapTo(HashSet()) { urlKey(it.sourceUrl) }
         return local.copy(sources = local.sources + pending.filter { urlKey(it.sourceUrl) !in known })
     }
+
+    /** [withPending] eksi silinmiş kaynaklar (yerelden kaldırılması ertelenmiş olsa da buluta geri yazılmaz). */
+    fun forUpload(local: LocalProfileTransfer, pending: List<SourceTransferItem>, nowMs: Long = System.currentTimeMillis()): LocalProfileTransfer {
+        val full = withPending(local, pending)
+        val resolution = SourceDeletionRules.resolve(full.sources, full.deletedSources, nowMs)
+        return full.copy(
+            sources = full.sources.filterNot { resolution.isDeleted(it.sourceUrl) },
+            deletedSources = resolution.deleted,
+        )
+    }
+
+    /** İki yük aynı veriyi mi taşıyor (sıra, cihaz adı ve dışa aktarma anı sayılmaz)? Aynıysa buluta yeniden yazılmaz. */
+    fun sameContent(a: LocalProfileTransfer, b: LocalProfileTransfer): Boolean = contentOf(a) == contentOf(b)
+
+    private fun contentOf(t: LocalProfileTransfer): List<Any> = listOf(
+        t.profiles.associateBy { it.id },
+        t.backups.mapValues { (_, raw) -> decode(raw).let { it?.history.orEmpty().toSet() to it?.favorites.orEmpty().toSet() } },
+        t.sources.associate { s ->
+            val key = urlKey(s.sourceUrl)
+            key to s.copy(sourceUrl = key, plugins = s.plugins.sortedBy { it.pluginId }, disabledCatalogs = s.disabledCatalogs.sorted())
+        },
+        t.deletedHistory.toSet(),
+        t.deletedFavorites.toSet(),
+        t.deletedSources.associate { urlKey(it.sourceUrl) to it.deletedAt },
+    )
 
     /**
      * Bulut: iki tarafta da olan kaynakların durumunda "daha yeni kazanır". [remoteUpdatedAt] buluttaki kaydın
@@ -178,11 +215,13 @@ object LocalSyncMerge {
         remoteIsAuthority: Boolean,
         localActiveProfileId: String? = null,
         nowMs: Long = System.currentTimeMillis(),
+        baseline: CloudBaseline? = null,
     ): LocalSyncPlan {
-        val profiles = mergeProfiles(local.profiles, remote.profiles, remoteIsAuthority)
+        val profiles = mergeProfiles(local.profiles, remote.profiles, remoteIsAuthority, baseline)
 
-        // Tekilleştirilen Varsayılan profilleri tespit et
-        val allEligibleDefaults = (local.profiles + remote.profiles).filter(::isEligibleDefault)
+        // Tekilleştirilen Varsayılan profilleri tespit et (karşıdan PIN gelmez: yerelde PIN'li olan burada da PIN'li sayılır)
+        val localPinned = local.profiles.filter { it.hasPin }.mapTo(HashSet()) { it.id }
+        val allEligibleDefaults = (local.profiles + remote.profiles.filter { it.id !in localPinned }).filter(::isEligibleDefault)
         val candidateDefaultIds = allEligibleDefaults.map { it.id }.distinct()
         val keptDefaultId = if (candidateDefaultIds.size > 1) chooseKeptDefaultId(candidateDefaultIds) else null
         val discardedDefaultIds = if (keptDefaultId != null) candidateDefaultIds.filter { it != keptDefaultId }.toSet() else emptySet()
@@ -218,9 +257,21 @@ object LocalSyncMerge {
 
         val activeId = resolveActiveProfileId(localActiveProfileId, profiles, remappedIds)
 
-        val localByUrl = local.sources.associateBy { urlKey(it.sourceUrl) }
-        val missing = remote.sources.filter { urlKey(it.sourceUrl) !in localByUrl }.distinctBy { urlKey(it.sourceUrl) }
-        val states = if (remoteIsAuthority) remote.sources.filter { urlKey(it.sourceUrl) in localByUrl } else emptyList()
+        val resolution = SourceDeletionRules.resolve(local.sources + remote.sources, local.deletedSources + remote.deletedSources, nowMs)
+        val (removed, kept) = local.sources.partition { resolution.isDeleted(it.sourceUrl) }
+        val localByUrl = kept.associateBy { urlKey(it.sourceUrl) }
+        val remoteSources = remote.sources.filterNot { resolution.isDeleted(it.sourceUrl) }
+        val missing = remoteSources.filter { urlKey(it.sourceUrl) !in localByUrl }.distinctBy { urlKey(it.sourceUrl) }
+        val baseByUrl = baseline?.sources?.associateBy { urlKey(it.sourceUrl) }
+        val states = if (remoteIsAuthority) {
+            remoteSources.mapNotNull { theirs ->
+                val key = urlKey(theirs.sourceUrl)
+                val mine = localByUrl[key] ?: return@mapNotNull null
+                if (baseByUrl == null) theirs else SourceStateMerge.merge(baseByUrl[key], mine, theirs)
+            }
+        } else {
+            emptyList()
+        }
         return LocalSyncPlan(
             profiles = profiles,
             libraries = libraries,
@@ -230,6 +281,9 @@ object LocalSyncMerge {
             activeProfileId = activeId,
             deletedHistory = mergedTombstones,
             deletedFavorites = mergedFavoriteTombstones,
+            deletedSources = resolution.deleted,
+            removedSources = removed,
+            sourceAddedAt = resolution.addedAt,
         )
     }
 
@@ -237,12 +291,14 @@ object LocalSyncMerge {
         local: List<LocalProfileSummary>,
         remote: List<LocalProfileSummary>,
         remoteIsAuthority: Boolean,
+        baseline: CloudBaseline? = null,
     ): List<LocalProfileSummary> {
         val remoteById = remote.associateBy { it.id }
+        val baseById = baseline?.profiles.orEmpty().associateBy { it.id }
         val merged = local.map { mine ->
             val theirs = remoteById[mine.id]
             if (theirs != null && remoteIsAuthority) {
-                forTransfer(theirs).copy(pinHash = mine.pinHash, syncCode = mine.syncCode)
+                forTransfer(SourceStateMerge.mergeProfile(baseById[mine.id], mine, theirs)).copy(pinHash = mine.pinHash, syncCode = mine.syncCode)
             } else {
                 mine
             }
@@ -257,6 +313,31 @@ object LocalSyncMerge {
         val discardedIds = eligibleDefaults.map { it.id }.filter { it != keptId }.toSet()
 
         return allMerged.filter { it.id !in discardedIds }
+    }
+
+    /**
+     * Birleştirme arka planda sürerken kullanıcının profillerde yaptığı değişiklik korunur. [expected] birleştirmenin
+     * başladığı andaki yerel liste, [current] şu anki liste, [merged] planın sonucu. PIN her zaman şu anki yerelden gelir.
+     */
+    fun reconcileProfiles(
+        current: List<LocalProfileSummary>,
+        expected: List<LocalProfileSummary>,
+        merged: List<LocalProfileSummary>,
+        remappedIds: Map<String, String> = emptyMap(),
+    ): List<LocalProfileSummary> {
+        val currentById = current.associateBy { it.id }
+        val expectedById = expected.associateBy { it.id }
+        val mergedIds = merged.mapTo(HashSet()) { it.id }
+        val result = merged.mapNotNull { m ->
+            val now = currentById[m.id]
+            val before = expectedById[m.id]
+            when {
+                now == null -> m.takeIf { before == null } // birleştirme sürerken silindiyse geri gelmez
+                before != null && now != before -> now
+                else -> m.copy(pinHash = now.pinHash, syncCode = now.syncCode)
+            }
+        } + current.filter { it.id !in mergedIds && it.id !in expectedById && it.id !in remappedIds }
+        return result.ifEmpty { current }
     }
 
     fun mergeLibrary(
