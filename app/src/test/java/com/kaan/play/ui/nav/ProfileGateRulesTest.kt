@@ -25,6 +25,7 @@ class ProfileGateRulesTest {
     @Test
     fun hepsiUygunsaKapiKapali() {
         assertFalse(shouldShowProfileGate(profileCount = 1, hasActive = true, rememberLast = true))
+        assertTrue(shouldShowProfileGate(profileCount = 1, hasActive = true, rememberLast = true, selectionRequired = true))
         assertFalse(shouldShowProfileGate(profileCount = 3, hasActive = true, rememberLast = true))
     }
 
