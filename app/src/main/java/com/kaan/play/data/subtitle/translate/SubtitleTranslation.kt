@@ -39,6 +39,8 @@ object SubtitleTranslation {
     const val SOURCE = "en"
 
     private const val EARLY_ABORT = 10
+    private const val MIN_JUDGED_DURATION_MS = 10 * 60_000L
+    private const val MS_PER_MIN_CUE = 4 * 60_000L
     private const val SENTENCE_BONUS = 15.0
     private const val COMMA_BONUS = 5.0
     private const val MIN_TOLERATED = 5
@@ -175,6 +177,13 @@ object SubtitleTranslation {
             .map { it.track }
             .filter { it.language == SOURCE && it.kind != SubtitleKind.Translated && it.url !in skip }
     }
+
+    /**
+     * Dosya okunuyor ama içinde neredeyse hiç satır yok mu (ör. yalnızca çevirmen adı)? Dört dakikaya bir satırdan azsa böyledir;
+     * normal bir bölümde yüzlerce satır olur. Süre bilinmiyorsa ya da video kısaysa karar verilmez.
+     */
+    fun isNearlyEmpty(cueCount: Int, durationMs: Long): Boolean =
+        durationMs >= MIN_JUDGED_DURATION_MS && cueCount < durationMs / MS_PER_MIN_CUE
 
     /** Listede çeviri olmayan gerçek bir Türkçe altyazı (videonun içinde ya da herhangi bir kaynakta) var mı? */
     fun hasRealTarget(items: List<SubtitleItem>): Boolean = items.any {

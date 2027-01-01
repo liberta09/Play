@@ -53,6 +53,9 @@ import kotlin.math.roundToLong
 interface SubtitleHost {
     fun positionMs(): Long
 
+    /** Videonun süresi; bilinmiyorsa (canlı, henüz hazır değil) 0. */
+    fun durationMs(): Long = 0L
+
     fun embeddedSubtitles(): List<EmbeddedSubtitle>
 
     fun selectEmbeddedSubtitle(index: Int)
@@ -262,6 +265,7 @@ class SubtitleController(
         scope.launch {
             while (isActive) {
                 refresh()
+                skipNearlyEmptyTurkish()
                 delay(TICK_MS)
             }
         }
@@ -407,6 +411,8 @@ class SubtitleController(
         if (!autoSuppressed) return
         autoSuppressed = false
         autoSelect()
+        // Dublajlı kaynak oynarken çeviri başlatılmamıştı; altyazılı kaynakta artık gerekli olabilir.
+        maybeTranslate()
     }
 
     /** Akış (yeniden) yüklendi: akışın kendi altyazıları listeye girer. Süren otomatik eşitleme iptal olur (kaynak değişti). */
@@ -753,24 +759,28 @@ class SubtitleController(
     /**
      * Hiçbir kaynakta (videonun içi dahil) Türkçe yoksa ve İngilizce harici altyazı varsa, İngilizceyi arka planda Türkçeye çevirir.
      * Altyazı aramaları bitmeden başlamaz (geç gelen gerçek Türkçe çeviriyi gereksiz kılar); bu sırada İngilizce zaten gösterilir.
-     * Gerçek Türkçe gelirse süren çeviri bırakılır. Kullanıcının elle seçimine ve dublajlı kaynaktaki bastırmaya dokunmaz. Oturum
+     * Gerçek Türkçe gelirse süren çeviri bırakılır; o Türkçe açılamazsa çeviri yeniden başlar (açılamayan altyazı Türkçe var
+     * sayılmaz). Kullanıcının elle seçimine ve dublajlı kaynaktaki bastırmaya dokunmaz. Oturum
      * başına bir deneme: başarısızsa İngilizce kalır, tekrar tekrar denenmez.
      */
     private fun maybeTranslate() {
         val engine = translation ?: return
         val store = translationStore ?: return
         if (!ready) return
-        if (SubtitleTranslation.hasRealTarget(items)) {
+        val usable = items.filter { it !is SubtitleItem.External || it.track.url !in badUrls }
+        if (SubtitleTranslation.hasRealTarget(usable)) {
             if (translateJob?.isActive == true) {
                 translateJob?.cancel()
+                translateStarted = false
                 translationState = TranslationState.Idle
             }
             return
         }
         if (translateStarted || searching || userChose || (autoSuppressed && !rememberedExplicit)) return
-        val sources = SubtitleTranslation.candidates(items.filter { it !is SubtitleItem.External || it.track.url !in badUrls }, preferred)
+        val sources = SubtitleTranslation.candidates(usable, preferred)
         if (sources.isEmpty()) return
         translateStarted = true
+        SubtitleDiag.d("çeviri başlıyor: İngilizce aday=${sources.size} açılamayan altyazı=${badUrls.size}")
         translateJob = scope.launch { runTranslation(engine, store, sources) }
     }
 
@@ -901,8 +911,26 @@ class SubtitleController(
                 refresh()
                 // Kullanıcı seçmediyse sıradaki aday denenir; seçtiyse hata bildirimi yeter.
                 autoSelect()
+                maybeTranslate()
             }
         }
+    }
+
+    /**
+     * Otomatik açılan Türkçe altyazı okunuyor ama neredeyse boşsa (ör. yalnızca çevirmen adı) açılamamış sayılır: sıradaki aday
+     * denenir, Türkçe kalmadıysa çeviri başlar. Video süresi öğrenilince karar verilir; kullanıcının seçimine dokunulmaz.
+     */
+    private fun skipNearlyEmptyTurkish() {
+        if (userChose || timeline == null) return
+        val track = (selected as? SubtitleItem.External)?.track ?: return
+        if (track.language != SubtitleTranslation.TARGET || track.kind == SubtitleKind.Translated) return
+        if (!SubtitleTranslation.isNearlyEmpty(loadedCues.size, playback.durationMs())) return
+        SubtitleDiag.d("Türkçe altyazı neredeyse boş, atlandı: satır=${loadedCues.size}")
+        badUrls += track.url
+        apply(null)
+        autoRank = null
+        autoSelect()
+        maybeTranslate()
     }
 
     private fun setOffset(value: Long) = setSync(SubtitleSync(value, rate))

@@ -231,4 +231,15 @@ class SubtitleTranslationTest {
         store.write(store.trackFor(request, source.copy(url = "https://s/new.srt")), listOf(cue(0, 1_000, "Yeni")))
         assertNull("30 günden eski çeviri silinir", store.read(old))
     }
+
+    @Test
+    fun nearlyEmptySubtitleIsJudgedOnlyForLongVideosWithAKnownLength() {
+        val episode = 44 * 60_000L
+        assertTrue(SubtitleTranslation.isNearlyEmpty(1, episode))
+        assertTrue(SubtitleTranslation.isNearlyEmpty(10, episode))
+        assertFalse(SubtitleTranslation.isNearlyEmpty(11, episode))
+        assertFalse(SubtitleTranslation.isNearlyEmpty(700, episode))
+        assertFalse("süre bilinmiyor", SubtitleTranslation.isNearlyEmpty(1, 0))
+        assertFalse("kısa video", SubtitleTranslation.isNearlyEmpty(1, 9 * 60_000L))
+    }
 }
