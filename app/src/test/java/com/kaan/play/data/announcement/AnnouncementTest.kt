@@ -26,6 +26,9 @@ import org.junit.rules.TemporaryFolder
 
 class AnnouncementRulesTest {
 
+    /** Testin saati: örnek duyurunun bitiş tarihinden önce; gerçek takvim sonucu etkilemez. */
+    private val today = "2026-10-21"
+
     private val sampleAnnouncement = Announcement(
         id = "2026-10-21-1",
         title = "Önemli Duyuru",
@@ -39,16 +42,16 @@ class AnnouncementRulesTest {
     @Test
     fun `sure gecmis ise duyuru secilmez`() {
         val expired = sampleAnnouncement.copy(until = "2026-10-20")
-        assertTrue(AnnouncementRules.isExpired("2026-10-20", today = "2026-10-21"))
-        assertFalse(AnnouncementRules.isExpired("2026-10-21", today = "2026-10-21"))
-        assertFalse(AnnouncementRules.isExpired("2026-10-22", today = "2026-10-21"))
-        assertFalse(AnnouncementRules.isExpired(null, today = "2026-10-21"))
+        assertTrue(AnnouncementRules.isExpired("2026-10-20", today = today))
+        assertFalse(AnnouncementRules.isExpired("2026-10-21", today = today))
+        assertFalse(AnnouncementRules.isExpired("2026-10-22", today = today))
+        assertFalse(AnnouncementRules.isExpired(null, today = today))
 
         val picked = AnnouncementRules.pick(
             announcements = listOf(expired),
             installedVersion = "1.1.0",
             seenIds = emptySet(),
-            today = "2026-10-21",
+            today = today,
         )
         assertNull(picked)
     }
@@ -57,11 +60,11 @@ class AnnouncementRulesTest {
     fun `surum disi ise duyuru secilmez`() {
         // minVersion'dan küçük
         val minHigher = sampleAnnouncement.copy(minVersion = "1.2.0", maxVersion = null)
-        assertNull(AnnouncementRules.pick(listOf(minHigher), installedVersion = "1.1.0", seenIds = emptySet()))
+        assertNull(AnnouncementRules.pick(listOf(minHigher), installedVersion = "1.1.0", seenIds = emptySet(), today = today))
 
         // maxVersion'dan büyük
         val maxLower = sampleAnnouncement.copy(minVersion = null, maxVersion = "1.0.4")
-        assertNull(AnnouncementRules.pick(listOf(maxLower), installedVersion = "1.1.0", seenIds = emptySet()))
+        assertNull(AnnouncementRules.pick(listOf(maxLower), installedVersion = "1.1.0", seenIds = emptySet(), today = today))
     }
 
     @Test
@@ -71,6 +74,7 @@ class AnnouncementRulesTest {
             announcements = listOf(seen),
             installedVersion = "1.1.0",
             seenIds = setOf("already-seen-id"),
+            today = today,
         )
         assertNull(picked)
     }
@@ -85,10 +89,10 @@ class AnnouncementRulesTest {
         assertTrue(AnnouncementRules.isSafeLink("https://raw.githubusercontent.com/x"))
 
         val unsafeHttp = sampleAnnouncement.copy(link = "http://example.com/insecure")
-        assertNull(AnnouncementRules.pick(listOf(unsafeHttp), installedVersion = "1.1.0", seenIds = emptySet()))
+        assertNull(AnnouncementRules.pick(listOf(unsafeHttp), installedVersion = "1.1.0", seenIds = emptySet(), today = today))
 
         val safeHttps = sampleAnnouncement.copy(link = "https://example.com/secure")
-        assertNotNull(AnnouncementRules.pick(listOf(safeHttps), installedVersion = "1.1.0", seenIds = emptySet()))
+        assertNotNull(AnnouncementRules.pick(listOf(safeHttps), installedVersion = "1.1.0", seenIds = emptySet(), today = today))
     }
 
     @Test
@@ -97,6 +101,7 @@ class AnnouncementRulesTest {
             announcements = emptyList(),
             installedVersion = "1.1.0",
             seenIds = emptySet(),
+            today = today,
         )
         assertNull(picked)
     }
@@ -143,7 +148,7 @@ class AnnouncementRulesTest {
             sampleAnnouncement.copy(id = "3", title = "Hedef 1"), // uygun ilk duyuru
             sampleAnnouncement.copy(id = "4", title = "Hedef 2"), // uygun ama sonraki
         )
-        val picked = AnnouncementRules.pick(list, installedVersion = "1.1.0", seenIds = emptySet(), today = "2026-10-21")
+        val picked = AnnouncementRules.pick(list, installedVersion = "1.1.0", seenIds = emptySet(), today = today)
         assertNotNull(picked)
         assertEquals("3", picked?.id)
         assertEquals("Hedef 1", picked?.title)
@@ -229,6 +234,7 @@ class AnnouncementCheckerTest {
             installedVersion = "1.1.0",
             settings = settings,
             endpoint = server.url("/announcements.json").toString(),
+            today = { "2026-10-21" },
         )
         val res = checker.fetch(emptySet())
         assertNull(res)
@@ -245,6 +251,7 @@ class AnnouncementCheckerTest {
             installedVersion = "1.1.0",
             settings = settings,
             endpoint = server.url("/announcements.json").toString(),
+            today = { "2026-10-21" },
         )
         val res = checker.fetch(emptySet())
         assertNull(res)
@@ -270,6 +277,7 @@ class AnnouncementCheckerTest {
             installedVersion = "1.0.0",
             settings = settings,
             endpoint = server.url("/announcements.json").toString(),
+            today = { "2026-10-21" },
         )
 
         // UpdateChecker tamamlandı ve güncelleme mevcut
