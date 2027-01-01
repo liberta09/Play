@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kaan.play.AppContainer
 import com.kaan.play.R
+import com.kaan.play.data.addon.AddonException
 import com.kaan.play.data.plugin.CatalogInstallOutcome
 import com.kaan.play.data.plugin.RepoManagerEntry
 import com.kaan.play.data.plugin.SourceType
@@ -93,6 +94,7 @@ fun RepoManagerCatalogScreen(
     var query by remember { mutableStateOf("") }
 
     val loadFailedText = stringResource(R.string.repo_catalog_load_failed)
+    val networkText = stringResource(R.string.repo_catalog_error_network)
     val installingUrl by container.catalogInstallCoordinator.installingUrl.collectAsStateWithLifecycle()
     val outcome by container.catalogInstallCoordinator.outcome.collectAsStateWithLifecycle()
 
@@ -103,7 +105,10 @@ fun RepoManagerCatalogScreen(
             try {
                 entries = container.repoManagerCatalog.refresh()
             } catch (e: Exception) {
-                error = e.message ?: loadFailedText
+                error = when {
+                    (e as? AddonException)?.kind == AddonException.Kind.Network -> networkText
+                    else -> loadFailedText
+                }
             } finally {
                 loading = false
             }
@@ -121,7 +126,7 @@ fun RepoManagerCatalogScreen(
                 container.catalogInstallCoordinator.clearOutcome()
             }
             is CatalogInstallOutcome.Failure -> {
-                Toast.makeText(context, context.getString(R.string.repo_catalog_install_failure, res.message), Toast.LENGTH_LONG).show()
+                Toast.makeText(context, installErrorText(context, res.error), Toast.LENGTH_LONG).show()
                 container.catalogInstallCoordinator.clearOutcome()
             }
             null -> Unit
@@ -350,3 +355,7 @@ private fun label(sourceType: SourceType): Int = when (sourceType) {
     SourceType.NUVIO_PLUGIN -> R.string.repo_catalog_type_nuvio_plugin
     SourceType.EXTERNAL_CATALOG -> R.string.repo_catalog_type_external_catalog
 }
+
+/** Kurulum hatası: türüne göre anlaşılır mesaj; iç hata adı ("Addon Network") gösterilmez. */
+private fun installErrorText(context: android.content.Context, error: Exception): String =
+    (error as? AddonException)?.userMessage(context) ?: context.getString(R.string.repo_catalog_error_generic)

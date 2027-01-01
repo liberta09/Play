@@ -26,7 +26,7 @@ sealed interface CatalogInstallOutcome {
     val url: String
 
     data class Success(override val url: String, val result: AddResult) : CatalogInstallOutcome
-    data class Failure(override val url: String, val message: String) : CatalogInstallOutcome
+    data class Failure(override val url: String, val error: Exception) : CatalogInstallOutcome
 }
 
 class CatalogInstallCoordinator(
@@ -48,7 +48,7 @@ class CatalogInstallCoordinator(
                 val res = installer.add(url)
                 _outcome.value = CatalogInstallOutcome.Success(url, res)
             } catch (e: Exception) {
-                _outcome.value = CatalogInstallOutcome.Failure(url, e.message ?: "Kurulum başarısız")
+                _outcome.value = CatalogInstallOutcome.Failure(url, e)
             } finally {
                 _installingUrl.value = null
             }

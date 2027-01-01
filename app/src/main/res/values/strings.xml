@@ -773,10 +773,10 @@
     <string name="repo_catalog_no_results">No results found</string>
     <string name="repo_catalog_load_failed">Could not load the catalog</string>
     <string name="repo_catalog_error_generic">Something went wrong</string>
+    <string name="repo_catalog_error_network">Couldn\'t reach the repository catalog. Check your internet connection and try again.</string>
     <string name="repo_catalog_install">Install</string>
     <string name="repo_catalog_installed">Installed</string>
     <string name="repo_catalog_install_success">Repository added</string>
-    <string name="repo_catalog_install_failure">Error: %1$s</string>
     <string name="repo_catalog_type_cloudstream" translatable="false">CloudStream</string>
     <string name="repo_catalog_type_nuvio_repo">Nuvio repo</string>
     <string name="repo_catalog_type_nuvio_plugin">Nuvio plugin</string>
