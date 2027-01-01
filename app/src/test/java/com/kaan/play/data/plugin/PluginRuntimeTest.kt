@@ -8,6 +8,9 @@ import com.kaan.play.data.plugin.runtime.toStreamResult
 import com.kaan.play.data.stream.FailureReason
 import com.kaan.play.data.stream.StreamResult
 import com.kaan.play.data.stream.StreamSource
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonPrimitive
 import mockwebserver3.Dispatcher
@@ -718,5 +721,27 @@ class PluginRuntimeTest {
         """.trimIndent()
         val playable = (run(code).toStreamResult(StreamSource(1, "A")) as StreamResult.Found).streams.single()
         assertEquals(listOf("tur", "en", "pt-BR", "tr", null, null), playable.subtitles.map { it.language })
+    }
+
+    /**
+     * Kaynak aramada olduğu gibi altı eklenti aynı anda başlar, çalışır ve kapanır (1.4.5). quickjs-kt 1.0.15'te ortak JNI
+     * başvuruları yarışta iki kez siliniyordu; hata testte değil, süreç çökmesi ya da eksik sonuç olarak görünür.
+     */
+    @Test
+    fun `es zamanli baslayip kapanan eklentiler sonuc kaybetmez`() = runBlocking {
+        val parallel = PluginStreamProvider.MAX_PARALLEL
+        val rt = PluginRuntime(OkHttpClient(), realKey, maxConcurrent = parallel)
+        val code = """
+            module.exports = { getStreams: async (id) => {
+              await new Promise(r => setTimeout(r, Number(id) % 5));
+              return [1, 2, 3].map(n => ({ name: 'D', url: new URL('https://cdn.example/' + id + '/' + n).href, quality: '720p' }));
+            } };
+        """.trimIndent()
+        repeat(25) { round ->
+            val outcomes = (0 until parallel * 2).map { i ->
+                async(Dispatchers.Default) { rt.run(code, PluginRequest("${round * 100 + i}", "movie"), "p$i", 20_000) }
+            }.awaitAll()
+            outcomes.forEach { assertEquals("tur $round: $it", 3, it.streams.size) }
+        }
     }
 }

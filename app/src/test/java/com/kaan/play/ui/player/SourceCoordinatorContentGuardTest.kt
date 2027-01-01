@@ -44,6 +44,7 @@ class SourceCoordinatorContentGuardTest {
         val verdicts: StreamVerdicts = StreamVerdicts(),
     ) {
         val loaded = mutableListOf<String>()
+        var pauses = 0
         val coordinator = SourceCoordinator(
             scope = scope,
             request = request,
@@ -56,6 +57,7 @@ class SourceCoordinatorContentGuardTest {
             runtimeFor = { runtime },
             verdicts = verdicts,
             load = { s, _ -> loaded += s.url },
+            pausePlayback = { pauses++ },
             clock = { scope.currentTime },
             rankingDispatcher = Dispatchers.Unconfined,
         )
@@ -79,6 +81,7 @@ class SourceCoordinatorContentGuardTest {
         assertEquals(SourceNotice.Mismatch, rig.coordinator.notice)
         assertTrue(rig.verdicts.isRejected(key, "https://bad/1"))
         assertEquals(listOf("https://good/2"), rig.coordinator.streams.map { it.url })
+        assertEquals("siradaki acildi: duraklatilmaz", 0, rig.pauses)
 
         // Dogru sure: kabul, ek gecis yok.
         rig.coordinator.onFirstFrame()
@@ -120,6 +123,7 @@ class SourceCoordinatorContentGuardTest {
         rig.coordinator.onFirstFrame()
         rig.coordinator.onDuration(33 * min)
         runCurrent()
+        assertEquals("yanlis icerik yazinin arkasinda oynamaz", 1, rig.pauses)
         // Kaynaklar akisi bitmedi (60 sn bekliyor): yeni kaynak gelebilir diye Resolving'de bekler; akis bitince Failed.
         advanceTimeBy(61_000)
         advanceUntilIdle()

@@ -1,5 +1,7 @@
 package com.kaan.play.data.addon
 
+import android.util.Log
+import com.kaan.play.BuildConfig
 import com.kaan.play.data.addon.AddonException.Kind
 import com.kaan.play.data.net.await
 import kotlinx.coroutines.Dispatchers
@@ -35,6 +37,8 @@ class OkHttpManifestFetcher(
                 source.readUtf8()
             }
         } catch (e: IOException) {
+            // Adres ve ileti yazılmaz; yalnızca neden zinciri (ör. SSLHandshakeException <- CertPathValidatorException).
+            if (BuildConfig.DEBUG) Log.d("PlayAddon", "ağ hatası: " + generateSequence<Throwable>(e) { it.cause }.take(5).joinToString(" <- ") { it.javaClass.simpleName })
             throw AddonException(Kind.Network, cause = e)
         }
     }

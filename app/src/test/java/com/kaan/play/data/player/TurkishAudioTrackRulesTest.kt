@@ -276,4 +276,53 @@ class TurkishAudioTrackRulesTest {
             verifier.evaluate(suggestedDub, noLangTracks, playbackStarted = true, nowMs = 6_000L, listOf(otherDub), listOf(original), original),
         )
     }
+
+    @Test
+    fun withoutSwitchRightTheSourceIsKeptAndMarkedAsFailed() {
+        val original = stream("https://a/orig")
+        val dub = stream("https://a/dub", dubbed = true)
+        val otherDub = stream("https://a/dub2", dubbed = true)
+        val verifier = TurkishAudioVerifier(scanTimeoutMs = 5_000L)
+        verifier.begin(dub, shouldVerify = true, revertIfUnverified = original)
+        val english = listOf(AudioTrackInfo(0, "en", "English", isSelected = true))
+        verifier.evaluate(dub, english, true, 0L, listOf(otherDub), listOf(original), original, maySwitch = false)
+        assertEquals(
+            TurkishVerifyDecision.ContinueCurrent(TurkishAudioNotice.NotFoundKeepingCurrent),
+            verifier.evaluate(dub, english, true, 6_000L, listOf(otherDub), listOf(original), original, maySwitch = false),
+        )
+        assertTrue(verifier.hasFailedVerification(dub.url))
+        assertFalse(verifier.scanning)
+    }
+
+    @Test
+    fun playableTurkishTrackNeverCausesASourceChange() {
+        val dub = stream("https://a/dub", dubbed = true)
+        val otherDub = stream("https://a/dub2", dubbed = true)
+        val verifier = TurkishAudioVerifier()
+        verifier.begin(dub, shouldVerify = true)
+        val tracks = listOf(AudioTrackInfo(0, "en", "English", isSelected = true), AudioTrackInfo(1, "tr", "Türkçe"))
+        verifier.evaluate(dub, tracks, true, 0L, listOf(otherDub), emptyList(), null)
+        assertEquals(
+            TurkishVerifyDecision.ContinueCurrent(TurkishAudioNotice.FoundButSelectionFailed),
+            verifier.evaluate(dub, tracks, true, 9_000L, listOf(otherDub), emptyList(), null),
+        )
+        assertFalse(verifier.hasFailedVerification(dub.url))
+    }
+
+    @Test
+    fun sameSourceIsRecognizedAcrossAddressesButOnlyWhenDubbedAndIdentical() {
+        fun s(id: Long, name: String, url: String, dubbed: Boolean = true, label: String? = null) =
+            stream(url, dubbed = dubbed).copy(source = com.kaan.play.data.stream.StreamSource(id, name), label = label)
+        val guard = AudioSwitchGuard()
+        guard.markNotTurkish(s(1, "DiziMom", "https://host/x?t=1"))
+        assertTrue(guard.isNotTurkish(s(2, "dizimom", "https://host/y?t=2")))
+        assertFalse(guard.isNotTurkish(s(2, "DiziMom", "https://host/y", dubbed = false)))
+        assertFalse(guard.isNotTurkish(s(2, "DiziMom", "https://baska/y")))
+        assertFalse(guard.isNotTurkish(s(2, "DiziMom", "https://host/y", label = "2. sunucu")))
+        // Torrentte sunucu bilinmez: yalnızca adres karşılaştırılır.
+        guard.markNotTurkish(s(3, "T", "magnet:?xt=urn:btih:a"))
+        assertFalse(guard.isNotTurkish(s(3, "T", "magnet:?xt=urn:btih:b")))
+        assertTrue(guard.tryUse())
+        assertFalse(guard.tryUse())
+    }
 }

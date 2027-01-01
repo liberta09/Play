@@ -152,6 +152,8 @@
     <string name="nav_bar_position_right">Sağ</string>
     <string name="settings_performance_title">Performans</string>
     <string name="settings_performance_summary">Kaynak kullanımı sınırlanır; kataloglar takılmadan küçük gruplar hâlinde yüklenir</string>
+    <string name="settings_splash_animation">Açılış animasyonu</string>
+    <string name="settings_splash_animation_desc">Uygulama açılırken oynayan kısa video</string>
     <string name="settings_hero_auto_advance">Kapakları otomatik değiştir</string>
     <string name="settings_hero_trailer">Ana sayfada fragman oynat</string>
     <string name="settings_hero_trailer_desc">Yalnızca Wi-Fi\'de, sessiz</string>
@@ -164,7 +166,7 @@
     <string name="notify_new_episode_body">%1$d. sezon %2$d. bölüm yayınlandı</string>
     <string name="whats_new_title">Bu sürümde neler yeni?</string>
     <string name="whats_new_dismiss">Anladım</string>
-    <string name="whats_new_message">• Hesabına giriş yaptıysan cihazların artık kendiliğinden eşitlenir\n• Sildiğin kaynak, profil ve geçmiş kaydı tüm cihazlarından kalkar. Bunun için her cihazda Play 1.4.4 kurulu olmalı\n• Profil silmeden önce onay istenir; PIN\'li profili düzenlemek ve silmek için PIN gerekir\n• Yeni Profil ekranında klavyeyle yazarken ilk harften sonra takılma düzeldi\n• Yeni açılış animasyonu (dokunma, Tamam ya da Geri ile geçilir) ve yeni uygulama simgesi</string>
+    <string name="whats_new_message">• Ses dili yüzünden kaynak artık art arda değişmez (en çok bir geçiş)\n• Açılış animasyonu Ayarlar > Görünüm ve kişiselleştirme bölümünden kapatılabilir\n• Android 7\'de eklenti kurulamaması için düzeltme (gerçek TV\'de henüz denenmedi)\n• Eklentiler birlikte başlarken görülen nadir donma düzeltildi\n• Film oynarken çıkan \"kaynak bulunamadı\" yazısı için düzeltme\n• Bu pencere kapatıldıktan sonra yeniden çıkmaz\n• Türkçe altyazı bozuk ya da boşsa otomatik çeviri artık başlar (ayrı bir İngilizce altyazı gerekir)</string>
     <string name="about_version">Sürüm %1$s</string>
     <string name="about_telegram">Telegram topluluğu</string>
     <string name="about_telegram_title">Telegram Topluluğumuz</string>
@@ -753,10 +755,10 @@
     <string name="repo_catalog_no_results">Sonuç bulunamadı</string>
     <string name="repo_catalog_load_failed">Katalog yüklenemedi</string>
     <string name="repo_catalog_error_generic">Bir hata oluştu</string>
+    <string name="repo_catalog_error_network">Depo kataloğuna ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.</string>
     <string name="repo_catalog_install">Yükle</string>
     <string name="repo_catalog_installed">Yüklü</string>
     <string name="repo_catalog_install_success">Depo eklendi</string>
-    <string name="repo_catalog_install_failure">Hata: %1$s</string>
     <string name="repo_catalog_type_nuvio_repo">Nuvio deposu</string>
     <string name="repo_catalog_type_nuvio_plugin">Nuvio eklentisi</string>
     <string name="repo_catalog_type_external_catalog">Harici katalog</string>
@@ -828,6 +830,7 @@
     <string name="player_stop_turkish_audio_scan">Türkçe ses aramasını bırak ve mevcut kaynakla devam et</string>
     <string name="player_audio_verify_unverified">Ses izi dili doğrulanamadı; alternatif kaynak deneniyor</string>
     <string name="player_audio_verify_not_found">Türkçe ses izi bulunamadı; hızlı alternatif açılıyor</string>
+    <string name="player_audio_verify_keep">Türkçe ses izi bulunamadı; bu kaynakla devam ediliyor</string>
     <string name="player_audio_verify_select_failed">Türkçe iz bulundu ancak seçilemedi; varsayılan ses sürüyor</string>
     <string name="player_audio_verify_unsupported">Türkçe ses bu cihazda desteklenmiyor; başka kaynak aranıyor</string>
     <string name="player_btn_next_audio">Sonraki ses izi</string>

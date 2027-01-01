@@ -746,7 +746,7 @@ class PlaybackController(
     override fun positionMs(): Long = player.currentPosition
 
     /** Süre bilinmiyorsa 0. */
-    fun durationMs(): Long = player.duration.takeIf { it != C.TIME_UNSET } ?: 0L
+    override fun durationMs(): Long = player.duration.takeIf { it != C.TIME_UNSET } ?: 0L
 
     // ---- altyazı ----
 

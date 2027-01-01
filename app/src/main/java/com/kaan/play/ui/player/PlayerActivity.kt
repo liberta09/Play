@@ -45,6 +45,7 @@ import com.kaan.play.data.player.TurkishAudioNotice
 import com.kaan.play.i18n.AppLanguage
 import com.kaan.play.data.player.TurkishAudioTrackRules
 import com.kaan.play.data.player.TurkishAudioVerifier
+import com.kaan.play.data.player.TurkishTrackMatch
 import com.kaan.play.data.player.TurkishVerifyDecision
 import com.kaan.play.data.player.SleepTimerOption
 import com.kaan.play.data.player.SleepTimerRules
@@ -1288,7 +1289,7 @@ class PlayerActivity : AppCompatActivity() {
         coordinator?.setCurrentAudioTurkish(false)
         coordinator?.setAudioTracksEvaluated(false)
         // Dublajlı kaynakta Türkçe altyazı gereksiz: otomatik seçim kapanır (kullanıcının elle seçtiğine dokunulmaz).
-        if (stream.dubbed) subtitles.suppressAuto() else subtitles.resumeAuto()
+        if (stream.dubbed && coordinator?.isNotTurkish(stream) != true) subtitles.suppressAuto() else subtitles.resumeAuto()
         subtitles.setStream(stream)
         if (previous != null) saveProgress()
         loadTracker.reset(startMs, controller.player.isPlaying)
@@ -1336,7 +1337,9 @@ class PlayerActivity : AppCompatActivity() {
             lastWorking = coord.lastWorkingStream,
             sizes = coord.sizes,
             maxHeight = DeviceCodecs.maxDecodableHeight(),
+            maySwitch = coord.maySwitchForAudio(),
         )
+        if (audioVerifier.hasFailedVerification(stream.url)) coord.markCurrentNotTurkish()
         return when (decision) {
             TurkishVerifyDecision.KeepWaiting -> true
             is TurkishVerifyDecision.SelectTrack -> {
@@ -1365,6 +1368,9 @@ class PlayerActivity : AppCompatActivity() {
             is TurkishVerifyDecision.ContinueCurrent -> {
                 audioVerificationScanning = false
                 audioVerificationNotice = decision.notice
+                // Etiketi dublajlı ama sesi Türkçe değil ve bu kaynakta kalınıyor: otomatik altyazı açılır.
+                if (coord.isNotTurkish(stream)) subtitles.resumeAuto()
+                android.util.Log.d("PlayMatch", "ses yüzünden kaynak değiştirilmedi (${decision.notice}), çalan kaynakta kalınıyor")
                 false
             }
             TurkishVerifyDecision.KeepUnlabeled -> {
@@ -1420,7 +1426,10 @@ class PlayerActivity : AppCompatActivity() {
         val isTurkishTrack = selected != null && TurkishAudioTrackRules.isTurkishTrack(selected.language, selected.label)
         embeddedDub = isTurkishTrack &&
             (tracks.size > 1 || currentStream?.dubbed == true)
-        if (embeddedDub || isTurkishTrack) {
+        // Seçim henüz uygulanmamış olsa da kaynakta çalınabilir Türkçe ses varsa otomatik geçiş yapılmaz (1.4.5).
+        val turkishAvailable = preferDub && !userAudioChosen &&
+            TurkishAudioTrackRules.findTurkishTrack(controller.allAudioTrackInfos()) is TurkishTrackMatch.Supported
+        if (embeddedDub || isTurkishTrack || turkishAvailable) {
             coordinator?.setCurrentAudioTurkish(true)
         }
         coordinator?.setAudioTracksEvaluated()

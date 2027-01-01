@@ -16,7 +16,15 @@ class SplashRulesTest {
         fromRecents: Boolean = false,
         restored: Boolean = false,
         firstInProcess: Boolean = true,
-    ) = SplashRules.shouldShow(action, categories, hasData, optedOut, fromRecents, restored, firstInProcess)
+        enabled: () -> Boolean = { true },
+    ) = SplashRules.shouldShow(action, categories, hasData, optedOut, fromRecents, restored, firstInProcess, enabled)
+
+    @Test
+    fun `ayar kapaliyken soguk acilista gorunmez`() {
+        assertFalse(show(enabled = { false }))
+        // Ayar yalnızca animasyon gerçekten gösterilecekse okunur.
+        assertFalse(show(firstInProcess = false, enabled = { error("okunmamalı") }))
+    }
 
     @Test
     fun `simgeden soguk acilista gorunur`() {

@@ -42,7 +42,9 @@ class SubtitleTranslationControllerTest {
     val tmp = TemporaryFolder()
 
     private class FakeHost : SubtitleHost {
+        var duration = 0L
         override fun positionMs() = 0L
+        override fun durationMs() = duration
         override fun embeddedSubtitles() = emptyList<EmbeddedSubtitle>()
         override fun selectEmbeddedSubtitle(index: Int) = Unit
         override fun disableEmbeddedSubtitles() = Unit
@@ -55,11 +57,13 @@ class SubtitleTranslationControllerTest {
         var failTranslation = false
         var prepared = 0
         var translated = 0
+        var gate: kotlinx.coroutines.CompletableDeferred<Unit>? = null
         override suspend fun enabled() = enabled
         override suspend fun isModelReady() = modelReady
         override suspend fun prepareModel(): ModelPrep { prepared++; if (prep == ModelPrep.Ready) modelReady = true; return prep }
         override suspend fun translate(cues: List<SubtitleCue>, onProgress: (Int) -> Unit): List<SubtitleCue> {
             translated++
+            gate?.await()
             if (failTranslation) throw TranslationException("hata")
             onProgress(100)
             return cues.map { it.copy(text = "TR " + it.text) }
@@ -79,9 +83,12 @@ class SubtitleTranslationControllerTest {
         var incoming = Channel<SubtitleResult>(Channel.UNLIMITED)
         val dao = FakeSubtitleDao()
         val loadedUrls = mutableListOf<String>()
+        val host = FakeHost()
         val loader = store.loader(TrackLoader { track ->
             loadedUrls += track.url
-            if (track.url.endsWith(".srt")) SubtitleLoad.Loaded(listOf(english), "UTF-8", false) else SubtitleLoad.Failed(SubtitleLoad.Reason.Http)
+            if (track.url.endsWith("full.srt")) {
+                SubtitleLoad.Loaded(List(400) { SubtitleCue(it * 5_000L, it * 5_000L + 2_000, "Hello $it") }, "UTF-8", false)
+            } else if (track.url.endsWith(".srt")) SubtitleLoad.Loaded(listOf(english), "UTF-8", false) else SubtitleLoad.Failed(SubtitleLoad.Reason.Http)
         })
         val controller: SubtitleController
 
@@ -89,7 +96,7 @@ class SubtitleTranslationControllerTest {
             if (remembered != null) kotlinx.coroutines.runBlocking { SubtitleMemory(dao).rememberLanguage(request, remembered) }
             controller = SubtitleController(
                 scope = scope.backgroundScope,
-                playback = FakeHost(),
+                playback = host,
                 request = request,
                 loader = loader,
                 memory = SubtitleMemory(dao),
@@ -283,5 +290,79 @@ class SubtitleTranslationControllerTest {
         runCurrent()
         assertTrue(SubtitleTranslation.hasRealTarget(env.controller.items))
         assertEquals("https://s/late-tr.srt", env.selectedTrack()?.url)
+    }
+
+    @Test
+    fun brokenTurkishSubtitleDoesNotBlockTheTranslation() = runTest {
+        val env = Env(this)
+        env.addon("https://s/en.srt" to "en", "https://s/tr.bozuk" to "tr")
+        env.finishSearch()
+        runCurrent()
+
+        assertTrue("önce gerçek Türkçe denenir", "https://s/tr.bozuk" in env.loadedUrls)
+        assertEquals(SubtitleKind.Translated, env.selectedTrack()?.kind)
+        assertEquals(1, env.engine.translated)
+    }
+
+    @Test
+    fun nearlyEmptyTurkishSubtitleIsSkippedOnceTheVideoLengthIsKnown() = runTest {
+        val env = Env(this)
+        env.addon("https://s/en-full.srt" to "en", "https://s/tr.srt" to "tr") // Türkçe dosyada tek satır var
+        env.finishSearch()
+        runCurrent()
+        assertEquals("süre bilinmeden karar verilmez", "https://s/tr.srt", env.selectedTrack()?.url)
+
+        env.host.duration = 45 * 60_000L
+        testScheduler.advanceTimeBy(200)
+        runCurrent()
+        assertEquals(SubtitleKind.Translated, env.selectedTrack()?.kind)
+    }
+
+    @Test
+    fun nearlyEmptyTurkishSubtitleTheUserPickedStays() = runTest {
+        val env = Env(this)
+        env.addon("https://s/en-full.srt" to "en", "https://s/tr.srt" to "tr")
+        env.finishSearch()
+        runCurrent()
+        env.controller.choose(env.controller.selected)
+        env.host.duration = 45 * 60_000L
+        testScheduler.advanceTimeBy(200)
+        runCurrent()
+        assertEquals("https://s/tr.srt", env.selectedTrack()?.url)
+        assertEquals(0, env.engine.translated)
+    }
+
+    @Test
+    fun translationStartsWhenPlaybackMovesFromADubbedToASubtitledSource() = runTest {
+        val env = Env(this)
+        env.controller.suppressAuto()
+        env.addon("https://s/en.srt" to "en")
+        env.finishSearch()
+        runCurrent()
+        assertNull(env.controller.selected)
+        assertEquals(0, env.engine.translated)
+
+        env.controller.resumeAuto()
+        runCurrent()
+        assertEquals(SubtitleKind.Translated, env.selectedTrack()?.kind)
+        assertEquals(1, env.engine.translated)
+    }
+
+    @Test
+    fun translationCancelledByABrokenTurkishSubtitleStartsAgain() = runTest {
+        val env = Env(this, engine = FakeEngine().also { it.gate = kotlinx.coroutines.CompletableDeferred() })
+        env.addon("https://s/en.srt" to "en")
+        env.finishSearch()
+        runCurrent()
+        assertEquals("çeviri sürüyor", 1, env.engine.translated)
+
+        env.incoming = Channel(Channel.UNLIMITED)
+        env.controller.searchOnline()
+        env.addon("https://s/en.srt" to "en", "https://s/tr.bozuk" to "tr")
+        env.finishSearch()
+        env.engine.gate = null
+        runCurrent()
+        assertEquals(SubtitleKind.Translated, env.selectedTrack()?.kind)
+        assertEquals(2, env.engine.translated)
     }
 }

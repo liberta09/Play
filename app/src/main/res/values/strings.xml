@@ -165,6 +165,8 @@
     <string name="nav_bar_position_right">Right</string>
     <string name="settings_performance_title">Performance</string>
     <string name="settings_performance_summary">Limits resource usage; catalogs load smoothly in small batches</string>
+    <string name="settings_splash_animation">Opening animation</string>
+    <string name="settings_splash_animation_desc">Short video when the app starts</string>
     <string name="settings_hero_auto_advance">Auto-advance hero carousel</string>
     <string name="settings_hero_trailer">Play trailers on home</string>
     <string name="settings_hero_trailer_desc">Wi-Fi only, muted</string>
@@ -177,7 +179,7 @@
     <string name="notify_new_episode_body">Season %1$d, Episode %2$d aired</string>
     <string name="whats_new_title">What is new in Play?</string>
     <string name="whats_new_dismiss">Got it</string>
-    <string name="whats_new_message">• If you\'re signed in, your devices now sync automatically\n• A source, profile or history entry you delete is removed from all your devices. Every device needs Play 1.4.4 for this\n• Deleting a profile now asks for confirmation; editing or deleting a PIN-protected profile needs its PIN\n• Typing with a keyboard on the New Profile screen no longer stops after the first letter\n• New opening animation (skip it with a tap, OK or Back) and a new app icon</string>
+    <string name="whats_new_message">• Sources no longer keep changing because of the audio language; at most one automatic switch\n• The opening animation can be turned off in Settings > Appearance &amp; personalization\n• Fix for addons not installing on Android 7 (not tried on a real TV yet)\n• Fixed a rare freeze when addons start together\n• Fix for \"no source found\" appearing over a playing film\n• This window no longer comes back after you close it\n• Automatic translation now starts when the Turkish subtitle is broken or empty (a separate English subtitle is needed)</string>
     <!-- Dil adları her zaman kendi dillerinde yazılır. -->
     <string name="language_english" translatable="false">English</string>
     <string name="language_turkish" translatable="false">Türkçe</string>
@@ -771,10 +773,10 @@
     <string name="repo_catalog_no_results">No results found</string>
     <string name="repo_catalog_load_failed">Could not load the catalog</string>
     <string name="repo_catalog_error_generic">Something went wrong</string>
+    <string name="repo_catalog_error_network">Couldn\'t reach the repository catalog. Check your internet connection and try again.</string>
     <string name="repo_catalog_install">Install</string>
     <string name="repo_catalog_installed">Installed</string>
     <string name="repo_catalog_install_success">Repository added</string>
-    <string name="repo_catalog_install_failure">Error: %1$s</string>
     <string name="repo_catalog_type_cloudstream" translatable="false">CloudStream</string>
     <string name="repo_catalog_type_nuvio_repo">Nuvio repo</string>
     <string name="repo_catalog_type_nuvio_plugin">Nuvio plugin</string>
@@ -847,6 +849,7 @@
     <string name="player_stop_turkish_audio_scan">Stop Turkish audio scan and continue with current source</string>
     <string name="player_audio_verify_unverified">Audio track language could not be verified; trying alternative source</string>
     <string name="player_audio_verify_not_found">Turkish audio track not found; opening fast alternative</string>
+    <string name="player_audio_verify_keep">Turkish audio track not found; staying on this source</string>
     <string name="player_audio_verify_select_failed">Turkish track found but could not be selected; continuing with default audio</string>
     <string name="player_audio_verify_unsupported">Turkish audio is not supported on this device; searching for another source</string>
     <string name="player_btn_next_audio">Next audio</string>

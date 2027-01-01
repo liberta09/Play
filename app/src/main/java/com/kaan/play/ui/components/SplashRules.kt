@@ -34,8 +34,10 @@ object SplashRules {
         fromRecents: Boolean,
         restored: Boolean,
         firstInProcess: Boolean,
+        /** Ayarlar > "Açılış animasyonu" (yalnızca diğer koşullar tutarsa okunur). */
+        enabled: () -> Boolean,
     ): Boolean = firstInProcess && !restored && !fromRecents && !optedOut && !hasData &&
-        action == ACTION_MAIN && categories.orEmpty().any { it in LAUNCHER_CATEGORIES }
+        action == ACTION_MAIN && categories.orEmpty().any { it in LAUNCHER_CATEGORIES } && enabled()
 
     /** Kendiliğinden kapanma nedeni; sürüyorsa null. Süreler aynı saatten, [firstFrameAt] ilk kare gelmediyse null. */
     fun timeoutReason(now: Long, startedAt: Long, firstFrameAt: Long?, lastProgressAt: Long): String? = when {

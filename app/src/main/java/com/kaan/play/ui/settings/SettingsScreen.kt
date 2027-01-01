@@ -290,6 +290,13 @@ fun SettingsScreen(
                 },
             )
 
+            SplashAnimationRow(
+                settings = container.settings,
+                modifier = Modifier
+                    .navBarReturnEdge(topBarFocusRequester, includeTop = false, includeBottom = false)
+                    .focusMemory(focus, "splash_animation"),
+            )
+
             // Poster şablonu
             PlayCardRow(
                 title = stringResource(R.string.settings_poster_url),

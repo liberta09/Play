@@ -70,6 +70,7 @@ class SourceCoordinatorTest {
         val loaded = mutableListOf<Pair<PlayableStream, Long>>()
         val remembered = mutableListOf<PlayableStream>()
         var positionMs = 0L
+        var pauses = 0
         val coordinator = SourceCoordinator(
             scope = scope,
             request = request,
@@ -82,6 +83,7 @@ class SourceCoordinatorTest {
             autoDubSwitch = autoDubSwitch,
             showDubSuggestion = showDubSuggestion,
             load = { s, p -> loaded += s to p },
+            pausePlayback = { pauses++ },
             position = { positionMs },
             clock = { scope.testScheduler.currentTime },
             sourceProbe = sourceProbe,
@@ -430,7 +432,7 @@ class SourceCoordinatorTest {
     }
 
     @Test
-    fun failedVerificationRevertsToOriginalAndCandidateNotTriedAgain() = runTest {
+    fun failedVerificationKeepsTheCurrentSourceBecauseTheOnlySwitchIsUsed() = runTest {
         val sub = stream(source1, "https://a/sub")
         val dub = stream(source2, "https://b/dub", dub = true)
         val rig = Rig(this, flow {
@@ -449,87 +451,109 @@ class SourceCoordinatorTest {
         advanceTimeBy(3_000)
         assertEquals(dub.url, rig.lastUrl)
 
-        // Doğrulama başarısız oldu: eski çalışan kaynağa dönülür
-        rig.coordinator.switchAfterUnverifiedDub(original)
-        assertEquals("https://a/sub", rig.lastUrl)
-
-        // Aday bu oturumda bir daha denenmez
+        // Doğrulama başarısız oldu: tek geçiş hakkı kullanıldı, çalan kaynakta kalınır (1.4.5)
         rig.coordinator.onFirstFrame()
+        rig.coordinator.markCurrentNotTurkish()
+        rig.coordinator.switchAfterUnverifiedDub(original)
         rig.coordinator.setAudioTracksEvaluated()
         advanceTimeBy(15_000)
-        assertEquals("https://a/sub", rig.lastUrl)
+        assertEquals(dub.url, rig.lastUrl)
         assertNull(rig.coordinator.dubSuggestion)
     }
 
-    @Test
-    fun autoDubSwitchLimitsToThreeAndTenSecondsInterval() = runTest {
+    /** Altyazılı başlar, geç gelen dublaja bir kez geçer ve sesinin Türkçe olmadığı anlaşılır. */
+    private fun TestScope.switchedToFakeDub(late: List<PlayableStream>): Rig {
         val sub = stream(source1, "https://a/sub")
-        val dub1 = stream(source2, "https://b/dub1", dub = true)
-        val dub2 = stream(StreamSource(3, "C"), "https://c/dub2", dub = true)
-        val dub3 = stream(StreamSource(4, "D"), "https://d/dub3", dub = true)
-        val dub4 = stream(StreamSource(5, "E"), "https://e/dub4", dub = true)
-
         val rig = Rig(this, flow {
             emit(found(source1, sub))
             delay(StartPolicy.DUB_WAIT_MS + 1_000)
-            emit(found(source2, dub1))
-            emit(found(StreamSource(3, "C"), dub2))
-            emit(found(StreamSource(4, "D"), dub3))
-            emit(found(StreamSource(5, "E"), dub4))
+            late.forEach { emit(found(it.source, it)) }
         }, request = request)
-
         rig.coordinator.start(null, emptyList(), 0)
         advanceTimeBy(StartPolicy.DUB_WAIT_MS + 100)
         rig.coordinator.onFirstFrame()
         rig.coordinator.setAudioTracksEvaluated()
         assertEquals("https://a/sub", rig.lastUrl)
-
-        // 1. geçiş: dub1 hemen seçilir (1.5 sn sonra)
         advanceTimeBy(1_600)
-        assertEquals(dub1.url, rig.lastUrl)
+        assertEquals(late.first().url, rig.lastUrl)
         advanceTimeBy(400)
         rig.coordinator.onFirstFrame()
+        rig.coordinator.markCurrentNotTurkish()
+        return rig
+    }
 
-        // Doğrulama başarısız: sub'a dönüldü
-        rig.coordinator.switchAfterUnverifiedDub(sub)
-        advanceTimeBy(400)
-        rig.coordinator.onFirstFrame()
+    @Test
+    fun audioSwitchHappensOnceThenStaysOnTheWorkingSource() = runTest {
+        val rig = switchedToFakeDub(
+            listOf(
+                stream(source2, "https://b/dub1", dub = true),
+                stream(StreamSource(3, "C"), "https://c/dub2", dub = true),
+                stream(StreamSource(4, "D"), "https://d/dub3", dub = true),
+            ),
+        )
+        assertFalse(rig.coordinator.maySwitchForAudio())
+        // Ses yüzünden ikinci geçiş istenirse de (altyazılıya dönüş ya da başka dublajlı) çalan kaynakta kalınır.
+        rig.coordinator.switchAfterUnverifiedDub(rig.loaded.first().first)
         rig.coordinator.setAudioTracksEvaluated()
-        assertEquals(sub.url, rig.lastUrl)
+        advanceTimeBy(60_000)
+        assertEquals(listOf("https://a/sub", "https://b/dub1"), rig.loaded.map { it.first.url })
+        assertEquals(SourcePhase.Playing, rig.coordinator.phase)
+    }
 
-        // 5 sn sonra henüz 10 sn dolmadığı için dub2'ye geçilmemiştir
-        advanceTimeBy(5_000)
-        assertEquals(sub.url, rig.lastUrl)
+    @Test
+    fun startingOnAFakeDubAllowsOneSwitchAndSkipsTheSameSourceFromAnotherRepo() = runTest {
+        // Criminal Minds S1 B1: DiziMom iki depodan kurulu, aynı sunucudan farklı adres veriyor.
+        val mom = stream(StreamSource(2, "DiziMom"), "https://host/a/1", dub = true)
+        val copy = stream(StreamSource(3, "DiziMom"), "https://host/b/2", dub = true)
+        val other = stream(StreamSource(4, "Başka"), "https://other/3", dub = true)
+        val sub = stream(source1, "https://a/sub")
+        val rig = Rig(this, flow { emit(found(source1, mom, copy, sub, other)) }, request = request)
+        rig.coordinator.start(mom, emptyList(), 0)
+        runCurrent()
+        rig.coordinator.onFirstFrame()
+        assertEquals(listOf(other.url), rig.coordinator.dubbedCandidatesExcluding(emptySet()).map { it.url })
+        assertEquals(setOf(other.url, sub.url), rig.coordinator.alternativeCandidatesExcluding(emptySet()).map { it.url }.toSet())
 
-        // 10 sn aralık dolduğunda (6 sn daha) scheduled job devreye girer -> 2. geçiş: dub2
-        advanceTimeBy(6_000)
-        assertEquals(dub2.url, rig.lastUrl)
+        rig.coordinator.markCurrentNotTurkish()
+        rig.coordinator.switchAfterUnverifiedDub(other)
+        assertEquals(other.url, rig.lastUrl)
         advanceTimeBy(400)
         rig.coordinator.onFirstFrame()
-
-        // Doğrulama başarısız: sub'a dönüldü
+        rig.coordinator.markCurrentNotTurkish()
         rig.coordinator.switchAfterUnverifiedDub(sub)
-        advanceTimeBy(400)
-        rig.coordinator.onFirstFrame()
         rig.coordinator.setAudioTracksEvaluated()
-        assertEquals(sub.url, rig.lastUrl)
+        advanceTimeBy(60_000)
+        assertEquals("ikinci ses geçişi yapılmaz", other.url, rig.lastUrl)
+    }
 
-        // 11 sn sonra 3. geçiş: dub3
-        advanceTimeBy(11_000)
-        assertEquals(dub3.url, rig.lastUrl)
+    @Test
+    fun stallSwitchNeverReturnsToASourceKnownNotToBeTurkish() = runTest {
+        val fake = stream(StreamSource(2, "DiziMom"), "https://host/a/1", dub = true)
+        val copy = stream(StreamSource(3, "DiziMom"), "https://host/b/2", dub = true)
+        val sub2 = stream(StreamSource(6, "F"), "https://f/sub2")
+        val sub3 = stream(StreamSource(7, "G"), "https://g/sub3")
+        val rig = switchedToFakeDub(listOf(fake, copy, sub2, sub3))
+        rig.coordinator.forceStallForTest()
+        val next = rig.lastUrl
+        assertTrue("dublaj kopyasına geçilmez", next == sub2.url || next == sub3.url)
+        // Yeni kaynak açılmazsa Türkçe olmayan eski kaynağa dönülmez, sıradaki denenir.
+        rig.coordinator.onFailure("HTTP 404")
+        advanceTimeBy(10_000)
+        assertEquals(setOf(sub2.url, sub3.url), rig.loaded.takeLast(2).map { it.first.url }.toSet())
+    }
+
+    @Test
+    fun manualPickIsFreeAndNeverLeftBecauseOfAudio() = runTest {
+        val fake = stream(source2, "https://b/dub1", dub = true)
+        val other = stream(StreamSource(3, "C"), "https://c/dub2", dub = true)
+        val rig = switchedToFakeDub(listOf(fake, other))
+        rig.coordinator.pick(other)
         advanceTimeBy(400)
         rig.coordinator.onFirstFrame()
-
-        // Doğrulama başarısız: sub'a dönüldü
-        rig.coordinator.switchAfterUnverifiedDub(sub)
-        advanceTimeBy(400)
-        rig.coordinator.onFirstFrame()
-        rig.coordinator.setAudioTracksEvaluated()
-        assertEquals(sub.url, rig.lastUrl)
-
-        // 15 sn sonra: oturumda 3 geçiş hakkı dolduğu için 4. geçiş YAPILMAZ! sub'da kalır.
-        advanceTimeBy(15_000)
-        assertEquals(sub.url, rig.lastUrl)
+        assertFalse(rig.coordinator.maySwitchForAudio())
+        // Türkçe olmadığı bilinen kaynak da elle seçilebilir.
+        rig.coordinator.pick(fake)
+        assertEquals(fake.url, rig.lastUrl)
     }
 
     @Test
@@ -783,6 +807,72 @@ class SourceCoordinatorTest {
         // 1 MB olan sahte kaynak elenmeli, 800 MB olan gerçek kaynak oynatılmalı
         assertEquals(listOf(realStream.url), rig.loaded.map { it.first.url })
         rig.coordinator.onFirstFrame()
+        assertEquals(SourcePhase.Playing, rig.coordinator.phase)
+    }
+
+    /** Uzantısız HLS listesi (553 bayt) açılırken boyutu öğrenilirse kaynak elenmez; "kaynak bulunamadı" çıkmaz (1.4.5). */
+    @Test
+    fun smallManifestSizeDoesNotEliminateTheSourceBeingOpened() = runTest {
+        val hls = stream(source1, "https://a/play/abc", size = null)
+        val rig = Rig(
+            scope = this,
+            results = flow { emit(found(source1, hls)) },
+            preferDub = false,
+            request = request,
+            sourceProbe = { Probe.Ok(SourceKind.Hls, null) },
+        )
+        rig.coordinator.start(null, emptyList(), 0)
+        advanceTimeBy(100)
+        assertEquals(listOf(hls.url), rig.loaded.map { it.first.url })
+
+        rig.coordinator.reportSize(hls.url, 553)
+        assertEquals(SourcePhase.Starting, rig.coordinator.phase)
+        rig.coordinator.onFirstFrame()
+        rig.coordinator.reportSize(hls.url, 553)
+        advanceUntilIdle()
+
+        assertEquals(SourcePhase.Playing, rig.coordinator.phase)
+        assertEquals(listOf(hls.url), rig.coordinator.streams.map { it.url })
+        assertNull("liste boyutu dosya boyutu diye gösterilmez", rig.coordinator.sizes[hls.url])
+        assertEquals(0, rig.pauses)
+    }
+
+    /** Gerçek küçük sahte dosya yine elenir; başka kaynak yoksa yazının arkasında oynamaya devam etmez (1.4.5). */
+    @Test
+    fun smallFakeFileIsStillEliminatedAndDoesNotKeepPlayingBehindTheMessage() = runTest {
+        val fake = stream(source1, "https://a/fake", size = null)
+        val rig = Rig(
+            scope = this,
+            results = flow { emit(found(source1, fake)) },
+            preferDub = false,
+            request = request,
+            sourceProbe = { Probe.Ok(SourceKind.Progressive, null) },
+        )
+        rig.coordinator.start(null, emptyList(), 0)
+        advanceTimeBy(100)
+        rig.coordinator.reportSize(fake.url, 1_000_000L)
+        assertEquals(SourcePhase.Failed, rig.coordinator.phase)
+        assertTrue(rig.coordinator.streams.isEmpty())
+        assertEquals(1, rig.pauses)
+
+        // Elenen kaynağın geç gelen karesi onu geri getirmez.
+        rig.coordinator.onFirstFrame()
+        advanceUntilIdle()
+        assertEquals(SourcePhase.Failed, rig.coordinator.phase)
+    }
+
+    /** Son kaynak süresinde açılmadı ama sonradan oynamaya başladı: hata yazısı oynayan filmin üstünde kalmaz (1.4.5). */
+    @Test
+    fun lateFirstFrameOfTheTimedOutLastSourceClearsTheFailure() = runTest {
+        val slow = stream(source1, "https://a/slow")
+        val rig = Rig(this, flow { emit(found(source1, slow)) }, preferDub = false, request = request)
+        rig.coordinator.start(null, emptyList(), 0)
+        advanceUntilIdle()
+        assertEquals(SourcePhase.Failed, rig.coordinator.phase)
+        assertEquals("yavaş kaynak durdurulmaz", 0, rig.pauses)
+
+        rig.coordinator.onFirstFrame()
+        advanceUntilIdle()
         assertEquals(SourcePhase.Playing, rig.coordinator.phase)
     }
 
