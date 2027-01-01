@@ -1,6 +1,6 @@
 # Changelog / Değişiklik günlüğü
 
-## [1.4.5] — yayınlanmadı / unreleased
+## [1.4.5] — 2027-01-01
 
 ### Türkçe
 - Düzeltme: dublajlı kaynak aranırken film birkaç kez kaynak değiştirebiliyordu. Play artık ses dili yüzünden bir oynatmada en çok bir kez kendiliğinden geçer; Türkçe çıkmayan kaynağı o oynatmada yeniden seçmez. Kaynağı elle istediğin kadar değiştirebilirsin.
