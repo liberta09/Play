@@ -1016,6 +1016,7 @@ class AppContainer(context: Context) {
         WhatsNewCoordinator(
             currentVersionName = BuildConfig.VERSION_NAME,
             settings = settings,
+            persist = appScope,
             detectUpgrade = {
                 val info = runCatching {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

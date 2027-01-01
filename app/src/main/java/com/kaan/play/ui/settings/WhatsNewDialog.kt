@@ -12,7 +12,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
@@ -30,11 +29,10 @@ fun WhatsNewDialog(coordinator: WhatsNewCoordinator) {
     val visible by coordinator.visible.collectAsStateWithLifecycle()
     if (!visible) return
 
-    val scope = rememberCoroutineScope()
     val dismissFocus = rememberInitialFocus()
 
     AlertDialog(
-        onDismissRequest = { coordinator.dismiss(scope) },
+        onDismissRequest = { coordinator.dismiss() },
         shape = RoundedCornerShape(20.dp),
         containerColor = MaterialTheme.colorScheme.surface,
         titleContentColor = MaterialTheme.colorScheme.onSurface,
@@ -67,7 +65,7 @@ fun WhatsNewDialog(coordinator: WhatsNewCoordinator) {
         },
         confirmButton = {
             Button(
-                onClick = { coordinator.dismiss(scope) },
+                onClick = { coordinator.dismiss() },
                 modifier = Modifier.focusRequester(dismissFocus),
             ) {
                 Text(stringResource(R.string.whats_new_dismiss))

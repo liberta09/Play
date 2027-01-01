@@ -5,7 +5,14 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -22,6 +29,7 @@ private class FakeSettingsDataStore(initial: Preferences = emptyPreferences()) :
     }
 }
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class WhatsNewRulesTest {
 
     @Test
@@ -70,7 +78,7 @@ class WhatsNewRulesTest {
         val freshStore = FakeSettingsDataStore()
         val freshSettings = SettingsRepository(freshStore)
         assertFalse(freshSettings.hasPriorAppState())
-        val freshCoord = WhatsNewCoordinator("1.3.0", freshSettings)
+        val freshCoord = WhatsNewCoordinator("1.3.0", freshSettings, persist = this)
         freshCoord.checkOnce(this)
         freshCoord.decided.first { it }
         assertFalse(freshCoord.visible.value)
@@ -85,10 +93,33 @@ class WhatsNewRulesTest {
         }
         val upgradedSettings = SettingsRepository(upgradedStore)
         assertTrue(upgradedSettings.hasPriorAppState())
-        val upgradedCoord = WhatsNewCoordinator("1.3.0", upgradedSettings)
+        val upgradedCoord = WhatsNewCoordinator("1.3.0", upgradedSettings, persist = this)
         upgradedCoord.checkOnce(this)
         upgradedCoord.decided.first { it }
         assertTrue(upgradedCoord.visible.value)
+    }
+
+    @Test
+    fun seenVersionIsWrittenEvenThoughTheDialogScopeDiesOnDismiss() = runTest {
+        val store = FakeSettingsDataStore()
+        val settings = SettingsRepository(store)
+        settings.setLastWhatsNewVersion("1.4.3")
+        // Pencere kapanınca onun kapsamı hemen iptal olur; kayıt uygulama kapsamında sürer.
+        val dialogScope = CoroutineScope(coroutineContext + Job())
+        val coordinator = WhatsNewCoordinator("1.4.4", settings, persist = this)
+        coordinator.checkOnce(this)
+        coordinator.decided.first { it }
+        assertTrue(coordinator.visible.value)
+        dialogScope.launch { coordinator.dismiss() }
+        runCurrent()
+        dialogScope.cancel()
+        advanceUntilIdle()
+        assertEquals("1.4.4", settings.lastWhatsNewVersion.first())
+
+        val nextLaunch = WhatsNewCoordinator("1.4.4", settings, persist = this)
+        nextLaunch.checkOnce(this)
+        nextLaunch.decided.first { it }
+        assertFalse(nextLaunch.visible.value)
     }
 
     @Test

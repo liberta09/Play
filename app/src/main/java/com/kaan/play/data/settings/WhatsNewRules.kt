@@ -75,6 +75,8 @@ object WhatsNewRules {
 class WhatsNewCoordinator(
     private val currentVersionName: String,
     private val settings: SettingsRepository,
+    /** "Görüldü" kaydının yazıldığı kapsam: pencere ve etkinlik kapansa da iptal olmayan uygulama kapsamı. */
+    private val persist: CoroutineScope,
     private val detectUpgrade: suspend () -> Boolean = { settings.hasPriorAppState() },
 ) {
     private val started = AtomicBoolean(false)
@@ -140,11 +142,15 @@ class WhatsNewCoordinator(
         _decided.value = true
     }
 
-    fun dismiss(scope: CoroutineScope) {
+    /**
+     * Pencere kapanır ve sürüm "görüldü" yazılır. Yazma pencerenin kendi kapsamında yapılmaz: pencere kapanınca o kapsam iptal
+     * olur ve kayıt yarıda kesilirdi (1.4.5; sonraki açılışta pencere yeniden çıkıyordu).
+     */
+    fun dismiss() {
         _visible.value = false
         val clean = currentVersionName.trim()
         if (clean.isNotEmpty()) {
-            scope.launch { settings.setLastWhatsNewVersion(clean) }
+            persist.launch { settings.setLastWhatsNewVersion(clean) }
         }
     }
 
