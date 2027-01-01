@@ -60,7 +60,7 @@ Dal `ozellik/duzeltme-1-4-5`. Sürüm değişmedi, yayın yok. Cihazlar: LDPlaye
 - Testler gerçek takvim yerine testin verdiği tarihi kullanır; uygulama kodu değişmedi.
 
 ### Son testler
-- Birim testleri: 1996 test, 0 hata, 2 atlanan (önceden de atlanıyordu). Ardından yalnızca elenen kaynağın duraklatma anı değişti; oynatıcı ve akış testleri yeniden geçti.
+- Birim testleri: 1996 test, 0 hata, 2 atlanan (önceden de atlanıyordu). Son kodda tüm testler çalıştırıldı.
 - İmzalı yayın derlemesi başarılı. Regresyon (60 sn, Geri, FATAL/VerifyError/ANR 0): Örümcek-Adam (ilk kare ~55 sn), Joker (~39 sn), Criminal Minds S1 B1 (~5 sn), BBC News HD (~2 sn).
 - Denemeler geçici profilde yapıldı ve profil silindi. Öncesi/sonrası karşılaştırması: geçmiş, favoriler, kaynaklar aynı.
 
