@@ -166,7 +166,7 @@
     <string name="notify_new_episode_body">%1$d. sezon %2$d. bölüm yayınlandı</string>
     <string name="whats_new_title">Bu sürümde neler yeni?</string>
     <string name="whats_new_dismiss">Anladım</string>
-    <string name="whats_new_message">• Hesabına giriş yaptıysan cihazların artık kendiliğinden eşitlenir\n• Sildiğin kaynak, profil ve geçmiş kaydı tüm cihazlarından kalkar. Bunun için her cihazda Play 1.4.4 kurulu olmalı\n• Profil silmeden önce onay istenir; PIN\'li profili düzenlemek ve silmek için PIN gerekir\n• Yeni Profil ekranında klavyeyle yazarken ilk harften sonra takılma düzeldi\n• Yeni açılış animasyonu (dokunma, Tamam ya da Geri ile geçilir) ve yeni uygulama simgesi</string>
+    <string name="whats_new_message">• Ses dili yüzünden kaynak artık art arda değişmez (en çok bir geçiş)\n• Açılış animasyonu Ayarlar > Görünüm ve kişiselleştirme bölümünden kapatılabilir\n• Android 7\'de eklenti kurulamaması için düzeltme (gerçek TV\'de henüz denenmedi)\n• Eklentiler birlikte başlarken görülen nadir donma düzeltildi\n• Film oynarken çıkan \"kaynak bulunamadı\" yazısı için düzeltme\n• Bu pencere kapatıldıktan sonra yeniden çıkmaz\n• Türkçe altyazı bozuk ya da boşsa otomatik çeviri artık başlar (ayrı bir İngilizce altyazı gerekir)</string>
     <string name="about_version">Sürüm %1$s</string>
     <string name="about_telegram">Telegram topluluğu</string>
     <string name="about_telegram_title">Telegram Topluluğumuz</string>

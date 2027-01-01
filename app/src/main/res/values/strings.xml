@@ -179,7 +179,7 @@
     <string name="notify_new_episode_body">Season %1$d, Episode %2$d aired</string>
     <string name="whats_new_title">What is new in Play?</string>
     <string name="whats_new_dismiss">Got it</string>
-    <string name="whats_new_message">• If you\'re signed in, your devices now sync automatically\n• A source, profile or history entry you delete is removed from all your devices. Every device needs Play 1.4.4 for this\n• Deleting a profile now asks for confirmation; editing or deleting a PIN-protected profile needs its PIN\n• Typing with a keyboard on the New Profile screen no longer stops after the first letter\n• New opening animation (skip it with a tap, OK or Back) and a new app icon</string>
+    <string name="whats_new_message">• Sources no longer keep changing because of the audio language; at most one automatic switch\n• The opening animation can be turned off in Settings > Appearance &amp; personalization\n• Fix for addons not installing on Android 7 (not tried on a real TV yet)\n• Fixed a rare freeze when addons start together\n• Fix for \"no source found\" appearing over a playing film\n• This window no longer comes back after you close it\n• Automatic translation now starts when the Turkish subtitle is broken or empty (a separate English subtitle is needed)</string>
     <!-- Dil adları her zaman kendi dillerinde yazılır. -->
     <string name="language_english" translatable="false">English</string>
     <string name="language_turkish" translatable="false">Türkçe</string>
