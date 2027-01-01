@@ -29,19 +29,40 @@ Dal `ozellik/duzeltme-1-4-5`. Sürüm değişmedi, yayın yok. Cihazlar: LDPlaye
 - **Denenmeyen:** iki cihazla Wi-Fi eşitleme (kurulum aynı `SourceInstaller` yolundan geçer) ve gerçek Bravia.
 - **Ayrı ve sürüyor:** AltyaziTR sunucusu TLS 1.2'de yalnızca P-384 kabul ediyor, Android 7.0 yalnızca P-256 biliyor (`SSLProtocolException`); kök sertifikayla çözülmez.
 
-## Testler ve regresyon
+## Testler ve regresyon (ilk tur)
 - Birim testleri: 1986 test, 2 atlanan, **1 başarısız**: `AnnouncementRulesTest` "link https degilse…". Bu dalda değişmedi; örnek duyurunun bitiş tarihi 2026-12-31 olarak sabit, 2027'de hep başarısız olur.
 - İmzalı yayın derlemesi başarılı (imza 1.4.4 ile aynı).
 - **Regresyon (LDPlayer, imzalı yayın derlemesi; her biri 60 sn, sonunda Geri):**
 
 | İçerik | Sonuç | FATAL / VerifyError / ANR |
 |---|---|---|
-| Örümcek-Adam, 1. deneme | uygulama dondu (aşağıdaki 1. hata) | **1 ANR** |
+| Örümcek-Adam, 1. deneme | uygulama dondu (QuickJS, aşağıda) | **1 ANR** (ikinci turda düzeltildi) |
 | Örümcek-Adam, 2. deneme | oynadı, Geri çalıştı | 0 |
 | Joker | ilk kare ~50-60 sn'de (kaynak sunucuları zaman aşımına uğradı), sonra oynadı; ekran görüntüsü siyah (donanım HEVC, LDPlayer'ın bilinen sınırı), oynama günlükten doğrulandı | 0 |
 | Criminal Minds S1 B1 | ilk kare ~5 sn, kaynak değişmedi | 0 |
 | BBC News HD (canlı) | ilk kare ~2 sn, görüntü aktı | 0 |
 
-## Bu işin dışında bulunan, düzeltilmeyen hatalar
-1. **Nadir donma:** `quickjs-kt` 1.0.15 aynı anda birkaç eklenti başlatılırken (`QuickJs.create` → `initGlobals`) aynı JNI referansını iki kez siliyor; ART `Runtime::Abort` çağırıyor ve uygulama donuyor (ANR dökümü incelendi). Örümcek-Adam'ın ilk denemesinde 1 kez oldu. Öneri: `QuickJs.create` çağrılarını kilitle sıraya almak.
-2. **Oynayan filmin üstünde "kaynak bulunamadı":** uzantısız HLS listesinin boyutu (ör. 553 bayt) dosya boyutu sanılıp kaynak "sahte" diye eleniyor (`SourceCoordinator.reportSize`).
+## İkinci tur: QuickJS donması, "kaynak bulunamadı", duyuru testi
+
+### QuickJS: eklentiler aynı anda başlarken donma
+- **Yeniden üretildi** (quickjs-kt 1.0.15; API 24 sanal cihazı, 6 eşzamanlı eklenti): 2 denemenin 2'sinde süreç çöktü. Günlük: `JNI ERROR (app bug): attempt to remove stale global reference` ve `use of deleted global reference … libquickjs.so (set_cls_unit+33) ← QuickJs.initGlobals`. LDPlayer'daki donmanın ANR dökümü aynı yığını gösteriyor. JVM'de aynı yarış eklenti sonucunu kaybettirdi (birim testi kırmızı).
+- **Kök neden:** kütüphane her `QuickJs.create`'te ortak JNI başvurusunu kilitsiz silip yeniden yazıyor; `close()` da atomik olmayan sayaç sıfır görünce hepsini siliyor. Bu yüzden ilk öneri (yalnızca `create`'i sıraya almak) yetmezdi.
+- **Düzeltme:** quickjs-kt 1.1.5 (yarış 1.1.1'de giderilmiş). Aynı deneme ikinci bir çökme gösterdi: sonsuz özyineleme yapan eklenti süreci SIGSEGV ile düşürüyordu; 1.0.15 ve 1.1.1'de sürüyor, 1.1.5'te betik hatası olarak bitiyor. 1.1.5: 3 turda iki deneme de başarılı.
+- **Hız** (LDPlayer, aynı 3 içerik, ikişer tur, dönüşümlü): 10 sn'de biten eklenti toplam 229 (eski) / 247 (yeni); ilk kaynak 3,3-3,9 sn / 3,4-4,3 sn; 20 sn'de 350 / 344. Belirgin fark yok. Eklenti sayısı değişmedi.
+- **Soğuk deneme** (LDPlayer, imzalı derleme, 14 farklı arama + oynatma): çökme, ANR, JNI hatası 0; süreç hiç yeniden başlamadı. 7'sinde ilk kare 30 sn içinde geldi; diğer 7'sinde o sürede gelmedi, incelenen günlüklerde neden 403 dönen ya da yanıt vermeyen kaynak sunucuları (kaynak başına ~10 sn bekleme).
+
+### Film oynarken "kaynak bulunamadı"
+- **Kök neden:** (1) uzantısız HLS listesinin HEAD boyutu (553 bayt) dosya boyutu sanılıp kaynak açılırken eleniyordu; (2) 10 sn'de açılmayan son kaynak biraz sonra oynamaya başlarsa yazı üstünde kalıyordu; (3) elenen sahte kaynak yazının arkasında oynamaya devam ediyordu.
+- **Düzeltme:** 20 MB altındaki yanıtta ilk 1 KB okunur; `#EXTM3U` / `<MPD` ise boyut yok sayılır (`Content-Type`'a güvenilmez). Küçük düz dosya eskisi gibi elenir ve artık duraklatılır. Geç gelen kare yalnızca süresi dolan kaynakta kabul edilir, elenen kaynakta edilmez.
+- **Kanıt:** 9 yeni test; 6'sı eski kodda kırmızıydı, 3'ü eski doğru davranışı korur. Canlıda 824.720 baytlık düz dosya yine `sahte kaynak` diye elendi. 553 baytlık liste canlıda yeniden denk gelmedi; yalnızca birim testli.
+
+### AnnouncementRulesTest
+- Testler gerçek takvim yerine testin verdiği tarihi kullanır; uygulama kodu değişmedi.
+
+### Son testler
+- Birim testleri: 1996 test, 0 hata, 2 atlanan (önceden de atlanıyordu). Ardından yalnızca elenen kaynağın duraklatma anı değişti; oynatıcı ve akış testleri yeniden geçti.
+- İmzalı yayın derlemesi başarılı. Regresyon (60 sn, Geri, FATAL/VerifyError/ANR 0): Örümcek-Adam (ilk kare ~55 sn), Joker (~39 sn), Criminal Minds S1 B1 (~5 sn), BBC News HD (~2 sn).
+- Denemeler geçici profilde yapıldı ve profil silindi. Öncesi/sonrası karşılaştırması: geçmiş, favoriler, kaynaklar aynı.
+
+## Bilinen, dokunulmayan
+- `androidTest` kaynak kümesi derlenmiyor: `DaoTest.kt:122` eksik parametre (bu daldan önce de böyle). Cihaz denemesi için dosya geçici olarak kenara alındı.
