@@ -64,5 +64,13 @@ Dal `ozellik/duzeltme-1-4-5`. Sürüm değişmedi, yayın yok. Cihazlar: LDPlaye
 - İmzalı yayın derlemesi başarılı. Regresyon (60 sn, Geri, FATAL/VerifyError/ANR 0): Örümcek-Adam (ilk kare ~55 sn), Joker (~39 sn), Criminal Minds S1 B1 (~5 sn), BBC News HD (~2 sn).
 - Denemeler geçici profilde yapıldı ve profil silindi. Öncesi/sonrası karşılaştırması: geçmiş, favoriler, kaynaklar aynı.
 
+## Üçüncü tur: eksik dosya ve sürüm hazırlığı
+
+- **Eksik dosya:** `.gitignore`daki `*.xml` kuralı `app/src/main/res/xml/network_security_config.xml`i yutuyordu; Android 7.0 düzeltmesi daha önce eksik gönderilmişti. Dosya eklendi, `app/src` altındaki xml'ler istisna oldu. `git status --ignored` denetiminde yok sayılan başka kaynak dosyası çıkmadı.
+- **Temiz klon:** dal GitHub'dan boş klasöre klonlandı (`local.properties` yok), derleme önbelleği kapalı: birim testleri ve debug derleme geçti; 1996 test, 0 hata, 5 atlanan. Fazladan atlanan 3 test (`AutoSyncCrossEvaluationTest`, `AutoSyncRealDataTest`, `GroundTruthTest`) depoda tutulmayan gerçek altyazı verisini ister. Klon silindi.
+- **Yayın derlemesi:** `Play-1.4.5.apk` (versionCode 57, 69.999.525 bayt), imza sertifikası yayındaki 1.4.4 ile aynı, SHA-256 `a11f165c460697a11042196729110077c27a4808477f3ff85c3f5f5ec151d19c`. Yayınlanmadı.
+- **1.4.4 üzerine güncelleme** (Medium_Phone, Android 15): yayındaki 1.4.4'te profil, favori (Joker), açık tema ve kapalı otomatik eklenti güncellemesi oluşturuldu. 1.4.5 üzerine kuruldu (ilk kurulum zamanı değişmedi), açıldı; hepsi ve 3 addon yerinde. "Neler yeni" bir kez çıktı, kapatılıp uygulama yeniden başlatılınca çıkmadı. FATAL/VerifyError/ANR 0. İzleme geçmişi bu cihazda yoktu, geçmişin korunması bu turda denenmedi. Görüntü: `guncelleme-1.4.4-1.4.5.png` (soldaki ilk kare 1.4.4).
+- **Denenmedi:** gerçek Android 7 televizyon.
+
 ## Bilinen, dokunulmayan
 - `androidTest` kaynak kümesi derlenmiyor: `DaoTest.kt:122` eksik parametre (bu daldan önce de böyle). Cihaz denemesi için dosya geçici olarak kenara alındı.
