@@ -22,8 +22,8 @@ class SettingsCatalogRulesTest {
 
     @Test
     fun verifiesExactTwentyThreeItemsAndNoDuplicates() {
-        assertEquals(25, SettingsCatalogRules.ALL_ITEMS.size)
-        assertEquals(25, SettingsCatalogRules.ALL_ITEMS.toSet().size)
+        assertEquals(26, SettingsCatalogRules.ALL_ITEMS.size)
+        assertEquals(26, SettingsCatalogRules.ALL_ITEMS.toSet().size)
         assertEquals(SettingsItemId.entries.size, SettingsCatalogRules.ALL_ITEMS.size)
     }
 
@@ -36,6 +36,7 @@ class SettingsCatalogRulesTest {
                 SettingsItemId.Language,
                 SettingsItemId.NavBarPosition,
                 SettingsItemId.PerformanceMode,
+                SettingsItemId.SplashAnimation,
                 SettingsItemId.PosterTemplate,
                 SettingsItemId.HeroAutoAdvance,
                 SettingsItemId.HeroTrailer,

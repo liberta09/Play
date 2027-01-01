@@ -347,6 +347,14 @@ class SettingsRepository(val store: DataStore<Preferences>) {
         store.edit { it[PERFORMANCE_MODE] = enabled }
     }
 
+    /** Simgeden soğuk açılışta açılış animasyonu oynasın mı; varsayılan açık. Cihaza özeldir, eşitlenmez. */
+    val splashAnimation: Flow<Boolean> =
+        store.data.map { it[SPLASH_ANIMATION] ?: DEFAULT_SPLASH_ANIMATION }.distinctUntilChanged()
+
+    suspend fun setSplashAnimation(enabled: Boolean) {
+        store.edit { it[SPLASH_ANIMATION] = enabled }
+    }
+
     /** Kapak karuselinin otomatik ilerlemesi; varsayılan açık. */
     val heroAutoAdvance: Flow<Boolean> =
         store.data.map { it[HERO_AUTO_ADVANCE] ?: DEFAULT_HERO_AUTO_ADVANCE }.distinctUntilChanged()
@@ -583,6 +591,7 @@ class SettingsRepository(val store: DataStore<Preferences>) {
         const val DEFAULT_REMEMBER_LAST_PROFILE = true
         const val DEFAULT_DOWNLOAD_WIFI_ONLY = true
         const val DEFAULT_PERFORMANCE_MODE = false
+        const val DEFAULT_SPLASH_ANIMATION = true
         const val DEFAULT_HERO_AUTO_ADVANCE = true
         const val DEFAULT_HERO_TRAILER_ENABLED = true
         const val DEFAULT_NEW_EPISODE_NOTIFICATIONS = false
@@ -656,6 +665,7 @@ class SettingsRepository(val store: DataStore<Preferences>) {
         private val CONTINUE_SORT_MODE = stringPreferencesKey("continue_sort_mode")
         private val NAV_BAR_POSITION = stringPreferencesKey("nav_bar_position")
         private val PERFORMANCE_MODE = booleanPreferencesKey("performance_mode")
+        private val SPLASH_ANIMATION = booleanPreferencesKey("splash_animation")
         private val HERO_AUTO_ADVANCE = booleanPreferencesKey("hero_auto_advance")
         private val HERO_TRAILER_ENABLED = booleanPreferencesKey("hero_trailer_enabled")
         private val NEW_EPISODE_NOTIFICATIONS = booleanPreferencesKey("new_episode_notifications")
@@ -671,6 +681,7 @@ class SettingsRepository(val store: DataStore<Preferences>) {
             THEME,
             NAV_BAR_POSITION,
             PERFORMANCE_MODE,
+            SPLASH_ANIMATION,
             HERO_AUTO_ADVANCE,
             HERO_TRAILER_ENABLED,
             NEW_EPISODE_NOTIFICATIONS,

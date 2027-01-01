@@ -165,6 +165,8 @@
     <string name="nav_bar_position_right">Right</string>
     <string name="settings_performance_title">Performance</string>
     <string name="settings_performance_summary">Limits resource usage; catalogs load smoothly in small batches</string>
+    <string name="settings_splash_animation">Opening animation</string>
+    <string name="settings_splash_animation_desc">Short video when the app starts</string>
     <string name="settings_hero_auto_advance">Auto-advance hero carousel</string>
     <string name="settings_hero_trailer">Play trailers on home</string>
     <string name="settings_hero_trailer_desc">Wi-Fi only, muted</string>

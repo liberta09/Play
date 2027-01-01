@@ -19,7 +19,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-private class FakeSettingsDataStore(initial: Preferences = emptyPreferences()) : DataStore<Preferences> {
+internal class FakeSettingsDataStore(initial: Preferences = emptyPreferences()) : DataStore<Preferences> {
     private val state = MutableStateFlow(initial)
     override val data: Flow<Preferences> = state
     override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences): Preferences {

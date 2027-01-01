@@ -293,6 +293,7 @@ class MainActivity : AppCompatActivity() {
             fromRecents = ((intent?.flags ?: 0) and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0,
             restored = savedInstanceState != null,
             firstInProcess = firstCreateInProcess,
+            enabled = { runBlocking { (application as PlayApp).container.settings.splashAnimation.first() } },
         )
         firstCreateInProcess = false
         // Yalnızca debug: --es play_test_splash hata|kare_yok|takil

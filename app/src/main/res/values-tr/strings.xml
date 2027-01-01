@@ -152,6 +152,8 @@
     <string name="nav_bar_position_right">Sağ</string>
     <string name="settings_performance_title">Performans</string>
     <string name="settings_performance_summary">Kaynak kullanımı sınırlanır; kataloglar takılmadan küçük gruplar hâlinde yüklenir</string>
+    <string name="settings_splash_animation">Açılış animasyonu</string>
+    <string name="settings_splash_animation_desc">Uygulama açılırken oynayan kısa video</string>
     <string name="settings_hero_auto_advance">Kapakları otomatik değiştir</string>
     <string name="settings_hero_trailer">Ana sayfada fragman oynat</string>
     <string name="settings_hero_trailer_desc">Yalnızca Wi-Fi\'de, sessiz</string>

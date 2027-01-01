@@ -152,6 +152,16 @@ class SettingsRepositoryTest {
     }
 
     @Test
+    fun splashAnimationDefaultsToOnPersistsAndIsReset() = runBlocking {
+        val repo = SettingsRepository(FakeSettingsDataStore())
+        assertEquals(true, repo.splashAnimation.first())
+        repo.setSplashAnimation(false)
+        assertEquals(false, repo.splashAnimation.first())
+        repo.resetAll()
+        assertEquals(true, repo.splashAnimation.first())
+    }
+
+    @Test
     fun heroAutoAdvanceDefaultsToOnAndPersistsChoice() = runBlocking {
         assertEquals(true, repo.heroAutoAdvance.first())
         assertEquals(true, SettingsRepository.DEFAULT_HERO_AUTO_ADVANCE)
