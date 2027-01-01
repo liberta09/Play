@@ -9,6 +9,7 @@ import com.kaan.play.data.stream.SourceMediaRules
 import com.kaan.play.data.match.ContentDurationCheck
 import com.kaan.play.data.match.ContentKind
 import com.kaan.play.data.model.MediaType
+import com.kaan.play.data.player.AudioSwitchGuard
 import com.kaan.play.data.player.AutoRetryPolicy
 import com.kaan.play.data.player.DubAudioRules
 import com.kaan.play.data.player.FirstFrameGuardRules
@@ -266,7 +267,7 @@ class SourceCoordinator(
 
     var autoDubSwitchCount by mutableStateOf(0)
         private set
-    private var lastAutoDubSwitchMs = 0L
+    private val audioSwitch = AudioSwitchGuard()
     private var scheduledDubSwitchJob: Job? = null
 
     var midPlaybackSwitches by mutableStateOf(0)
@@ -563,7 +564,7 @@ class SourceCoordinator(
         when (phase) {
             SourcePhase.Resolving -> {
                 // Daha önce denenip başarısız olan ya da kara listeye alınan sunucular otomatik başlangıçta atlanır (elle seçim yine çalışır).
-                val candidates = ranked().filter { it.url !in attempted && !isBlacklistedHost(it.url) }
+                val candidates = ranked().filter(::isUntried)
                 when (val d = StartPolicy(preferDub, activeDubWaitMs).decide(clock() - resolveStartedAt, candidates, ctx, finished)) {
                     is StartDecision.Start -> {
                         fallbackDubWaitJob?.cancel()
@@ -753,10 +754,29 @@ class SourceCoordinator(
     }
 
     fun dubbedCandidatesExcluding(excludedUrls: Set<String>): List<PlayableStream> =
-        ranked().filter { isAutoCandidate(it) && it.dubbed && it.url !in excludedUrls && it.url != current?.url }
+        ranked().filter { isAutoCandidate(it) && it.dubbed && it.url !in excludedUrls && !isSameAsCurrent(it) }
 
     fun alternativeCandidatesExcluding(excludedUrls: Set<String>): List<PlayableStream> =
-        (queue + ranked()).distinctBy { it.url }.filter { isAutoCandidate(it) && it.url !in excludedUrls && it.url != current?.url }
+        (queue + ranked()).distinctBy { it.url }.filter { isAutoCandidate(it) && it.url !in excludedUrls && !isSameAsCurrent(it) }
+
+    /** Şu anki kaynak ya da onun başka adresli kopyası mı ([AudioSwitchGuard.isSameSource])? */
+    private fun isSameAsCurrent(stream: PlayableStream): Boolean =
+        current?.let { AudioSwitchGuard.isSameSource(it, stream) } == true
+
+    /**
+     * Ses dili yüzünden şu anda otomatik kaynak değiştirilebilir mi: oynatma başına bir kez, kullanıcının elle seçtiği kaynakta ve
+     * elle seçilen seste asla.
+     */
+    fun maySwitchForAudio(): Boolean = autoSource && !userPicked && !userAudioChosen && !audioSwitch.used
+
+    /** Çalan kaynağın sesi Türkçe değil (kanıtlı): bu oynatmada otomatik olarak yeniden seçilmez (takılma ve hata geçişi dahil). */
+    fun markCurrentNotTurkish() {
+        val cur = current ?: return
+        if (!audioSwitch.isNotTurkish(cur)) Log.d(TAG, "sesi Türkçe değil, bu oynatmada yeniden seçilmeyecek: ${cur.source.addonName}")
+        audioSwitch.markNotTurkish(cur)
+    }
+
+    fun isNotTurkish(stream: PlayableStream): Boolean = audioSwitch.isNotTurkish(stream)
 
     /**
      * Dublajlı kaynağın sesi etiketle doğrulanamadı ama Türkçe olmadığına kanıt da yok: kaynak korunur ve (başka kaynağa
@@ -790,6 +810,7 @@ class SourceCoordinator(
     /** Doğrulanmamış dublajlı kaynaktan sıradaki dublajlıya ya da hızlı alternatife kaldığı saniyeden geçer. */
     fun switchAfterUnverifiedDub(next: PlayableStream, reason: String = "turkce-ses-yok-kanitli") {
         if (next.url == current?.url) return
+        if (!maySwitchForAudio() || !audioSwitch.tryUse()) return
         logSourceDecision(reason, current, next)
         val revertingToWorking = next.url == lastWorkingStream?.url
         if (!revertingToWorking && !canAttemptAutoSource()) {
@@ -825,7 +846,7 @@ class SourceCoordinator(
             while (true) {
                 if (phase != SourcePhase.Playing || collectJob !== job || !job.isActive) return@launch
                 val dubPlaying = current?.dubbed == true || currentAudioTurkish
-                val switchPossible = autoDubSwitch && showDubSuggestion && autoSource && !userPicked && !userAudioChosen &&
+                val switchPossible = autoDubSwitch && showDubSuggestion && maySwitchForAudio() &&
                     !isLive && !isOffline && !isWatchPartyGuest()
                 val since = clock() - playbackStartedAt
                 when (val d = DiscoveryWindowRules.decide(preferDub, switchPossible, dubPlaying, since)) {
@@ -950,8 +971,8 @@ class SourceCoordinator(
         }
         // Dublaj önceliği açıkken dublajlı aday (kuyrukta ya da listede) dublajsızın önüne geçer (1.4.2). Kuyruktan gelen aday
         // eskisi gibi beklemeden açılır.
-        val queuedUsable = queue.filter { it.url !in attempted && !isBlacklistedHost(it.url) }
-        val rankedUsable = ranked().filter { it.url !in attempted && !isBlacklistedHost(it.url) }
+        val queuedUsable = queue.filter(::isUntried)
+        val rankedUsable = ranked().filter(::isUntried)
         val first = DubAudioRules.dubFirst((queuedUsable + rankedUsable).distinctBy { it.url }, preferDub) { it.dubbed }.firstOrNull()
         if (first != null && queuedUsable.any { it.url == first.url }) {
             queue.removeAll { it.url == first.url }
@@ -1006,7 +1027,11 @@ class SourceCoordinator(
     }
 
     private fun isAutoCandidate(stream: PlayableStream): Boolean =
-        acceptable(stream) && stream.url !in attempted && !isBlacklistedHost(stream.url)
+        acceptable(stream) && isUntried(stream)
+
+    /** Otomatik seçime açık mı: denenmemiş, sunucusu kara listede değil ve sesinin Türkçe olmadığı anlaşılmamış. */
+    private fun isUntried(stream: PlayableStream): Boolean =
+        stream.url !in attempted && !isBlacklistedHost(stream.url) && !audioSwitch.isNotTurkish(stream)
 
     /**
      * Mevcut kaynağın eklentisini bu dizi/film için kalıcı engeller ve sıradaki uygun kaynağa geçer.
@@ -1220,7 +1245,7 @@ class SourceCoordinator(
     private fun nextQueuedCandidate(): PlayableStream? {
         while (true) {
             val queued = queue.removeFirstOrNull() ?: break
-            if (queued.url !in attempted && !isBlacklistedHost(queued.url)) return queued
+            if (isUntried(queued)) return queued
         }
         return null
     }
@@ -1306,7 +1331,7 @@ class SourceCoordinator(
     // ---- iç işler ----
 
     private fun maybeSuggestDub() {
-        if (!autoDubSwitch || !showDubSuggestion || !autoSource || !preferDub || userPicked || userAudioChosen || currentAudioTurkish || notice is SourceNotice.WaitingForInternet) {
+        if (!autoDubSwitch || !showDubSuggestion || !preferDub || !maySwitchForAudio() || currentAudioTurkish || notice is SourceNotice.WaitingForInternet) {
             scheduledDubSwitchJob?.cancel()
             scheduledDubSwitchJob = null
             return
@@ -1314,7 +1339,6 @@ class SourceCoordinator(
         val playing = current ?: return
         if (playing.dubbed) return
         if (isLive || isOffline || isWatchPartyGuest()) return
-        if (autoDubSwitchCount >= MAX_AUTO_DUB_SWITCHES) return
 
         // Yalnızca ses etiketi doğrulanamadığı için bırakılmış dublajlı kaynak (gerçek hata vermediyse) aday kalır (1.4.2).
         val candidate = ranked().firstOrNull {
@@ -1327,7 +1351,7 @@ class SourceCoordinator(
                 attempted = attempted,
                 labelOnly = labelOnlyDubUrls,
                 hardFailed = hardFailedUrls,
-            )
+            ) && !audioSwitch.isNotTurkish(it)
         } ?: return
 
         // (a) Mevcut kaynağın ses parçaları en az bir kez değerlendirilmiş olmalı
@@ -1336,20 +1360,7 @@ class SourceCoordinator(
         // (b) İlk kareden sonra en az 1500 ms geçmiş olmalı
         if (firstFrameMs <= 0L) return
         val elapsedSinceFirstFrame = clock() - firstFrameMs
-        val remainingFirstFrameDelay = if (elapsedSinceFirstFrame < AUTO_DUB_FIRST_FRAME_DELAY_MS) {
-            AUTO_DUB_FIRST_FRAME_DELAY_MS - elapsedSinceFirstFrame
-        } else {
-            0L
-        }
-
-        val elapsedSinceLastSwitch = if (lastAutoDubSwitchMs > 0L) clock() - lastAutoDubSwitchMs else AUTO_DUB_SWITCH_INTERVAL_MS
-        val remainingInterval = if (elapsedSinceLastSwitch < AUTO_DUB_SWITCH_INTERVAL_MS) {
-            AUTO_DUB_SWITCH_INTERVAL_MS - elapsedSinceLastSwitch
-        } else {
-            0L
-        }
-
-        val delayNeeded = maxOf(remainingFirstFrameDelay, remainingInterval)
+        val delayNeeded = AUTO_DUB_FIRST_FRAME_DELAY_MS - elapsedSinceFirstFrame
         if (delayNeeded > 0L) {
             if (scheduledDubSwitchJob?.isActive != true) {
                 scheduledDubSwitchJob = scope.launch {
@@ -1374,8 +1385,8 @@ class SourceCoordinator(
 
     private fun applyAutoDubSwitch(old: PlayableStream, candidate: PlayableStream) {
         if (notice is SourceNotice.WaitingForInternet) return
+        if (!audioSwitch.tryUse()) return
         autoDubSwitchCount++
-        lastAutoDubSwitchMs = clock()
         notice = SourceNotice.DubSwitched
         Log.d(TAG, formatAutoDubSwitchLog(old, candidate, autoDubSwitchCount))
         logSourceDecision("otomatik-dublaj-gecisi", old, candidate)
@@ -1438,7 +1449,7 @@ class SourceCoordinator(
             isSeeking = isSeeking,
             currentStallStartMs = currentStallStartMs,
             pastStalls = pastStalls,
-            currentIsDubbed = currentStream.dubbed,
+            currentIsDubbed = currentStream.dubbed && !audioSwitch.isNotTurkish(currentStream),
             isManual = userPicked,
             candidates = candidates,
         )
@@ -1466,7 +1477,7 @@ class SourceCoordinator(
             isSeeking = false,
             currentStallStartMs = now - durationMs,
             pastStalls = emptyList(),
-            currentIsDubbed = currentStream.dubbed,
+            currentIsDubbed = currentStream.dubbed && !audioSwitch.isNotTurkish(currentStream),
             isManual = userPicked,
             candidates = candidates,
         )
@@ -1486,7 +1497,8 @@ class SourceCoordinator(
         )
         notice = SourceNotice.StallSwitched
         val pos = position().takeIf { it > 0 } ?: lastStartMs
-        revertTo = old
+        // Yeni kaynak açılmazsa eskisine dönülür; sesi Türkçe olmadığı anlaşılan kaynağa dönülmez, sıradaki denenir.
+        revertTo = old.takeUnless(audioSwitch::isNotTurkish)
         revertPositionMs = pos
         lastStartMs = pos
         switching = true
@@ -1518,8 +1530,6 @@ class SourceCoordinator(
         const val PROBE_LIMIT = 24
         const val PROBE_PARALLEL = 6
         const val PROBE_TIMEOUT_MS = 8_000L
-        const val MAX_AUTO_DUB_SWITCHES = 3
-        const val AUTO_DUB_SWITCH_INTERVAL_MS = 10_000L
         const val AUTO_DUB_FIRST_FRAME_DELAY_MS = 1_500L
     }
 }

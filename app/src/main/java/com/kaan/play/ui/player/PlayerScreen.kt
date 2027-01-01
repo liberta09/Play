@@ -1142,6 +1142,7 @@ fun PlayerScreen(
                 com.kaan.play.data.player.TurkishAudioNotice.NotFoundOpeningFastAlternative -> R.string.player_audio_verify_not_found
                 com.kaan.play.data.player.TurkishAudioNotice.FoundButSelectionFailed -> R.string.player_audio_verify_select_failed
                 com.kaan.play.data.player.TurkishAudioNotice.UnsupportedTryingAnother -> R.string.player_audio_verify_unsupported
+                com.kaan.play.data.player.TurkishAudioNotice.NotFoundKeepingCurrent -> R.string.player_audio_verify_keep
             }
             Text(
                 text = stringResource(verifyMsgRes),

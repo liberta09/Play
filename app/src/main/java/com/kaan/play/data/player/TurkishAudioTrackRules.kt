@@ -31,6 +31,9 @@ enum class TurkishAudioNotice {
 
     /** Türkçe ses parçası cihazda desteklenmiyor; başka dublajlı kaynak aranıyor. */
     UnsupportedTryingAnother,
+
+    /** Türkçe ses izi bulunamadı; ses yüzünden geçiş hakkı yok (ya da başka kaynak yok), çalan kaynakta kalınıyor. */
+    NotFoundKeepingCurrent,
 }
 
 /** Ses parçaları üzerinde Türkçe iz arama sonucu. */
@@ -191,6 +194,8 @@ class TurkishAudioVerifier(
         lastWorking: PlayableStream?,
         sizes: Map<String, Long> = emptyMap(),
         maxHeight: Int = 1080,
+        /** Ses dili yüzünden kaynak değiştirilebilir mi ([AudioSwitchGuard]: oynatma başına bir kez; elle seçimde hayır)? */
+        maySwitch: Boolean = true,
     ): TurkishVerifyDecision {
         if (stream == null || !scanning || abortedByUser || stream.url != activeStreamUrl) {
             return TurkishVerifyDecision.KeepWaiting
@@ -218,18 +223,10 @@ class TurkishAudioVerifier(
                 if (selectElapsed < SELECT_SETTLE_MS) {
                     return TurkishVerifyDecision.KeepWaiting
                 }
-                // Cihaz seçimi uygulayamadı
-                return failCurrentStream(
-                    stream = stream,
-                    noticeNextDub = TurkishAudioNotice.FoundButSelectionFailed,
-                    noticeFallback = TurkishAudioNotice.FoundButSelectionFailed,
-                    noticeStay = TurkishAudioNotice.FoundButSelectionFailed,
-                    remainingDubbedCandidates = remainingDubbedCandidates,
-                    remainingAlternativeCandidates = remainingAlternativeCandidates,
-                    lastWorking = lastWorking,
-                    sizes = sizes,
-                    maxHeight = maxHeight,
-                )
+                // Seçim uygulanamadı ama kaynakta çalınabilir Türkçe ses var: kaynak değiştirilmez (1.4.5).
+                scanning = false
+                requireVerifiedRevertStream = null
+                return TurkishVerifyDecision.ContinueCurrent(TurkishAudioNotice.FoundButSelectionFailed)
             }
             is TurkishTrackMatch.Unsupported -> {
                 // Parçalarda Türkçe var ama cihaz çözemiyor: beklemeden sıradaki adaya geç.
@@ -243,6 +240,7 @@ class TurkishAudioVerifier(
                     lastWorking = lastWorking,
                     sizes = sizes,
                     maxHeight = maxHeight,
+                    maySwitch = maySwitch,
                 )
             }
             TurkishTrackMatch.None -> {
@@ -261,12 +259,13 @@ class TurkishAudioVerifier(
                     stream = stream,
                     noticeNextDub = TurkishAudioNotice.UnverifiedTryingNextDub,
                     noticeFallback = TurkishAudioNotice.NotFoundOpeningFastAlternative,
-                    noticeStay = TurkishAudioNotice.NotFoundOpeningFastAlternative,
+                    noticeStay = TurkishAudioNotice.NotFoundKeepingCurrent,
                     remainingDubbedCandidates = remainingDubbedCandidates,
                     remainingAlternativeCandidates = remainingAlternativeCandidates,
                     lastWorking = lastWorking,
                     sizes = sizes,
                     maxHeight = maxHeight,
+                    maySwitch = maySwitch,
                 )
             }
         }
@@ -282,9 +281,14 @@ class TurkishAudioVerifier(
         lastWorking: PlayableStream?,
         sizes: Map<String, Long>,
         maxHeight: Int,
+        maySwitch: Boolean,
     ): TurkishVerifyDecision {
         failedDubUrls += stream.url
         scanning = false
+        if (!maySwitch) {
+            requireVerifiedRevertStream = null
+            return TurkishVerifyDecision.ContinueCurrent(noticeStay)
+        }
 
         val revertStream = requireVerifiedRevertStream?.takeIf { it.url != stream.url }
         requireVerifiedRevertStream = null

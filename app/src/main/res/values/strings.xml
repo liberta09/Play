@@ -847,6 +847,7 @@
     <string name="player_stop_turkish_audio_scan">Stop Turkish audio scan and continue with current source</string>
     <string name="player_audio_verify_unverified">Audio track language could not be verified; trying alternative source</string>
     <string name="player_audio_verify_not_found">Turkish audio track not found; opening fast alternative</string>
+    <string name="player_audio_verify_keep">Turkish audio track not found; staying on this source</string>
     <string name="player_audio_verify_select_failed">Turkish track found but could not be selected; continuing with default audio</string>
     <string name="player_audio_verify_unsupported">Turkish audio is not supported on this device; searching for another source</string>
     <string name="player_btn_next_audio">Next audio</string>
