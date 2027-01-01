@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Android 7.0 ve öncesinin sistem deposunda ISRG (Let's Encrypt) kökleri yoktur; GitHub dahil pek çok sunucuya bağlanılamaz.
+    Sistem sertifikalarına EK olarak yalnızca bu iki resmî kök tanınır (letsencrypt.org/certs; parmak izleri NetworkSecurityConfigTest'te).
+    Sertifika denetimi gevşetilmez: kullanıcı sertifikaları tanınmaz, sabitleme/denetim atlanmaz.
+    cleartextTrafficPermitted: bu dosya varken manifest'teki usesCleartextTraffic okunmaz (API 24+); http eklentiler eskisi gibi çalışır.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/isrg_root_x1" />
+            <certificates src="@raw/isrg_root_x2" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

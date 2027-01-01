@@ -52,6 +52,8 @@ app/docs/
 *.db
 w3cdom_*.java
 *.xml
+# Uygulamanın kendi kaynak dosyaları (res/, AndroidManifest) yok sayılmaz
+!app/src/**/*.xml
 ui.xml
 /oynatma-tanisi.md
 
