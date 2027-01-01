@@ -47,6 +47,12 @@ object SourceMediaRules {
         return false
     }
 
+    /** Yanıtın ilk baytları bir HLS ya da DASH listesi mi (adresinde uzantı olmayan listeler için)? */
+    fun isManifestBody(head: String): Boolean {
+        val text = head.trimStart('\uFEFF', ' ', '\t', '\r', '\n')
+        return text.startsWith("#EXTM3U") || (text.startsWith("<") && "<MPD" in text)
+    }
+
     /**
      * [sizeBytes] biliniyorsa eşikten küçük mü kontrol eder.
      * Manifestler ve boyutu bilinmeyenler (null veya <= 0) için true döner (elenmez).

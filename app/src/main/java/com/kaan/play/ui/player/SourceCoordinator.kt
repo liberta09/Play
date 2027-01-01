@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.kaan.play.data.download.Probe
+import com.kaan.play.data.download.SourceKind
 import com.kaan.play.data.stream.SourceMediaRules
 import com.kaan.play.data.match.ContentDurationCheck
 import com.kaan.play.data.match.ContentKind
@@ -320,6 +321,12 @@ class SourceCoordinator(
 
     /** Gerçek hata veren kaynaklar (açılmadı, koptu, takıldı, ses çalınamadı, sahte bitiş): dublaj geçişine aday olmazlar. */
     private val hardFailedUrls = HashSet<String>()
+
+    /** Yoklamada HLS/DASH listesi olduğu görülen adresler: bildirilen boyut listenin boyutudur, dosyanın değil. */
+    private val manifestUrls = HashSet<String>()
+
+    /** Süresinde açılmayan ve ardından başka kaynak denenmeyen adres: kare sonradan gelirse oynatma kabul edilir. */
+    private var timedOutUrl: String? = null
     private val sessionBlockedPlugins = HashSet<String>()
     private val requestKey = StreamOwnership.keyOf(request)
     private var expectedRuntime: Int? = null
@@ -607,6 +614,7 @@ class SourceCoordinator(
         _currentAudioTurkish.value = false
         _audioTracksEvaluated.value = false
         firstFrameMs = 0L
+        timedOutUrl = null
         attempted += stream.url
         phase = SourcePhase.Starting
         Log.d(TAG, "kaynak başlatılıyor: ${stream.source.addonName} (${StreamLog.hostOf(stream.url)}) başlangıç=%.1f dk".format(java.util.Locale.ROOT, startMs / 60_000.0))
@@ -649,6 +657,7 @@ class SourceCoordinator(
                         }
                     }
                     is Probe.Ok -> {
+                        if (result.kind != SourceKind.Progressive) manifestUrls += stream.url
                         result.lengthBytes?.let { len ->
                             if (!isLive && !SourceMediaRules.isAcceptableSize(len, isMovie, stream.url, stream.mimeType)) {
                                 Log.d(TAG, "kaynak yoklamada elendi (boyut yetersiz: $len bayt): ${stream.source.addonName}")
@@ -679,6 +688,7 @@ class SourceCoordinator(
         firstFrameJob = scope.launch {
             delay(timeout)
             if (phase == SourcePhase.Starting) {
+                timedOutUrl = stream.url
                 startFailed("timeout")
             }
         }
@@ -703,7 +713,10 @@ class SourceCoordinator(
             return
         }
         Log.d(TAG, "ilk kare: ${current?.source?.addonName} (faz=$phase)")
-        if (phase != SourcePhase.Starting) return
+        // Son kaynak geç açıldı: "açılamadı" yazısı oynayan filmin üstünde kalmaz. Elenen (sahte) kaynak buraya girmez.
+        val late = phase == SourcePhase.Failed && timedOutUrl != null && current?.url == timedOutUrl
+        if (late) current?.let { hardFailedUrls -= it.url }
+        if (phase != SourcePhase.Starting && !late) return
         firstFrameJob?.cancel()
         probeJob?.cancel()
         cancelSizeProbes()
@@ -1176,6 +1189,7 @@ class SourceCoordinator(
             phase = SourcePhase.Starting // başarısızlık yolu (sıradaki kaynak / önceki kaynağa dön / hepsi bitti) ortak
             firstFrameNotBefore = clock() + STALE_FRAME_GUARD_MS
             startFailed("content-mismatch", mismatch = true)
+            if (!isLive) pauseEliminated()
         }
     }
 
@@ -1311,7 +1325,7 @@ class SourceCoordinator(
     /** Torrent üst bilgisinden ya da başka yerden bulunan dosya boyutu (adres → bayt). */
     fun reportSize(url: String, bytes: Long) {
         if (isLive) return
-        if (bytes <= 0 || sizes[url] == bytes) return
+        if (bytes <= 0 || sizes[url] == bytes || url in manifestUrls) return
         sizes = sizes + (url to bytes)
         val isMovie = request.type == MediaType.Movie
         val isLive = request.addonType in listOf("tv", "channel")
@@ -1324,11 +1338,17 @@ class SourceCoordinator(
                 firstFrameJob?.cancel()
                 probeJob?.cancel()
                 startFailed("size-too-small")
+                pauseEliminated()
             }
         }
     }
 
     // ---- iç işler ----
+
+    /** Elenen kaynağın yerine yenisi açılmadıysa elenen, "kaynak bulunamadı" yazısının arkasında oynamaya devam etmez (1.4.5). */
+    private fun pauseEliminated() {
+        if (phase != SourcePhase.Starting) pausePlayback()
+    }
 
     private fun maybeSuggestDub() {
         if (!autoDubSwitch || !showDubSuggestion || !preferDub || !maySwitchForAudio() || currentAudioTurkish || notice is SourceNotice.WaitingForInternet) {

@@ -70,6 +70,7 @@ class SourceCoordinatorTest {
         val loaded = mutableListOf<Pair<PlayableStream, Long>>()
         val remembered = mutableListOf<PlayableStream>()
         var positionMs = 0L
+        var pauses = 0
         val coordinator = SourceCoordinator(
             scope = scope,
             request = request,
@@ -82,6 +83,7 @@ class SourceCoordinatorTest {
             autoDubSwitch = autoDubSwitch,
             showDubSuggestion = showDubSuggestion,
             load = { s, p -> loaded += s to p },
+            pausePlayback = { pauses++ },
             position = { positionMs },
             clock = { scope.testScheduler.currentTime },
             sourceProbe = sourceProbe,
@@ -805,6 +807,72 @@ class SourceCoordinatorTest {
         // 1 MB olan sahte kaynak elenmeli, 800 MB olan gerçek kaynak oynatılmalı
         assertEquals(listOf(realStream.url), rig.loaded.map { it.first.url })
         rig.coordinator.onFirstFrame()
+        assertEquals(SourcePhase.Playing, rig.coordinator.phase)
+    }
+
+    /** Uzantısız HLS listesi (553 bayt) açılırken boyutu öğrenilirse kaynak elenmez; "kaynak bulunamadı" çıkmaz (1.4.5). */
+    @Test
+    fun smallManifestSizeDoesNotEliminateTheSourceBeingOpened() = runTest {
+        val hls = stream(source1, "https://a/play/abc", size = null)
+        val rig = Rig(
+            scope = this,
+            results = flow { emit(found(source1, hls)) },
+            preferDub = false,
+            request = request,
+            sourceProbe = { Probe.Ok(SourceKind.Hls, null) },
+        )
+        rig.coordinator.start(null, emptyList(), 0)
+        advanceTimeBy(100)
+        assertEquals(listOf(hls.url), rig.loaded.map { it.first.url })
+
+        rig.coordinator.reportSize(hls.url, 553)
+        assertEquals(SourcePhase.Starting, rig.coordinator.phase)
+        rig.coordinator.onFirstFrame()
+        rig.coordinator.reportSize(hls.url, 553)
+        advanceUntilIdle()
+
+        assertEquals(SourcePhase.Playing, rig.coordinator.phase)
+        assertEquals(listOf(hls.url), rig.coordinator.streams.map { it.url })
+        assertNull("liste boyutu dosya boyutu diye gösterilmez", rig.coordinator.sizes[hls.url])
+        assertEquals(0, rig.pauses)
+    }
+
+    /** Gerçek küçük sahte dosya yine elenir; başka kaynak yoksa yazının arkasında oynamaya devam etmez (1.4.5). */
+    @Test
+    fun smallFakeFileIsStillEliminatedAndDoesNotKeepPlayingBehindTheMessage() = runTest {
+        val fake = stream(source1, "https://a/fake", size = null)
+        val rig = Rig(
+            scope = this,
+            results = flow { emit(found(source1, fake)) },
+            preferDub = false,
+            request = request,
+            sourceProbe = { Probe.Ok(SourceKind.Progressive, null) },
+        )
+        rig.coordinator.start(null, emptyList(), 0)
+        advanceTimeBy(100)
+        rig.coordinator.reportSize(fake.url, 1_000_000L)
+        assertEquals(SourcePhase.Failed, rig.coordinator.phase)
+        assertTrue(rig.coordinator.streams.isEmpty())
+        assertEquals(1, rig.pauses)
+
+        // Elenen kaynağın geç gelen karesi onu geri getirmez.
+        rig.coordinator.onFirstFrame()
+        advanceUntilIdle()
+        assertEquals(SourcePhase.Failed, rig.coordinator.phase)
+    }
+
+    /** Son kaynak süresinde açılmadı ama sonradan oynamaya başladı: hata yazısı oynayan filmin üstünde kalmaz (1.4.5). */
+    @Test
+    fun lateFirstFrameOfTheTimedOutLastSourceClearsTheFailure() = runTest {
+        val slow = stream(source1, "https://a/slow")
+        val rig = Rig(this, flow { emit(found(source1, slow)) }, preferDub = false, request = request)
+        rig.coordinator.start(null, emptyList(), 0)
+        advanceUntilIdle()
+        assertEquals(SourcePhase.Failed, rig.coordinator.phase)
+        assertEquals("yavaş kaynak durdurulmaz", 0, rig.pauses)
+
+        rig.coordinator.onFirstFrame()
+        advanceUntilIdle()
         assertEquals(SourcePhase.Playing, rig.coordinator.phase)
     }
 
